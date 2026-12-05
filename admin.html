@@ -20,8 +20,8 @@
       --rose: #f43f5e;
       --pink: #f472b6;
       --bg-main: #070d1f;
-      --bg-card: rgba(15, 23, 42, 0.72);
-      --bg-sidebar: rgba(15, 23, 42, 0.85);
+      --bg-card: rgba(15, 23, 42, 0.74);
+      --bg-sidebar: rgba(15, 23, 42, 0.86);
       --text-main: #e2e8f0;
       --text-muted: #94a3b8;
       --border-main: rgba(255, 255, 255, 0.08);
@@ -32,7 +32,6 @@
       --chat-bg: linear-gradient(180deg, rgba(0, 0, 0, 0.14), transparent);
     }
 
-    /* CHAT THEMES */
     body.theme-whatsapp {
       --bg-main: #efeae2; --bg-card: #ffffff; --bg-sidebar: #ffffff;
       --text-main: #111b21; --text-muted: #667781; --border-main: #e2e8f0;
@@ -98,38 +97,57 @@
     .header-title { font-size: 14px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-main); }
     .header-title span { display: block; font-size: 9px; color: #00ffcc; text-transform: uppercase; letter-spacing: 0.08em; margin-top: 2px; }
     .header-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-    .header-pill-btn {
-      display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 10px;
+    .bell-btn {
+      position: relative; width: 38px; height: 38px; border-radius: 12px;
       background: rgba(255,255,255,0.06); border: 1px solid var(--border-main);
-      font-size: 12px; font-weight: 700; color: var(--text-main);
+      display: flex; align-items: center; justify-content: center; font-size: 17px; color: var(--text-main);
     }
-    .header-pill-btn:hover { border-color: rgba(0,255,204,0.4); color: #00ffcc; }
+    .bell-btn.ringing { animation: bellShake 0.6s ease-in-out 3; border-color: #00ffcc; }
+    @keyframes bellShake { 0%,100% { transform: rotate(0); } 25% { transform: rotate(15deg); } 50% { transform: rotate(-15deg); } 75% { transform: rotate(10deg); } }
+    .bell-badge {
+      position: absolute; top: -4px; right: -4px; min-width: 17px; height: 17px; padding: 0 4px;
+      border-radius: 99px; background: #ef4444; color: #fff; font-size: 9.5px; font-weight: 900;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .header-pill-btn {
+      display: inline-flex; align-items: center; gap: 5px; padding: 8px 10px; border-radius: 10px;
+      background: rgba(255,255,255,0.06); border: 1px solid var(--border-main);
+      font-size: 11.5px; font-weight: 700; color: var(--text-main);
+    }
     .avatar-btn { width: 38px; height: 38px; border-radius: 50%; overflow: hidden; border: 2px solid #00ffcc; padding: 0; background: #fff; flex-shrink: 0; }
     .avatar-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-    /* PROFILE MODAL */
-    .profile-modal { position: fixed; inset: 0; z-index: 999; background: rgba(0,0,0,0.72); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 20px; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
-    .profile-modal.open { opacity: 1; pointer-events: auto; }
-    .profile-card { background: #1e293b; color: #fff; border-radius: 24px; padding: 24px; width: 100%; max-width: 340px; text-align: center; border: 1px solid rgba(255,255,255,0.1); transform: translateY(20px); transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1); }
-    .profile-modal.open .profile-card { transform: translateY(0); }
-    .profile-img { width: 80px; height: 80px; border-radius: 50%; margin: 0 auto 16px; border: 3px solid #00ffcc; object-fit: cover; }
-    .profile-name { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
-    .profile-email { font-size: 13px; color: #94a3b8; margin-bottom: 12px; word-break: break-all; }
-    .profile-role { display: inline-block; padding: 6px 12px; border-radius: 99px; background: rgba(0,255,204,0.15); color: #00ffcc; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 20px; }
+    /* MODALS & NOTIFICATION CENTER */
+    .profile-modal, .modal-overlay { position: fixed; inset: 0; z-index: 999; background: rgba(0,0,0,0.75); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 18px; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+    .profile-modal.open, .modal-overlay.open { opacity: 1; pointer-events: auto; }
+    .profile-card, .modal-box { background: #151e34; color: #fff; border-radius: 24px; padding: 22px; width: 100%; max-width: 420px; border: 1px solid rgba(255,255,255,0.12); transform: translateY(16px); transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1); max-height: 88vh; overflow-y: auto; }
+    .profile-modal.open .profile-card, .modal-overlay.open .modal-box { transform: translateY(0); }
+    .profile-card { max-width: 340px; text-align: center; }
+    .profile-img { width: 78px; height: 78px; border-radius: 50%; margin: 0 auto 14px; border: 3px solid #00ffcc; object-fit: cover; }
+    .profile-name { font-size: 19px; font-weight: 800; margin-bottom: 4px; }
+    .profile-email { font-size: 12.5px; color: #94a3b8; margin-bottom: 12px; word-break: break-all; }
+    .profile-role { display: inline-block; padding: 6px 12px; border-radius: 99px; background: rgba(0,255,204,0.15); color: #00ffcc; font-size: 11px; font-weight: 800; text-transform: uppercase; margin-bottom: 18px; }
     .profile-actions { display: flex; flex-direction: column; gap: 10px; }
-    .btn-home, .btn-logout { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 14px; border-radius: 14px; font-size: 15px; font-weight: 700; }
+    .btn-home, .btn-logout { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 13px; border-radius: 14px; font-size: 14px; font-weight: 700; }
     .btn-home { background: rgba(255,255,255,0.06); color: #fff; }
     .btn-logout { background: rgba(239,68,68,0.15); color: #f87171; }
 
+    .notif-item { padding: 12px; border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); margin-bottom: 8px; cursor: pointer; }
+    .notif-item.unread { border-color: rgba(0,255,204,0.45); background: rgba(0,255,204,0.07); }
+    .notif-item h4 { margin: 0 0 3px; font-size: 13px; color: #fff; }
+    .notif-item p { margin: 0; font-size: 11.5px; color: #94a3b8; }
+
     /* BUTTONS & INPUTS */
-    .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 14px 18px; border-radius: 14px; font-size: 14px; font-weight: 800; transition: transform 0.1s, opacity 0.2s, box-shadow 0.2s; min-height: 46px; }
+    .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 14px 18px; border-radius: 14px; font-size: 14px; font-weight: 800; transition: transform 0.1s, opacity 0.2s; min-height: 46px; }
     .btn:active:not(:disabled) { transform: scale(0.98); }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-primary { background: linear-gradient(135deg, #00ffcc, #0088ff); color: #0a0f1e; box-shadow: 0 6px 20px rgba(0, 255, 204, 0.28); }
     .btn-danger { background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; box-shadow: 0 6px 20px rgba(239, 68, 68, 0.3); }
+    .btn-whatsapp { background: linear-gradient(135deg, #25d366, #128c7e); color: #fff; }
+    .btn-amber { background: linear-gradient(135deg, #f59e0b, #f97316); color: #0a0f1e; }
     .btn-ghost { background: rgba(255,255,255,0.06); color: var(--text-main); border: 1px solid var(--border-main); }
 
-    .input, select, textarea.input { width: 100%; padding: 13px 14px; border-radius: 12px; border: 1px solid rgba(148,163,184,0.25); background: rgba(15,23,42,0.65); font-size: 14px; margin-bottom: 12px; color: #e2e8f0; appearance: none; }
+    .input, select, textarea.input { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(148,163,184,0.25); background: rgba(15,23,42,0.65); font-size: 14px; margin-bottom: 12px; color: #e2e8f0; appearance: none; }
     body.theme-whatsapp .input, body.theme-light .input, body.theme-whatsapp select, body.theme-light select { background: var(--bg-main); color: var(--text-main); }
     .input:focus, select:focus { outline: none; border-color: #00ffcc; box-shadow: 0 0 0 4px rgba(0,255,204,0.14); }
 
@@ -137,7 +155,7 @@
     .main.main-wide { max-width: 1400px; }
 
     /* TAB BAR */
-    .tab-bar { position: fixed; bottom: 0; left: 0; right: 0; display: flex; z-index: 90; background: rgba(10,15,30,0.88); backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%); border-top: 1px solid var(--border-main); padding-bottom: env(safe-area-inset-bottom); }
+    .tab-bar { position: fixed; bottom: 0; left: 0; right: 0; display: flex; z-index: 90; background: rgba(10,15,30,0.88); backdrop-filter: blur(20px) saturate(160%); border-top: 1px solid var(--border-main); padding-bottom: env(safe-area-inset-bottom); }
     body.theme-whatsapp .tab-bar, body.theme-light .tab-bar { background: var(--bg-card); }
     .tab-btn { flex: 1; padding: 10px 2px; color: var(--text-muted); font-size: 8.5px; font-weight: 700; text-align: center; transition: color 0.2s; text-transform: uppercase; letter-spacing: 0.02em; display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; position: relative; }
     .tab-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; flex-shrink: 0; }
@@ -146,13 +164,7 @@
 
     /* KPI STAT CARDS */
     .a-stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; }
-    .a-stat {
-      position: relative; overflow: hidden;
-      background: var(--bg-card); backdrop-filter: blur(18px) saturate(160%);
-      border: 1px solid var(--border-main); border-radius: 16px; padding: 15px 14px; text-align: left;
-      transition: transform 0.15s, border-color 0.2s;
-    }
-    .a-stat:hover { transform: translateY(-2px); }
+    .a-stat { position: relative; overflow: hidden; background: var(--bg-card); backdrop-filter: blur(18px); border: 1px solid var(--border-main); border-radius: 16px; padding: 15px 14px; text-align: left; }
     .a-stat::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--stat-color, #00ffcc); }
     .a-stat .stat-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
     .a-stat .stat-icon { width: 32px; height: 32px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 16px; background: rgba(255,255,255,0.06); }
@@ -160,42 +172,12 @@
     .a-stat .lbl { font-size: 10px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-top: 6px; letter-spacing: 0.05em; }
     .a-stat .sub-lbl { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
 
-    /* ANALYTICS & PIE / DONUT CHARTS */
-    .analytics-grid { display: grid; grid-template-columns: 1fr; gap: 14px; margin-bottom: 18px; }
-    @media (min-width: 768px) { .analytics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .chart-card { background: var(--bg-card); backdrop-filter: blur(20px); border: 1px solid var(--border-main); border-radius: 20px; padding: 18px; margin-bottom: 16px; }
-    .analytics-grid .chart-card { margin-bottom: 0; }
-    .chart-title { font-size: 12px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .chart-title .pill { font-size: 10px; font-weight: 800; padding: 3px 9px; border-radius: 99px; background: rgba(0,255,204,0.12); color: #00ffcc; text-transform: none; letter-spacing: 0; }
-
-    .donut-wrap { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
-    .donut-svg-box { position: relative; width: 132px; height: 132px; flex-shrink: 0; margin: 0 auto; }
-    .donut-svg { width: 100%; height: 100%; transform: rotate(-90deg); }
-    .donut-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none; }
-    .donut-center strong { font-size: 22px; font-weight: 900; color: var(--text-main); line-height: 1; }
-    .donut-center span { font-size: 9.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-top: 3px; letter-spacing: 0.05em; }
-    .donut-legend { flex: 1; min-width: 150px; display: flex; flex-direction: column; gap: 8px; }
-    .legend-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; }
-    .legend-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
-    .legend-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
-    .legend-name { color: var(--text-main); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .legend-val { font-weight: 800; color: var(--text-main); font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .legend-pct { font-size: 11px; color: var(--text-muted); font-weight: 600; margin-left: 4px; }
-
-    /* 7-DAY BAR CHART */
-    .chart-bars { display: flex; align-items: flex-end; justify-content: space-between; height: 130px; gap: 8px; padding-bottom: 26px; padding-top: 20px; position: relative; }
-    .chart-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; position: relative; }
-    .chart-bar { width: 100%; max-width: 34px; border-radius: 6px 6px 2px 2px; transition: height 0.35s ease; position: relative; min-height: 4px; }
-    .chart-label { position: absolute; bottom: -24px; font-size: 10px; font-weight: 700; color: var(--text-muted); }
-    .chart-val { position: absolute; top: -20px; font-size: 10px; font-weight: 800; color: var(--text-main); }
-
     /* SESSION CARDS */
-    .a-session-card { background: var(--bg-card); backdrop-filter: blur(18px); border: 1px solid var(--border-main); border-left: 4px solid var(--ev-color, #00ffcc); border-radius: 14px; padding: 14px; margin-bottom: 10px; transition: transform 0.15s; }
-    .a-session-card:hover { transform: translateY(-1px); }
-    .a-session-card .row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .a-session-card { background: var(--bg-card); backdrop-filter: blur(18px); border: 1px solid var(--border-main); border-left: 4px solid var(--ev-color, #00ffcc); border-radius: 14px; padding: 14px; margin-bottom: 10px; }
+    .a-session-card .row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
     .a-session-card h3 { font-size: 15px; color: var(--text-main); margin: 6px 0 4px; word-break: break-word; }
     .a-session-card p { font-size: 12px; color: var(--text-muted); margin: 0; }
-    .a-session-card .actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .a-session-card .actions { display: flex; gap: 6px; flex-shrink: 0; flex-wrap: wrap; }
     .a-session-card .actions .btn { padding: 8px 12px; font-size: 12px; min-height: auto; width: auto; }
 
     .section-title { font-size: 12px; font-weight: 800; color: var(--text-muted); margin: 20px 0 10px; text-transform: uppercase; letter-spacing: 0.06em; padding-left: 4px; display: flex; justify-content: space-between; align-items: center; }
@@ -213,10 +195,21 @@
     .badge-verified { background: rgba(14,165,233,0.18); color: #38bdf8; border: 1px solid rgba(14,165,233,0.35); }
     .badge-flagged { background: rgba(245,158,11,0.18); color: #fbbf24; border: 1px solid rgba(245,158,11,0.35); }
     .badge-absent { background: rgba(239,68,68,0.18); color: #f87171; border: 1px solid rgba(239,68,68,0.35); }
+    .badge-excused { background: rgba(168,85,247,0.18); color: #d8b4fe; border: 1px solid rgba(168,85,247,0.38); }
 
     .past-stats { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
     .past-stat { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 99px; background: rgba(255,255,255,0.06); color: #cbd5e1; border: 1px solid rgba(255,255,255,0.08); }
     .past-stat.ok { color: #38bdf8; border-color: rgba(56,189,248,0.28); background: rgba(56,189,248,0.1); }
+
+    /* LIVE SPLIT COLUMNS */
+    .cpd-split { display: grid; grid-template-columns: 1fr; gap: 14px; margin-bottom: 16px; }
+    @media (min-width: 820px) { .cpd-split { grid-template-columns: 1fr 1fr; } }
+    .cpd-col { background: var(--bg-card); backdrop-filter: blur(20px); border-radius: 18px; padding: 14px; border: 1.5px solid var(--border-main); }
+    .cpd-col.attended { border-color: rgba(16,185,129,0.42); background: linear-gradient(180deg, rgba(16,185,129,0.07), var(--bg-card)); }
+    .cpd-col.not-attended { border-color: rgba(244,63,94,0.35); background: linear-gradient(180deg, rgba(244,63,94,0.05), var(--bg-card)); }
+    .cpd-col-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border-main); }
+    .cpd-col-head h3 { font-size: 13px; font-weight: 900; margin: 0; }
+    .cpd-col-head .cnt { font-size: 12px; font-weight: 900; padding: 3px 10px; border-radius: 99px; }
 
     /* EVENT TYPE PICKER & NEW EVENT FORM */
     .form-card { background: var(--bg-card); backdrop-filter: blur(20px); border: 1px solid rgba(0,255,204,0.22); border-radius: 22px; padding: 20px; }
@@ -232,22 +225,13 @@
       transition: all 0.18s ease; display: flex; flex-direction: column; align-items: center; gap: 6px;
     }
     .ev-type-card:hover { transform: translateY(-2px); background: rgba(255,255,255,0.07); }
-    .ev-type-card.active {
-      border-color: var(--ev-c); background: var(--ev-bg);
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
-    }
+    .ev-type-card.active { border-color: var(--ev-c); background: var(--ev-bg); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25); }
     .ev-type-icon { font-size: 22px; line-height: 1; }
     .ev-type-name { font-size: 11.5px; font-weight: 800; color: var(--text-main); }
     .ev-type-card.active .ev-type-name { color: var(--ev-c); }
 
-    .type-specific-box {
-      padding: 14px; border-radius: 16px; margin-bottom: 14px;
-      background: rgba(255,255,255,0.03); border: 1px dashed var(--ev-c, #00ffcc);
-    }
-    .type-specific-header {
-      display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 800;
-      color: var(--ev-c, #00ffcc); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.05em;
-    }
+    .type-specific-box { padding: 14px; border-radius: 16px; margin-bottom: 14px; background: rgba(255,255,255,0.03); border: 1px dashed var(--ev-c, #00ffcc); }
+    .type-specific-header { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 800; color: var(--ev-c, #00ffcc); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
 
     .chip-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
     .chip { padding: 7px 12px; border-radius: 10px; background: rgba(0,255,204,0.08); border: 1px solid rgba(0,255,204,0.3); color: #00ffcc; font-size: 11.5px; font-weight: 700; }
@@ -266,23 +250,12 @@
     .detail-meta-item span { display: block; font-size: 10px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 3px; }
     .detail-meta-item strong { font-size: 13px; color: var(--text-main); font-weight: 700; word-break: break-word; }
 
-    .detail-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    .detail-table th { text-align: left; padding: 10px 8px; font-size: 10px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; border-bottom: 1px solid var(--border-main); letter-spacing: 0.05em; }
-    .detail-table td { padding: 12px 8px; border-bottom: 1px solid rgba(255,255,255,0.06); vertical-align: middle; color: var(--text-main); }
-    .att-avatar { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; flex-shrink: 0; border: 2px solid rgba(0,255,204,0.3); }
-    .att-name { display: flex; align-items: center; gap: 10px; }
-
     /* GREETING CARD */
-    .greet-card {
-      display: flex; align-items: center; gap: 14px; padding: 16px 18px; margin-bottom: 16px;
-      border-radius: 20px; position: relative; overflow: hidden;
-      background: var(--bg-card); backdrop-filter: blur(22px) saturate(160%); border: 1px solid rgba(0,255,204,0.25);
-    }
+    .greet-card { display: flex; align-items: center; gap: 14px; padding: 16px 18px; margin-bottom: 16px; border-radius: 20px; position: relative; overflow: hidden; background: var(--bg-card); backdrop-filter: blur(22px); border: 1px solid rgba(0,255,204,0.25); }
     .greet-card::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(135deg, rgba(0,255,204,0.09), rgba(168,85,247,0.09), rgba(0,136,255,0.09)); }
-    .greet-emoji { font-size: 34px; line-height: 1; flex-shrink: 0; animation: greetFloat 4s ease-in-out infinite; }
-    @keyframes greetFloat { 50% { transform: translateY(-4px) rotate(5deg); } }
+    .greet-emoji { font-size: 34px; line-height: 1; flex-shrink: 0; }
     .greet-text { min-width: 0; position: relative; }
-    .greet-text h2 { font-size: 18px; font-weight: 900; margin: 0 0 4px; color: var(--text-main); letter-spacing: -0.02em; }
+    .greet-text h2 { font-size: 18px; font-weight: 900; margin: 0 0 4px; color: var(--text-main); }
     .greet-text p { font-size: 12.5px; color: var(--text-muted); margin: 0; }
 
     .empty { text-align: center; padding: 36px 20px; color: var(--text-muted); font-size: 14px; background: var(--bg-card); border-radius: 16px; border: 1px dashed var(--border-main); }
@@ -291,7 +264,6 @@
     /* SKELETON, LOADER, TOASTS */
     .skeleton { animation: skeletonShimmer 1.5s ease-in-out infinite; background: linear-gradient(90deg, rgba(255,255,255,0.04), rgba(255,255,255,0.10), rgba(255,255,255,0.04)); background-size: 200% 100%; border-radius: 14px; }
     @keyframes skeletonShimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
-    .skel-line { height: 16px; margin-bottom: 10px; }
     .skel-card { height: 80px; margin-bottom: 12px; }
     .skel-header { height: 44px; width: 60%; margin-bottom: 20px; }
 
@@ -305,13 +277,10 @@
     .spin { animation: spin 1s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    .loader { position: fixed; inset: 0; background: #070d1f; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; color: #fff; }
-    .loader-ring { width: 44px; height: 44px; border-radius: 50%; border: 3px solid rgba(0,217,255,0.2); border-top-color: #00ffcc; animation: spin 1s linear infinite; }
-
-    /* TEACHERS MANAGEMENT */
+    /* TEACHERS & LESSON PLANS */
     .t-stats, .td-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
     .t-stat, .td-stat { background: var(--bg-card); border: 1px solid var(--border-main); border-radius: 14px; padding: 14px; text-align: center; position: relative; overflow: hidden; }
-    .t-stat::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--t-c, #00ffcc); }
+    .t-stat::before, .td-stat::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--t-c, #00ffcc); }
     .t-stat .val, .td-stat .val { font-size: 24px; font-weight: 900; line-height: 1; color: var(--text-main); }
     .t-stat .lbl, .td-stat .lbl { font-size: 10px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-top: 6px; letter-spacing: 0.05em; }
 
@@ -322,6 +291,7 @@
     .csv-btn-row { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
     .csv-btn { padding: 10px 14px; border-radius: 10px; background: rgba(0,255,204,0.12); border: 1px solid rgba(0,255,204,0.3); color: #00ffcc; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
     .csv-btn.warn { background: rgba(139,92,246,0.12); border-color: rgba(139,92,246,0.35); color: #c4b5fd; }
+    .csv-btn.wa { background: rgba(37,211,102,0.14); border-color: rgba(37,211,102,0.4); color: #4ade80; }
 
     .teacher-search { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(148,163,184,0.25); background: rgba(15,23,42,0.65); font-size: 14px; color: #e2e8f0; margin-bottom: 14px; }
     .teacher-search:focus { outline: none; border-color: #00ffcc; }
@@ -344,31 +314,28 @@
     .status-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
     .status-dot.in-cpd { background: #10b981; box-shadow: 0 0 6px #10b981; }
     .status-dot.idle { background: #64748b; }
+    .status-dot.miss { background: #f43f5e; }
     .teacher-actions { display: flex; gap: 5px; flex-shrink: 0; }
-    .icon-btn { width: 28px; height: 28px; border-radius: 7px; display: flex; align-items: center; justify-content: center; transition: transform 0.1s; }
-    .icon-btn:active { transform: scale(0.92); }
+    .icon-btn { width: 28px; height: 28px; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; }
     .icon-btn.edit { background: rgba(0,255,204,0.12); color: #00ffcc; }
     .icon-btn.delete { background: rgba(239,68,68,0.14); color: #f87171; }
 
-    .hist-item { background: var(--bg-card); border: 1px solid var(--border-main); border-radius: 14px; padding: 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-    .hist-item h4 { font-size: 13px; font-weight: 700; color: var(--text-main); margin: 0 0 4px; }
-    .hist-item p { font-size: 11px; color: var(--text-muted); margin: 0; }
+    .hist-item { background: var(--bg-card); border: 1px solid var(--border-main); border-radius: 14px; padding: 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .hist-item h4 { font-size: 13.5px; font-weight: 700; color: var(--text-main); margin: 0 0 4px; }
+    .hist-item p { font-size: 11.5px; color: var(--text-muted); margin: 0; }
 
-    /* DATE NAV FOR LESSON PLANS */
+    .period-switch { display: inline-flex; background: rgba(255,255,255,0.05); border: 1px solid var(--border-main); border-radius: 12px; padding: 4px; gap: 4px; margin-bottom: 14px; }
+    .period-btn { padding: 8px 16px; border-radius: 9px; font-size: 12px; font-weight: 800; color: var(--text-muted); }
+    .period-btn.active { background: linear-gradient(135deg, #00ffcc, #0088ff); color: #0a0f1e; }
+
     .daily-date-nav { display: flex; gap: 8px; align-items: center; margin-bottom: 14px; }
     .daily-date-nav .nav-btn { width: 40px; height: 44px; border-radius: 12px; background: rgba(255,255,255,0.06); border: 1px solid var(--border-main); color: #cbd5e1; font-size: 18px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .daily-date-nav .date-input { flex: 1; margin: 0; padding: 11px 14px; text-align: center; }
     .daily-date-nav .today-btn { padding: 0 14px; height: 44px; border-radius: 12px; background: rgba(0,255,204,0.12); border: 1px solid rgba(0,255,204,0.3); color: #00ffcc; font-size: 12px; font-weight: 700; flex-shrink: 0; }
 
-    /* LESSON PLANS */
-    .lp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; }
-    .lp-card { background: var(--bg-card); border: 1px solid var(--border-main); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px; cursor: pointer; transition: transform 0.15s, border-color 0.15s; }
-    .lp-card:hover { transform: translateY(-2px); border-color: rgba(0,255,204,0.35); }
-    .lp-card.submitted { border-left: 4px solid #10b981; }
-    .lp-card.missing { border-left: 4px solid #ef4444; cursor: default; }
-    .lp-card h4 { font-size: 14px; color: var(--text-main); margin: 0; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .lp-card p { font-size: 12px; color: var(--text-muted); margin: 0; }
-    .lp-meta { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--text-muted); margin-top: auto; padding-top: 10px; border-top: 1px solid var(--border-main); }
+    .lp-sec-block { background: var(--bg-card); border: 1px solid var(--border-main); border-top: 3px solid var(--sec-c, #00ffcc); border-radius: 18px; padding: 16px; margin-bottom: 16px; }
+    .lp-sec-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border-main); }
+    .lp-sec-title { font-size: 16px; font-weight: 900; display: flex; align-items: center; gap: 8px; }
 
     .lp-preview-modal { position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 20px; opacity: 0; pointer-events: none; transition: opacity 0.25s; }
     .lp-preview-modal.open { opacity: 1; pointer-events: auto; }
@@ -381,13 +348,7 @@
     .lp-preview-body .fallback { display: flex; flex-direction: column; gap: 12px; align-items: center; justify-content: center; height: 100%; color: #475569; padding: 20px; text-align: center; }
     .lp-preview-body .fallback a { padding: 12px 18px; border-radius: 10px; background: #0ea5e9; color: #fff; font-weight: 700; }
 
-    /* MODAL */
-    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 1000; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.25s; padding: 20px; }
-    .modal-overlay.open { opacity: 1; pointer-events: auto; }
-    .modal-box { background: #151e34; border: 1px solid rgba(255,255,255,0.12); border-radius: 20px; width: 100%; max-width: 420px; padding: 24px; color: #fff; }
-    .modal-box h2 { margin: 0 0 18px; font-size: 20px; font-weight: 800; }
-
-    /* PREMIUM CHAT */
+    /* CHAT */
     .chat-layout { display: grid; grid-template-columns: 310px 1fr; gap: 16px; height: calc(100vh - 185px); min-height: 460px; }
     .chat-inbox { background: var(--bg-sidebar); border: 1px solid var(--border-main); border-radius: 20px; display: flex; flex-direction: column; overflow: hidden; }
     .chat-inbox-header { padding: 16px; border-bottom: 1px solid var(--border-main); display: flex; justify-content: space-between; align-items: center; }
@@ -484,7 +445,6 @@
       onSnapshot, query, orderBy, serverTimestamp, increment
     } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 
-    /* ==================== FIREBASE & CLOUDINARY (GS ST ETIENNE) ==================== */
     const FIREBASE_CONFIG = {
       apiKey: "AIzaSyD9hgZq3oQIJwq1qEVz9odc2T06Ym7tUvU",
       authDomain: "gs-st-etienne-attendance.firebaseapp.com",
@@ -516,13 +476,12 @@
     const CATEGORIES = ['Nursery', 'Primary', 'Secondary'];
     const CAT_COLOR = { Nursery: '#f472b6', Primary: '#a78bfa', Secondary: '#38bdf8' };
 
-    /* ==================== EVENT TYPES & UNIQUE DETAILS SCHEMA ==================== */
     const EVENT_TYPES = {
       CPD: {
         id: 'CPD', label: 'CPD Session', short: 'CPD',
         color: '#00d9ff', bg: 'rgba(0, 217, 255, 0.14)', border: 'rgba(0, 217, 255, 0.45)',
         gradient: 'linear-gradient(135deg, #00ffcc, #0088ff)', btnText: '#071324',
-        icon: '🎓', desc: 'Continuous professional development & pedagogy',
+        icon: '🎓',
         fields: [
           { key: 'theme', label: 'CPD Focus / Module', type: 'text', placeholder: 'e.g. Competency-Based Assessment' },
           { key: 'facilitator', label: 'Lead Facilitator', type: 'text', placeholder: 'Facilitator full name' },
@@ -534,19 +493,19 @@
         id: 'Workshop', label: 'Workshop', short: 'Workshop',
         color: '#a855f7', bg: 'rgba(168, 85, 247, 0.16)', border: 'rgba(168, 85, 247, 0.48)',
         gradient: 'linear-gradient(135deg, #a855f7, #6366f1)', btnText: '#ffffff',
-        icon: '🛠️', desc: 'Practical hands-on skill & material lab',
+        icon: '🛠️',
         fields: [
           { key: 'theme', label: 'Workshop Topic', type: 'text', placeholder: 'e.g. Digital Lesson Creation Lab' },
           { key: 'facilitator', label: 'Workshop Lead', type: 'text', placeholder: 'Lead instructor' },
           { key: 'materials', label: 'Required Materials', type: 'text', placeholder: 'e.g. Laptops, Teaching Aids' },
-          { key: 'targetGroup', label: 'Participants', type: 'select', options: ['All Teachers', 'Nursery', 'Primary', 'Secondary', 'ICT Club'] }
+          { key: 'targetGroup', label: 'Participants', type: 'select', options: ['All Staff', 'Nursery', 'Primary', 'Secondary'] }
         ]
       },
       Meeting: {
         id: 'Meeting', label: 'Staff Meeting', short: 'Meeting',
         color: '#10b981', bg: 'rgba(16, 185, 129, 0.16)', border: 'rgba(16, 185, 129, 0.45)',
         gradient: 'linear-gradient(135deg, #10b981, #06b6d4)', btnText: '#071324',
-        icon: '📋', desc: 'School briefings, term planning & staff sync',
+        icon: '📋',
         fields: [
           { key: 'agenda', label: 'Meeting Agenda', type: 'text', placeholder: 'e.g. Term Exams & Discipline Review' },
           { key: 'facilitator', label: 'Chairperson', type: 'text', placeholder: 'e.g. Head Teacher / DOS' },
@@ -558,37 +517,40 @@
         id: 'Training', label: 'Training', short: 'Training',
         color: '#f59e0b', bg: 'rgba(245, 158, 11, 0.16)', border: 'rgba(245, 158, 11, 0.48)',
         gradient: 'linear-gradient(135deg, #f59e0b, #f97316)', btnText: '#0a0f1e',
-        icon: '⚡', desc: 'Intensive upskilling & certification program',
+        icon: '⚡',
         fields: [
           { key: 'theme', label: 'Training Skill / Curriculum', type: 'text', placeholder: 'e.g. Smart Attendance & ICT Tools' },
           { key: 'facilitator', label: 'Trainer / Partner Org', type: 'text', placeholder: 'e.g. REB / iMENA Lab' },
           { key: 'certification', label: 'Certificate Awarded', type: 'select', options: ['Yes — Certificate Issued', 'No — Internal Training'] },
-          { key: 'targetGroup', label: 'Target Trainees', type: 'select', options: ['All Teachers', 'New Staff', 'Nursery', 'Primary', 'Secondary'] }
+          { key: 'targetGroup', label: 'Target Trainees', type: 'select', options: ['All Staff', 'Nursery', 'Primary', 'Secondary'] }
         ]
       },
       SchoolEvent: {
         id: 'SchoolEvent', label: 'School Event', short: 'School Event',
         color: '#f43f5e', bg: 'rgba(244, 63, 94, 0.16)', border: 'rgba(244, 63, 94, 0.48)',
         gradient: 'linear-gradient(135deg, #f43f5e, #ec4899)', btnText: '#ffffff',
-        icon: '🏫', desc: 'Assemblies, parent days & school-wide events',
+        icon: '🏫',
         fields: [
           { key: 'theme', label: 'Event Purpose / Theme', type: 'text', placeholder: 'e.g. Parents Open Day / Graduation' },
           { key: 'facilitator', label: 'Event Coordinator', type: 'text', placeholder: 'Coordinator name' },
-          { key: 'guests', label: 'Guests / Audience', type: 'text', placeholder: 'e.g. Teachers, Parents & Students' },
-          { key: 'notes', label: 'Special Instructions', type: 'text', placeholder: 'e.g. Arrive 30 mins early, formal dress' }
+          { key: 'targetGroup', label: 'Invited Staff', type: 'select', options: ['All Staff', 'Nursery', 'Primary', 'Secondary'] },
+          { key: 'guests', label: 'Guests / Audience', type: 'text', placeholder: 'e.g. Teachers, Parents & Students' }
         ]
       }
     };
 
-    function getEventTypeMeta(type) {
-      return EVENT_TYPES[type] || EVENT_TYPES.CPD;
+    function getEventTypeMeta(type) { return EVENT_TYPES[type] || EVENT_TYPES.CPD; }
+    function dateKeyOf(d) { const p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; }
+    function todayLocalDateKey() { return dateKeyOf(new Date()); }
+    function nearestWorkingDayKey(dateKey) {
+      const d = new Date(dateKey + 'T00:00:00');
+      const dow = d.getDay();
+      if (dow === 6) d.setDate(d.getDate() - 1);
+      else if (dow === 0) d.setDate(d.getDate() + 1);
+      return dateKeyOf(d);
     }
 
-    const todayKeyInit = (() => {
-      const d = new Date();
-      const p = n => String(n).padStart(2, '0');
-      return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
-    })();
+    const todayKeyInit = nearestWorkingDayKey(todayLocalDateKey());
 
     const state = {
       user: null, profile: null, view: 'boot',
@@ -600,23 +562,81 @@
       subLessonPlans: null, subFeedback: null, subFeedbackMsgs: null,
       selectedCpdId: null, selectedCpd: null,
       teacherSearch: '', teacherCatFilter: 'all',
-      teacherDetailName: null, lpSelectedDate: todayKeyInit,
-      // New Event state
-      newEventType: 'CPD',
-      newEventLat: DEFAULT_LAT,
-      newEventLng: DEFAULT_LNG,
-      newEventRadius: 150,
-      newEventMap: null,
-      newEventMarker: null,
-      newEventCircle: null,
-      detailMap: null,
-      // Chat state
-      chatTheme: 'theme-dark',
-      chatContext: 'General',
-      editingMsgId: null,
+      teacherDetailName: null, teacherDetailTab: 'all',
+      lpPeriod: 'day', lpSelectedDate: todayKeyInit, lpSelectedMonth: todayKeyInit.slice(0, 7),
+      lpCatFilter: 'all', lpStatusFilter: 'all',
+      newEventType: 'CPD', newEventLat: DEFAULT_LAT, newEventLng: DEFAULT_LNG, newEventRadius: 150,
+      newEventMap: null, newEventMarker: null, newEventCircle: null, detailMap: null,
+      chatTheme: 'theme-dark', chatContext: 'General', editingMsgId: null,
       mediaRecorder: null, audioChunks: [], recordingInterval: null, recordingTime: 0,
+      // Notification Center
+      notifications: [], unreadNotifs: 0, bellRinging: false,
+      knownOffsiteIds: new Set(), knownThreadUnread: new Map(), bootReadyAt: 0,
+      attInitDone: false, fbInitDone: false,
       loading: true,
     };
+
+    /* ==================== AUDIO RING BELL & BROWSER ALERTS ==================== */
+    let audioCtx = null;
+    function unlockAudio() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+      } catch {}
+    }
+    document.addEventListener('pointerdown', () => {
+      unlockAudio();
+      if ('Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission().catch(() => {});
+      }
+    }, { once: true });
+
+    function playNotificationBell() {
+      try {
+        unlockAudio();
+        if (audioCtx) {
+          const notes = [880, 1108.73, 1318.51];
+          notes.forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = freq;
+            const t0 = audioCtx.currentTime + idx * 0.11;
+            gain.gain.setValueAtTime(0.001, t0);
+            gain.gain.exponentialRampToValueAtTime(0.22, t0 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.35);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(t0); osc.stop(t0 + 0.36);
+          });
+        }
+        navigator.vibrate?.([160, 70, 160]);
+      } catch {}
+    }
+
+    function pushNotification({ title, body, action }) {
+      state.notifications.unshift({ id: Date.now() + Math.random(), title, body, time: new Date(), unread: true, action });
+      if (state.notifications.length > 40) state.notifications.pop();
+      state.unreadNotifs++;
+      state.bellRinging = true;
+      playNotificationBell();
+      toast(`🔔 ${title}: ${body}`, 'info');
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try { new Notification(title, { body, icon: LOGO_URL }); } catch {}
+      }
+      updateBellBadgeUI();
+      setTimeout(() => { state.bellRinging = false; document.getElementById('btn-notif-bell')?.classList.remove('ringing'); }, 2200);
+    }
+
+    function updateBellBadgeUI() {
+      const btn = document.getElementById('btn-notif-bell');
+      if (!btn) return;
+      if (state.bellRinging) btn.classList.add('ringing');
+      let badge = btn.querySelector('.bell-badge');
+      if (state.unreadNotifs > 0) {
+        if (!badge) { badge = document.createElement('span'); badge.className = 'bell-badge'; btn.appendChild(badge); }
+        badge.textContent = state.unreadNotifs > 9 ? '9+' : state.unreadNotifs;
+      } else if (badge) badge.remove();
+    }
 
     /* ==================== BG ENGINE ==================== */
     const isMobileDevice = /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent) || window.innerWidth < 768;
@@ -638,17 +658,13 @@
           this.active = true;
           setTimeout(() => document.getElementById('bg-canvas').classList.add('ready'), 100);
           this.animate();
-        } catch {
-          document.getElementById('bg-canvas').style.display = 'none';
-        }
+        } catch { document.getElementById('bg-canvas').style.display = 'none'; }
       },
       build() {
         const scene = new THREE.Scene();
         const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 1500);
         camera.position.set(0, 12, 60); camera.lookAt(0, 8, -30);
-        const nodes = [];
-        const colors = [0x00ffcc, 0x38bdf8, 0xa855f7];
-        const geo = new THREE.SphereGeometry(0.22, 6, 6);
+        const nodes = [], colors = [0x00ffcc, 0x38bdf8, 0xa855f7], geo = new THREE.SphereGeometry(0.22, 6, 6);
         for (let i = 0; i < (isMobileDevice ? 24 : 42); i++) {
           const mat = new THREE.MeshBasicMaterial({ color: colors[i % colors.length], transparent: true, opacity: 0.75 });
           const n = new THREE.Mesh(geo, mat);
@@ -686,20 +702,76 @@
     function fmtTime(ts) { const d = toDate(ts); return d ? d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '—'; }
     function fmtDate(ts) { const d = toDate(ts); return d ? d.toLocaleDateString([], { day: '2-digit', month: 'short', year: 'numeric' }) : '—'; }
     function fmtDateTime(ts) { const d = toDate(ts); return d ? d.toLocaleString([], { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—'; }
-    function dateKeyOf(d) { const p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; }
-    function todayLocalDateKey() { return dateKeyOf(new Date()); }
     function shiftDateKey(key, days) { const [y, m, d] = key.split('-').map(Number); return dateKeyOf(new Date(y, m - 1, d + days)); }
     function toLocalInputValue(d) { const p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; }
     function normalizeName(s) { return String(s || '').toUpperCase().replace(/\s+/g, ' ').replace(/[^A-Z ]/g, '').trim(); }
     function initialsOf(name) { const p = String(name || '').trim().split(/\s+/); if (!p[0]) return '?'; return p.length === 1 ? p[0].slice(0, 2).toUpperCase() : (p[0][0] + p[p.length - 1][0]).toUpperCase(); }
     function avatarUrlFor(photoURL, name, size = 64) { if (photoURL && /^https?:\/\//.test(photoURL)) return photoURL; return `https://ui-avatars.com/api/?name=${encodeURIComponent((name || 'Admin').trim())}&background=00ffcc&color=071b33&size=${size}&bold=true`; }
 
+    function getWorkingWeekDates(dateKey) {
+      const d = new Date(dateKey + 'T00:00:00');
+      const day = d.getDay() || 7;
+      const monday = new Date(d);
+      monday.setDate(d.getDate() - day + 1);
+      const out = [];
+      for (let i = 0; i < 5; i++) { const wd = new Date(monday); wd.setDate(monday.getDate() + i); out.push(dateKeyOf(wd)); }
+      return out;
+    }
+
+    function getWorkingMonthDates(ym) {
+      const [y, m] = ym.split('-').map(Number);
+      const days = new Date(y, m, 0).getDate();
+      const out = [];
+      for (let d = 1; d <= days; d++) {
+        const dt = new Date(y, m - 1, d);
+        if (dt.getDay() >= 1 && dt.getDay() <= 5) out.push(dateKeyOf(dt));
+      }
+      return out;
+    }
+
+    function lpDateKeyOf(p) {
+      if (p.date) return p.date;
+      if (p.forDate) return p.forDate;
+      const d = toDate(p.createdAt || p.submittedAt);
+      return d ? dateKeyOf(d) : null;
+    }
+
+    function matchesTeacher(record, teacher) {
+      if (!record || !teacher) return false;
+      if (record.teacherId && record.teacherId === teacher.id) return true;
+      if (teacher.email && record.teacherEmail && record.teacherEmail.toLowerCase() === teacher.email.toLowerCase()) return true;
+      return normalizeName(record.teacherName) === normalizeName(teacher.name);
+    }
+
+    function invitedTeachersForEvent(cpd) {
+      const tg = cpd.targetGroup || 'All Staff';
+      if (CATEGORIES.includes(tg)) return (state.teachers || []).filter(tc => tc.category === tg);
+      return state.teachers || [];
+    }
+
+    function teacherJoinUrl(eventId) {
+      const base = window.location.href.split('?')[0].replace(/admin\.html.*$/i, '');
+      return `${base}teacher.html?event=${encodeURIComponent(eventId)}`;
+    }
+
+    function shareEventToWhatsApp(cpd) {
+      const meta = getEventTypeMeta(cpd.type);
+      const link = teacherJoinUrl(cpd.id);
+      const msg = `${meta.icon} *${meta.label}: ${cpd.title}*\n📅 ${fmtDateTime(cpd.startTime)}\n📍 ${cpd.venueName || 'GS St Etienne'}\n👥 Target: ${cpd.targetGroup || 'All Staff'}\n\nTap to view & attend with GPS:\n${link}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+    }
+
+    function copyEventJoinLink(cpd) {
+      const link = teacherJoinUrl(cpd.id);
+      navigator.clipboard?.writeText(link).then(() => toast('Direct join link copied!', 'success')).catch(() => toast(link, 'info'));
+    }
+
     function toast(msg, type = 'info') {
       const el = document.createElement('div');
       el.className = `toast ${type}`;
       el.textContent = msg;
       document.getElementById('toast-root').appendChild(el);
-      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.3s'; setTimeout(() => el.remove(), 300); }, 3800);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.3s'; setTimeout(() => el.remove(), 300); }, 4000);
     }
 
     function getPositionOnce() {
@@ -728,10 +800,9 @@
 
     function buildTeacherStatusMap() {
       const map = new Map();
-      (state.teachers || []).forEach(tc => {
-        map.set(normalizeName(tc.name), { active: null, totalRecords: 0, lastAttended: null, teacher: tc });
-      });
+      (state.teachers || []).forEach(tc => map.set(normalizeName(tc.name), { active: null, totalRecords: 0, lastAttended: null, teacher: tc }));
       state.allAttendances.forEach(a => {
+        if (a.state === 'excused' || a.state === 'rsvp') return;
         const key = normalizeName(a.teacherName);
         const entry = map.get(key);
         if (!entry) return;
@@ -744,51 +815,6 @@
         }
       });
       return map;
-    }
-
-    /* ==================== SVG DONUT CHART COMPONENT ==================== */
-    function renderDonutChart({ title, pill, slices, centerValue, centerLabel }) {
-      const total = slices.reduce((s, x) => s + x.value, 0);
-      const r = 42, circ = 2 * Math.PI * r;
-      let offset = 0;
-      const paths = total === 0
-        ? `<circle cx="55" cy="55" r="${r}" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="14" />`
-        : slices.filter(s => s.value > 0).map(s => {
-            const len = (s.value / total) * circ;
-            const seg = `<circle cx="55" cy="55" r="${r}" fill="none" stroke="${s.color}" stroke-width="14"
-              stroke-dasharray="${len.toFixed(2)} ${(circ - len).toFixed(2)}"
-              stroke-dashoffset="${(-offset).toFixed(2)}" stroke-linecap="butt" />`;
-            offset += len;
-            return seg;
-          }).join('');
-
-      const legend = slices.map(s => {
-        const pct = total > 0 ? Math.round((s.value / total) * 100) : 0;
-        return `<div class="legend-row">
-          <div class="legend-left">
-            <span class="legend-dot" style="background:${s.color}"></span>
-            <span class="legend-name">${escapeHtml(s.label)}</span>
-          </div>
-          <div class="legend-val">${s.value}<span class="legend-pct">(${pct}%)</span></div>
-        </div>`;
-      }).join('');
-
-      return `<div class="chart-card">
-        <div class="chart-title">
-          <span>${escapeHtml(title)}</span>
-          ${pill ? `<span class="pill">${escapeHtml(pill)}</span>` : ''}
-        </div>
-        <div class="donut-wrap">
-          <div class="donut-svg-box">
-            <svg class="donut-svg" viewBox="0 0 110 110">${paths}</svg>
-            <div class="donut-center">
-              <strong>${escapeHtml(centerValue)}</strong>
-              <span>${escapeHtml(centerLabel)}</span>
-            </div>
-          </div>
-          <div class="donut-legend">${legend}</div>
-        </div>
-      </div>`;
     }
 
     /* ==================== CSV EXPORTS ==================== */
@@ -804,20 +830,21 @@
 
     function downloadTeachersCSV() {
       if (!state.teachers.length) { toast('No teachers in roster yet.', 'warn'); return; }
-      const rows = [['#', 'Full Name', 'Email', 'Section', 'Gender']];
-      state.teachers.forEach((tc, i) => rows.push([i + 1, tc.name || '', tc.email || '', tc.category || '', tc.gender || '']));
+      const rows = [['#', 'Full Name', 'Email', 'Section']];
+      state.teachers.forEach((tc, i) => rows.push([i + 1, tc.name || '', tc.email || '', tc.category || '']));
       downloadCSV(`GS-St-Etienne-Teachers-${todayLocalDateKey()}.csv`, rows);
       toast(`Downloaded ${state.teachers.length} teachers`, 'success');
     }
 
     function downloadHistoricCSV() {
       if (!state.allAttendances.length) { toast('No event attendance history yet.', 'warn'); return; }
-      const rows = [['#', 'Teacher', 'Email', 'Section', 'Event Title', 'Type', 'Date', 'Checked In', 'Distance (m)', 'Status']];
+      const rows = [['#', 'Teacher', 'Email', 'Section', 'Event Title', 'Type', 'Date', 'Checked In', 'Ended At', 'Distance (m)', 'Status']];
       state.allAttendances.slice().sort((a, b) => (toDate(b.attendedAt)?.getTime() || 0) - (toDate(a.attendedAt)?.getTime() || 0)).forEach((a, i) => {
         const schoolT = findSchoolTeacher(a.teacherName);
         const cpd = state.cpds.find(c => c.id === a.cpdId);
-        const start = toDate(a.attendedAt);
-        rows.push([i + 1, a.teacherName || '', a.teacherEmail || '', schoolT?.category || '—', a.cpdTitle || '', cpd?.type || 'CPD', start?.toLocaleDateString() || '', start?.toLocaleTimeString() || '', a.attendedDistanceMeters != null ? Math.round(a.attendedDistanceMeters) : '', a.verified ? 'Verified' : (a.state === 'active' ? 'Live' : 'Outside Geofence')]);
+        const start = toDate(a.attendedAt), end = toDate(a.endedAt);
+        const stLabel = a.state === 'excused' ? `Excused (${a.excuseReason || ''})` : a.verified ? 'Verified' : (a.state === 'active' ? 'Live' : 'Outside Geofence');
+        rows.push([i + 1, a.teacherName || '', a.teacherEmail || '', schoolT?.category || '—', a.cpdTitle || '', cpd?.type || 'CPD', start?.toLocaleDateString() || '', start?.toLocaleTimeString() || '', end?.toLocaleTimeString() || '', a.attendedDistanceMeters != null ? Math.round(a.attendedDistanceMeters) : '', stLabel]);
       });
       downloadCSV(`Event-Attendance-History-${todayLocalDateKey()}.csv`, rows);
       toast(`Downloaded ${state.allAttendances.length} records`, 'success');
@@ -830,33 +857,54 @@
         const k = normalizeName(a.teacherName);
         if (!attByKey.has(k) || a.state === 'active') attByKey.set(k, a);
       });
-      const rows = [['#', 'Teacher', 'Email', 'Section', 'Event', 'Type', 'Status', 'Checked In', 'Distance (m)', 'Verified']];
+      const rows = [['#', 'Teacher', 'Email', 'Section', 'Event', 'Type', 'Status', 'Checked In', 'Ended At', 'Distance (m)', 'Excuse / Notes']];
       let n = 0;
       atts.forEach(a => {
         n++;
         const st = findSchoolTeacher(a.teacherName);
-        rows.push([n, a.teacherName || '', a.teacherEmail || '', st?.category || '—', cpd.title, cpd.type || 'CPD', 'Attended', toDate(a.attendedAt)?.toLocaleString() || '', a.attendedDistanceMeters != null ? Math.round(a.attendedDistanceMeters) : '', a.verified ? 'Yes' : 'No']);
+        const statusStr = a.state === 'excused' ? 'Excused' : a.state === 'rsvp' ? 'Will Attend' : a.state === 'active' ? 'In Event (Live)' : 'Completed';
+        rows.push([n, a.teacherName || '', a.teacherEmail || '', st?.category || '—', cpd.title, cpd.type || 'CPD', statusStr, toDate(a.attendedAt)?.toLocaleString() || '', toDate(a.endedAt)?.toLocaleString() || '', a.attendedDistanceMeters != null ? Math.round(a.attendedDistanceMeters) : '', a.excuseReason || (a.verified ? 'Inside Geofence' : '')]);
       });
-      (state.teachers || []).forEach(tc => {
+      invitedTeachersForEvent(cpd).forEach(tc => {
         if (attByKey.has(normalizeName(tc.name))) return;
         n++;
-        rows.push([n, tc.name, tc.email || '', tc.category || '', cpd.title, cpd.type || 'CPD', 'Did Not Attend', '', '', '']);
+        rows.push([n, tc.name, tc.email || '', tc.category || '', cpd.title, cpd.type || 'CPD', 'Not In Event', '', '', '', '']);
       });
       const safe = (cpd.title || 'event').replace(/[^a-z0-9]/gi, '_').slice(0, 35);
       downloadCSV(`${safe}-${todayLocalDateKey()}.csv`, rows);
       toast(`Downloaded ${n} records`, 'success');
     }
 
-    /* ==================== GREETING ==================== */
+    function downloadLessonComplianceCSV(periodLabel, targetDates) {
+      if (!state.teachers.length) { toast('No teachers in roster.', 'warn'); return; }
+      const rows = [['#', 'Teacher', 'Section', 'Period', 'Days Submitted', 'Status']];
+      state.teachers.forEach((tc, i) => {
+        const count = new Set(state.lessonPlans.filter(p => targetDates.includes(lpDateKeyOf(p)) && matchesTeacher(p, tc)).map(lpDateKeyOf)).size;
+        rows.push([i + 1, tc.name, tc.category || '—', periodLabel, count, count > 0 ? 'Submitted' : 'Not Submitted']);
+      });
+      downloadCSV(`Lesson-Plans-${periodLabel.replace(/[^a-z0-9-]/gi, '_')}.csv`, rows);
+      toast('Lesson plan CSV downloaded!', 'success');
+    }
+
+    function downloadTeacherReportCSV(teacher) {
+      const atts = state.allAttendances.filter(a => matchesTeacher(a, teacher));
+      const plans = state.lessonPlans.filter(p => matchesTeacher(p, teacher));
+      const rows = [['Record Type', 'Title / File', 'Date', 'Details', 'Status']];
+      atts.forEach(a => rows.push(['Event Attendance', a.cpdTitle || 'Event', fmtDateTime(a.attendedAt), a.attendedDistanceMeters != null ? `${Math.round(a.attendedDistanceMeters)}m` : (a.excuseReason || ''), a.state === 'excused' ? 'Excused' : a.verified ? 'Verified On-Site' : 'Outside Geofence']));
+      plans.forEach(p => rows.push(['Lesson Plan', p.fileName || 'File', lpDateKeyOf(p) || '', p.fileUrl || '', 'Submitted']));
+      downloadCSV(`Teacher-Report-${(teacher.name || 'teacher').replace(/[^a-z0-9]/gi, '_')}.csv`, rows);
+      toast(`Exported report for ${teacher.name}`, 'success');
+    }
+
+    /* ==================== GREETING & AUTH ==================== */
     function getGreetingInfo() {
       const h = new Date().getHours();
       const name = (state.profile?.fullName || state.user?.displayName || 'Admin').split(/[\s@]/)[0];
-      if (h >= 5 && h < 12) return { name, emoji: '☀️', greeting: 'Good morning', sub: 'Live event insights, geofence analytics, and staff oversight.' };
-      if (h >= 12 && h < 18) return { name, emoji: '🌤️', greeting: 'Good afternoon', sub: 'Track events, lesson plans, and teacher engagement in real time.' };
-      return { name, emoji: '🌙', greeting: 'Good evening', sub: 'Review today’s analytics and plan upcoming school events.' };
+      if (h >= 5 && h < 12) return { name, emoji: '☀️', greeting: 'Good morning', sub: 'Manage school events, geofences, teachers, and lesson plans.' };
+      if (h >= 12 && h < 18) return { name, emoji: '🌤️', greeting: 'Good afternoon', sub: 'Monitor live events and review teacher submissions.' };
+      return { name, emoji: '🌙', greeting: 'Good evening', sub: 'Review today’s events and prepare upcoming sessions.' };
     }
 
-    /* ==================== AUTH & BOOT ==================== */
     onAuthStateChanged(auth, async user => {
       if (!user) { window.location.replace('index.html'); return; }
       state.user = user;
@@ -866,9 +914,7 @@
         const snap = await getDoc(ref);
         if (!snap.exists()) { window.location.replace('index.html'); return; }
         state.profile = snap.data();
-        if (user.photoURL && state.profile.photoURL !== user.photoURL) {
-          updateDoc(ref, { photoURL: user.photoURL }).catch(() => {});
-        }
+        if (user.photoURL && state.profile.photoURL !== user.photoURL) updateDoc(ref, { photoURL: user.photoURL }).catch(() => {});
       } catch { window.location.replace('index.html'); return; }
       if (state.profile.role !== 'admin') { window.location.replace('teacher.html'); return; }
       state.loading = false;
@@ -889,9 +935,13 @@
         <header class="header">
           <div class="header-left">
             <img src="${LOGO_URL}" class="header-logo" alt="GS St Etienne" />
-            <div class="header-title">GS ST ETIENNE<span>Admin Analytics Portal</span></div>
+            <div class="header-title">GS ST ETIENNE<span>Admin Portal</span></div>
           </div>
           <div class="header-right">
+            <button class="bell-btn ${state.bellRinging ? 'ringing' : ''}" id="btn-notif-bell" title="Notifications">
+              🔔
+              ${state.unreadNotifs > 0 ? `<span class="bell-badge">${state.unreadNotifs > 9 ? '9+' : state.unreadNotifs}</span>` : ''}
+            </button>
             <button class="header-pill-btn" id="btn-geofence-settings" title="Default Geofence Radius">📡 ${state.settings.schoolRadius}m</button>
             <button class="avatar-btn" id="btn-profile" aria-label="Profile"><img src="${escapeHtml(src)}" alt="Profile" /></button>
           </div>
@@ -915,10 +965,47 @@
       const btnProfile = document.getElementById('btn-profile');
       const btnLogout = document.getElementById('btn-logout');
       const btnSettings = document.getElementById('btn-geofence-settings');
+      const btnBell = document.getElementById('btn-notif-bell');
       if (btnProfile) btnProfile.onclick = () => modal.classList.add('open');
       if (modal) modal.onclick = (e) => { if (e.target === modal) modal.classList.remove('open'); };
       if (btnLogout) btnLogout.onclick = () => { if (confirm('Sign out of Admin Portal?')) signOut(auth); };
       if (btnSettings) btnSettings.onclick = openSettingsModal;
+      if (btnBell) btnBell.onclick = openNotificationModal;
+    }
+
+    function openNotificationModal() {
+      unlockAudio();
+      state.unreadNotifs = 0;
+      state.notifications.forEach(n => n.unread = false);
+      updateBellBadgeUI();
+
+      let modal = document.getElementById('notif-modal');
+      if (!modal) { modal = document.createElement('div'); modal.id = 'notif-modal'; modal.className = 'modal-overlay'; document.body.appendChild(modal); }
+      modal.innerHTML = `<div class="modal-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <h2 style="margin:0;">🔔 Admin Alerts</h2>
+          <button id="notif-close" style="color:#94a3b8;font-size:18px;">✕</button>
+        </div>
+        ${state.notifications.length === 0
+          ? `<div style="text-align:center;color:#94a3b8;padding:24px 10px;font-size:13px;">No alerts yet. You'll hear a ring for new teacher messages and off-site geofence alerts.</div>`
+          : state.notifications.map((n, idx) => `
+            <div class="notif-item" data-notif-idx="${idx}">
+              <h4>${escapeHtml(n.title)}</h4>
+              <p>${escapeHtml(n.body)} · <span style="color:#64748b;">${n.time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span></p>
+            </div>`).join('')}
+        <button class="btn btn-ghost" id="notif-test-ring" style="margin-top:10px;">🔊 Test Bell Sound</button>
+      </div>`;
+      setTimeout(() => modal.classList.add('open'), 10);
+      document.getElementById('notif-close').onclick = () => { modal.classList.remove('open'); setTimeout(() => modal.remove(), 250); };
+      modal.onclick = e => { if (e.target === modal) { modal.classList.remove('open'); setTimeout(() => modal.remove(), 250); } };
+      document.getElementById('notif-test-ring').onclick = playNotificationBell;
+      modal.querySelectorAll('[data-notif-idx]').forEach(el => {
+        el.onclick = () => {
+          const item = state.notifications[parseInt(el.dataset.notifIdx, 10)];
+          modal.classList.remove('open'); setTimeout(() => modal.remove(), 250);
+          if (item?.action) item.action();
+        };
+      });
     }
 
     function openSettingsModal() {
@@ -971,19 +1058,59 @@
       state.view = 'admin';
       state.teacherDetailName = null;
       if (!state.subCpds) state.subCpds = onSnapshot(collection(db, 'cpds'), snap => { state.cpds = snap.docs.map(d => ({ id: d.id, ...d.data() })); handleDataUpdate(); });
-      if (!state.subAllAtt) state.subAllAtt = onSnapshot(collection(db, 'attendance'), snap => { state.allAttendances = snap.docs.map(d => ({ id: d.id, ...d.data() })); handleDataUpdate(); });
-      if (!state.subTeachers) state.subTeachers = onSnapshot(collection(db, 'teachers'), snap => { state.teachers = snap.docs.map(d => ({ id: d.id, ...d.data() })); handleDataUpdate(); });
-      if (!state.subSettings) state.subSettings = onSnapshot(doc(db, 'settings', 'attendance'), snap => {
-        if (snap.exists()) {
-          const d = snap.data();
-          state.settings = { schoolRadius: d.schoolRadius || 150 };
+
+      if (!state.subAllAtt) state.subAllAtt = onSnapshot(collection(db, 'attendance'), snap => {
+        state.allAttendances = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        if (!state.attInitDone) {
+          state.attInitDone = true;
+          state.allAttendances.forEach(a => {
+            if (a.state !== 'excused' && a.state !== 'rsvp' && (a.verified === false || a.isInsideGeofence === false)) state.knownOffsiteIds.add(a.id);
+          });
+        } else {
+          state.allAttendances.forEach(a => {
+            if (a.state !== 'excused' && a.state !== 'rsvp' && (a.verified === false || a.isInsideGeofence === false) && !state.knownOffsiteIds.has(a.id)) {
+              state.knownOffsiteIds.add(a.id);
+              const dist = a.liveDistanceMeters ?? a.attendedDistanceMeters;
+              pushNotification({
+                title: 'Off-Site Geofence Alert',
+                body: `${a.teacherName || 'Teacher'} is outside geofence${dist != null ? ` (${Math.round(dist)}m)` : ''} for ${a.cpdTitle || 'event'}`,
+                action: () => { if (a.cpdId) goCpdDetail(a.cpdId); }
+              });
+            }
+          });
         }
         handleDataUpdate();
       });
+
+      if (!state.subTeachers) state.subTeachers = onSnapshot(collection(db, 'teachers'), snap => { state.teachers = snap.docs.map(d => ({ id: d.id, ...d.data() })); handleDataUpdate(); });
+      if (!state.subSettings) state.subSettings = onSnapshot(doc(db, 'settings', 'attendance'), snap => {
+        if (snap.exists()) state.settings = { schoolRadius: snap.data().schoolRadius || 150 };
+        handleDataUpdate();
+      });
       if (!state.subLessonPlans) state.subLessonPlans = onSnapshot(collection(db, 'lesson_plans'), snap => { state.lessonPlans = snap.docs.map(d => ({ id: d.id, ...d.data() })); handleDataUpdate(); });
+
       if (!state.subFeedback) state.subFeedback = onSnapshot(collection(db, 'feedback_threads'), snap => {
         state.feedbackThreads = snap.docs.map(d => ({ id: d.id, ...d.data() }))
           .sort((a, b) => (b.lastMessageAt?.toMillis?.() || 0) - (a.lastMessageAt?.toMillis?.() || 0));
+
+        if (!state.fbInitDone) {
+          state.fbInitDone = true;
+          state.feedbackThreads.forEach(th => state.knownThreadUnread.set(th.id, th.unreadByAdmin || 0));
+        } else {
+          state.feedbackThreads.forEach(th => {
+            const prev = state.knownThreadUnread.get(th.id) || 0;
+            const cur = th.unreadByAdmin || 0;
+            if (cur > prev && !(state.adminTab === 'feedback' && state.feedbackActiveThreadId === th.id)) {
+              pushNotification({
+                title: `Message from ${th.teacherName || 'Teacher'}`,
+                body: th.lastMessage || 'New message',
+                action: () => { state.view = 'admin'; state.adminTab = 'feedback'; selectChatThread(th.id); }
+              });
+            }
+            state.knownThreadUnread.set(th.id, cur);
+          });
+        }
+
         if (state.adminTab === 'feedback' && state.view === 'admin') {
           if (isUserTypingInSensitiveView()) { updateChatInboxOnly(); updateTabUnreadBadge(); }
           else renderAdmin();
@@ -991,6 +1118,7 @@
           updateTabUnreadBadge();
         }
       });
+
       renderAdmin();
     }
 
@@ -1002,7 +1130,7 @@
       if (unread > 0) {
         if (!badge) { badge = document.createElement('span'); badge.className = 'tab-badge'; btn.appendChild(badge); }
         badge.textContent = unread > 9 ? '9+' : unread;
-      } else if (badge) { badge.remove(); }
+      } else if (badge) badge.remove();
     }
 
     function adminTabBar() {
@@ -1054,14 +1182,15 @@
 
       const btnTopNew = document.getElementById('btn-top-new');
       if (btnTopNew) btnTopNew.onclick = () => {
-        state.newEventLat = DEFAULT_LAT;
-        state.newEventLng = DEFAULT_LNG;
+        state.newEventLat = DEFAULT_LAT; state.newEventLng = DEFAULT_LNG;
         state.newEventRadius = state.settings.schoolRadius || 150;
-        state.adminTab = 'new_cpd';
-        renderAdmin();
+        state.adminTab = 'new_cpd'; renderAdmin();
       };
 
       document.querySelectorAll('[data-open-cpd]').forEach(el => { el.onclick = () => goCpdDetail(el.dataset.openCpd); });
+      document.querySelectorAll('[data-wa-cpd]').forEach(el => {
+        el.onclick = () => { const c = state.cpds.find(x => x.id === el.dataset.waCpd); if (c) shareEventToWhatsApp(c); };
+      });
       document.querySelectorAll('[data-del-cpd]').forEach(el => {
         el.onclick = async () => {
           if (!confirm('Delete this event?')) return;
@@ -1077,11 +1206,18 @@
       if (state.adminTab === 'feedback') bindAdminFeedbackEvents();
     }
 
-    /* ==================== OVERVIEW (MULTI-COLOR ANALYTICS + PIE CHARTS, NO CALENDAR) ==================== */
+    /* ==================== OVERVIEW (CLEAN REAL DATA ONLY — NO UNWANTED PIE CHARTS) ==================== */
     function renderEventCard(c, statusLabel, statusBadgeClass) {
       const meta = getEventTypeMeta(c.type);
+      const st = cpdStatus(c);
       const atts = state.allAttendances.filter(a => a.cpdId === c.id);
-      const verified = atts.filter(a => a.verified).length;
+      const activeCount = atts.filter(a => a.state === 'active').length;
+      const attendedCount = atts.filter(a => a.state === 'active' || a.state === 'ended').length;
+      const excusedCount = atts.filter(a => a.state === 'excused').length;
+      const invited = invitedTeachersForEvent(c);
+      const checkedKeys = new Set(atts.map(a => normalizeName(a.teacherName)));
+      const notInCount = Math.max(0, invited.filter(tc => !checkedKeys.has(normalizeName(tc.name))).length);
+
       const detailChips = [
         c.theme ? `📌 ${escapeHtml(c.theme)}` : '',
         c.agenda ? `📋 ${escapeHtml(c.agenda)}` : '',
@@ -1097,14 +1233,20 @@
               <span class="badge" style="background:${meta.bg};color:${meta.color};border:1px solid ${meta.border};">${meta.icon} ${meta.label}</span>
             </div>
             <h3>${escapeHtml(c.title)}</h3>
-            <p>${fmtDateTime(c.startTime)} – ${fmtTime(c.endTime)} · 📍 ${escapeHtml(c.venueName || 'GS St Etienne')} (${c.radiusMeters || 150}m geofence)</p>
+            <p>${fmtDateTime(c.startTime)} – ${fmtTime(c.endTime)} · 📍 ${escapeHtml(c.venueName || 'GS St Etienne')} (${c.radiusMeters || 150}m)</p>
             <div class="past-stats">
-              <span class="past-stat">👥 ${atts.length} checked in</span>
-              <span class="past-stat ok">✓ ${verified} verified</span>
+              ${st === 'ongoing'
+                ? `<span class="past-stat" style="color:#34d399;border-color:rgba(16,185,129,0.4);">● ${activeCount} live in event</span>
+                   <span class="past-stat" style="color:#fca5a5;border-color:rgba(244,63,94,0.35);">○ ${notInCount} not in event</span>`
+                : `<span class="past-stat">👥 ${attendedCount} attended</span>`}
+              ${excusedCount > 0 ? `<span class="past-stat" style="color:#d8b4fe;">📝 ${excusedCount} excused</span>` : ''}
               ${detailChips}
             </div>
           </div>
-          <div class="actions"><button data-open-cpd="${c.id}" class="btn btn-primary">Open</button></div>
+          <div class="actions">
+            <button data-wa-cpd="${c.id}" class="btn btn-whatsapp" title="Share to WhatsApp">📲 WhatsApp</button>
+            <button data-open-cpd="${c.id}" class="btn btn-primary">Open</button>
+          </div>
         </div>
       </div>`;
     }
@@ -1116,91 +1258,18 @@
       const upcoming = list.filter(c => cpdStatus(c) === 'upcoming').sort((a, b) => (toDate(a.startTime)?.getTime() || 0) - (toDate(b.startTime)?.getTime() || 0));
       const ended = list.filter(c => cpdStatus(c) === 'ended').sort((a, b) => (toDate(b.startTime)?.getTime() || 0) - (toDate(a.startTime)?.getTime() || 0));
 
-      const totalAtt = state.allAttendances.length;
-      const verifiedAtt = state.allAttendances.filter(a => a.verified).length;
-      const liveAtt = state.allAttendances.filter(a => a.state === 'active' && !a.verified).length;
-      const flaggedAtt = Math.max(0, totalAtt - verifiedAtt - liveAtt);
-      const verifyRate = totalAtt > 0 ? Math.round((verifiedAtt / totalAtt) * 100) : 0;
-
-      const todayKey = todayLocalDateKey();
-      const todaysPlans = state.lessonPlans.filter(p => (p.date || p.forDate) === todayKey);
-      const submittedKeys = new Set();
-      todaysPlans.forEach(p => { if (p.teacherId) submittedKeys.add(p.teacherId); if (p.teacherName) submittedKeys.add(normalizeName(p.teacherName)); });
+      const liveAtt = state.allAttendances.filter(a => a.state === 'active').length;
+      const todayKey = todayKeyInit;
+      const todaysPlans = state.lessonPlans.filter(p => lpDateKeyOf(p) === todayKey);
       const totalTeachers = state.teachers.length;
       const submittedTodayCount = totalTeachers > 0
-        ? state.teachers.filter(tc => submittedKeys.has(tc.id) || submittedKeys.has(normalizeName(tc.name))).length
+        ? state.teachers.filter(tc => todaysPlans.some(p => matchesTeacher(p, tc))).length
         : todaysPlans.length;
       const pendingTodayCount = Math.max(0, totalTeachers - submittedTodayCount);
 
-      const typeCounts = Object.keys(EVENT_TYPES).map(k => ({
-        label: EVENT_TYPES[k].short,
-        value: list.filter(c => (c.type || 'CPD') === k).length,
-        color: EVENT_TYPES[k].color
-      }));
-      const donutEvents = renderDonutChart({
-        title: 'Events Distribution', pill: `${list.length} total`,
-        slices: typeCounts, centerValue: String(list.length), centerLabel: 'Events'
-      });
-
-      const donutVerify = renderDonutChart({
-        title: 'Geofence Verification', pill: `${verifyRate}% on-site`,
-        slices: [
-          { label: 'Verified On-Site', value: verifiedAtt, color: '#10b981' },
-          { label: 'Live / Pending', value: liveAtt, color: '#38bdf8' },
-          { label: 'Outside Geofence', value: flaggedAtt, color: '#f59e0b' }
-        ],
-        centerValue: `${verifyRate}%`, centerLabel: 'Verified'
-      });
-
-      const lpPct = totalTeachers > 0 ? Math.round((submittedTodayCount / totalTeachers) * 100) : (todaysPlans.length > 0 ? 100 : 0);
-      const donutLessons = renderDonutChart({
-        title: "Today's Lesson Plans", pill: todayKey,
-        slices: [
-          { label: 'Submitted', value: submittedTodayCount, color: '#00ffcc' },
-          { label: 'Pending', value: pendingTodayCount, color: '#f43f5e' }
-        ],
-        centerValue: `${lpPct}%`, centerLabel: 'Submitted'
-      });
-
-      const donutStaff = renderDonutChart({
-        title: 'Staff by Section', pill: `${totalTeachers} staff`,
-        slices: [
-          { label: 'Nursery', value: state.teachers.filter(tc => tc.category === 'Nursery').length, color: '#f472b6' },
-          { label: 'Primary', value: state.teachers.filter(tc => tc.category === 'Primary').length, color: '#a78bfa' },
-          { label: 'Secondary', value: state.teachers.filter(tc => tc.category === 'Secondary').length, color: '#38bdf8' }
-        ],
-        centerValue: String(totalTeachers), centerLabel: 'Teachers'
-      });
-
-      const last7 = Array.from({ length: 7 }, (_, i) => shiftDateKey(todayKey, i - 6));
-      const barColors = ['#38bdf8', '#818cf8', '#a855f7', '#ec4899', '#f59e0b', '#10b981', '#00ffcc'];
-      const barData = last7.map((dk, idx) => {
-        const attCount = state.allAttendances.filter(a => { const d = toDate(a.attendedAt); return d && dateKeyOf(d) === dk; }).length;
-        const lpCount = state.lessonPlans.filter(p => (p.date || p.forDate) === dk).length;
-        return { label: new Date(dk + 'T00:00:00').toLocaleDateString([], { weekday: 'short' }), count: attCount + lpCount, color: barColors[idx] };
-      });
-      const maxBar = Math.max(...barData.map(b => b.count), 1);
-
-      const barChartHtml = `<div class="chart-card">
-        <div class="chart-title">
-          <span>📊 7-Day Activity (Event Check-ins + Lesson Plans)</span>
-          <span class="pill">Live Pulse</span>
-        </div>
-        <div class="chart-bars">
-          ${barData.map(b => {
-            const h = Math.max(8, Math.round((b.count / maxBar) * 100));
-            return `<div class="chart-col">
-              <div class="chart-val">${b.count}</div>
-              <div class="chart-bar" style="height:${h}%;background:linear-gradient(180deg, ${b.color}, rgba(15,23,42,0.4));box-shadow:0 0 12px ${b.color}40;"></div>
-              <div class="chart-label">${b.label}</div>
-            </div>`;
-          }).join('')}
-        </div>
-      </div>`;
-
       const ongoingCards = ongoing.map(c => renderEventCard(c, '● Live Now', 'badge-live')).join('');
-      const upcomingCards = upcoming.slice(0, 4).map(c => renderEventCard(c, 'Upcoming', 'badge-upcoming')).join('');
-      const endedCards = ended.slice(0, 3).map(c => renderEventCard(c, 'Ended', 'badge-ended')).join('');
+      const upcomingCards = upcoming.slice(0, 5).map(c => renderEventCard(c, 'Upcoming', 'badge-upcoming')).join('');
+      const endedCards = ended.slice(0, 4).map(c => renderEventCard(c, 'Ended', 'badge-ended')).join('');
 
       return `
         <div class="greet-card">
@@ -1209,40 +1278,32 @@
         </div>
 
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
-          <h1 style="font-size:22px;font-weight:900;margin:0;color:var(--text-main);">Analytics Overview</h1>
+          <h1 style="font-size:22px;font-weight:900;margin:0;color:var(--text-main);">Admin Overview</h1>
           <button id="btn-top-new" class="btn btn-primary" style="width:auto;padding:10px 18px;font-size:13px;">+ New Event</button>
         </div>
 
         <div class="a-stat-grid">
           <div class="a-stat" style="--stat-color:#10b981">
-            <div class="stat-top"><div class="lbl" style="margin:0;">Live Now</div><div class="stat-icon">🟢</div></div>
+            <div class="stat-top"><div class="lbl" style="margin:0;">Live Events</div><div class="stat-icon">🟢</div></div>
             <div class="val" style="color:#34d399">${ongoing.length}</div>
-            <div class="sub-lbl">${upcoming.length} upcoming scheduled</div>
+            <div class="sub-lbl">${liveAtt} teachers currently live</div>
           </div>
           <div class="a-stat" style="--stat-color:#38bdf8">
             <div class="stat-top"><div class="lbl" style="margin:0;">Total Events</div><div class="stat-icon">📅</div></div>
             <div class="val" style="color:#38bdf8">${list.length}</div>
-            <div class="sub-lbl">${totalAtt} total check-ins</div>
+            <div class="sub-lbl">${upcoming.length} upcoming scheduled</div>
           </div>
           <div class="a-stat" style="--stat-color:#a855f7">
-            <div class="stat-top"><div class="lbl" style="margin:0;">Lesson Plans</div><div class="stat-icon">📘</div></div>
-            <div class="val" style="color:#c4b5fd">${submittedTodayCount}/${totalTeachers || todaysPlans.length}</div>
-            <div class="sub-lbl">${pendingTodayCount} pending today</div>
+            <div class="stat-top"><div class="lbl" style="margin:0;">Plans (${todayKey})</div><div class="stat-icon">📘</div></div>
+            <div class="val" style="color:#c4b5fd">${submittedTodayCount}</div>
+            <div class="sub-lbl">${pendingTodayCount} not submitted</div>
           </div>
           <div class="a-stat" style="--stat-color:#f59e0b">
-            <div class="stat-top"><div class="lbl" style="margin:0;">GPS Verified</div><div class="stat-icon">📍</div></div>
-            <div class="val" style="color:#fbbf24">${verifyRate}%</div>
-            <div class="sub-lbl">${flaggedAtt} outside geofence</div>
+            <div class="stat-top"><div class="lbl" style="margin:0;">Teachers</div><div class="stat-icon">👥</div></div>
+            <div class="val" style="color:#fbbf24">${totalTeachers}</div>
+            <div class="sub-lbl">Registered staff</div>
           </div>
         </div>
-
-        <div class="analytics-grid">
-          ${donutEvents}
-          ${donutVerify}
-          ${donutLessons}
-          ${donutStaff}
-        </div>
-        <div style="margin-top:14px;">${barChartHtml}</div>
 
         ${ongoingCards ? `<div class="section-title">🟢 Live Right Now</div>${ongoingCards}` : ''}
         ${upcomingCards ? `<div class="section-title">🟣 Upcoming Events</div>${upcomingCards}` : ''}
@@ -1264,6 +1325,10 @@
         const stBadge = st === 'ongoing' ? 'badge-live' : st === 'upcoming' ? 'badge-upcoming' : 'badge-ended';
         const stLabel = st === 'ongoing' ? '● Live' : st === 'upcoming' ? 'Upcoming' : 'Ended';
         const atts = state.allAttendances.filter(a => a.cpdId === c.id);
+        const liveIn = atts.filter(a => a.state === 'active').length;
+        const checkedKeys = new Set(atts.map(a => normalizeName(a.teacherName)));
+        const notIn = Math.max(0, invitedTeachersForEvent(c).filter(tc => !checkedKeys.has(normalizeName(tc.name))).length);
+
         return `<div class="a-session-card" style="--ev-color:${meta.color}">
           <div class="row">
             <div style="flex:1;min-width:0">
@@ -1274,11 +1339,14 @@
               <h3>${escapeHtml(c.title)}</h3>
               <p>${fmtDateTime(c.startTime)} · 📍 ${escapeHtml(c.venueName || 'GS St Etienne')} (${c.radiusMeters || 150}m)</p>
               <div class="past-stats">
-                <span class="past-stat">👥 ${atts.length} checked in</span>
-                ${c.facilitator ? `<span class="past-stat">👤 ${escapeHtml(c.facilitator)}</span>` : ''}
+                ${st === 'ongoing'
+                  ? `<span class="past-stat" style="color:#34d399;">● ${liveIn} in event</span><span class="past-stat" style="color:#fca5a5;">○ ${notIn} not in event</span>`
+                  : `<span class="past-stat">👥 ${atts.filter(a => a.state === 'active' || a.state === 'ended').length} attended</span>`}
+                ${c.targetGroup ? `<span class="past-stat">🏷️ ${escapeHtml(c.targetGroup)}</span>` : ''}
               </div>
             </div>
             <div class="actions">
+              <button data-wa-cpd="${c.id}" class="btn btn-whatsapp" title="Share to WhatsApp">📲</button>
               <button data-open-cpd="${c.id}" class="btn btn-primary">Open</button>
               <button data-del-cpd="${c.id}" class="btn btn-ghost" style="color:#f87171;">Delete</button>
             </div>
@@ -1298,7 +1366,7 @@
       `;
     }
 
-    /* ==================== + NEW EVENT (EVENT-TYPE-FIRST + GEOFENCE MAP) ==================== */
+    /* ==================== + NEW EVENT (WITH AREA SEARCH + MANUAL COORDINATES + GEOFENCE MAP) ==================== */
     function renderAdminNew() {
       const ev = getEventTypeMeta(state.newEventType);
       const now = new Date();
@@ -1317,25 +1385,25 @@
       const uniqueFieldsHtml = ev.fields.map(f => {
         if (f.type === 'select') {
           return `<label>${escapeHtml(f.label)}</label>
-            <select id="ev-field-${f.key}" data-ev-field="${f.key}" class="input">
+            <select id="ev-field-${f.key}" class="input">
               ${f.options.map(o => `<option value="${escapeHtml(o)}">${escapeHtml(o)}</option>`).join('')}
             </select>`;
         }
         return `<label>${escapeHtml(f.label)}</label>
-          <input type="text" id="ev-field-${f.key}" data-ev-field="${f.key}" class="input" placeholder="${escapeHtml(f.placeholder || '')}" />`;
+          <input type="text" id="ev-field-${f.key}" class="input" placeholder="${escapeHtml(f.placeholder || '')}" />`;
       }).join('');
 
       return `
         <button class="btn btn-ghost" id="btn-cancel-new" style="width:auto;padding:8px 16px;margin-bottom:14px;">← Back</button>
         <div class="form-card" style="border-color:${ev.border}">
           <h2>Plan a New Event</h2>
-          <p class="sub">Step 1: Choose an event type — its unique details and create action adapt automatically.</p>
+          <p class="sub">Choose an event type, set another venue/area or coordinates if needed, and share via WhatsApp.</p>
 
           <label>1. Choose Event Type *</label>
           <div class="event-type-grid">${typeCards}</div>
 
           <label>2. Event Title *</label>
-          <input class="input" id="cpd-title" placeholder="e.g. ${ev.id === 'Meeting' ? 'End of Term Staff Meeting' : ev.id === 'Workshop' ? 'Digital Lesson Tools Workshop' : 'Pedagogy & Assessment CPD'}" />
+          <input class="input" id="cpd-title" placeholder="e.g. Pedagogy & Assessment CPD" />
 
           <div class="type-specific-box" id="type-specific-box" style="--ev-c:${ev.color}">
             <div class="type-specific-header">${ev.icon} <span id="type-specific-title">${ev.label} Details</span></div>
@@ -1350,18 +1418,29 @@
             <button type="button" class="chip" data-quick-dur="240">Half Day (4h)</button>
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-            <div>
-              <label>Start Time *</label>
-              <input class="input" id="cpd-start" type="datetime-local" value="${toLocalInputValue(startDefault)}" />
-            </div>
-            <div>
-              <label>End Time *</label>
-              <input class="input" id="cpd-end" type="datetime-local" value="${toLocalInputValue(endDefault)}" />
-            </div>
+            <div><label>Start Time *</label><input class="input" id="cpd-start" type="datetime-local" value="${toLocalInputValue(startDefault)}" /></div>
+            <div><label>End Time *</label><input class="input" id="cpd-end" type="datetime-local" value="${toLocalInputValue(endDefault)}" /></div>
           </div>
 
-          <label>4. Venue & Geofence Area</label>
+          <label>4. Venue Name & Find Another Area</label>
           <input class="input" id="cpd-venue" placeholder="Venue name" value="GS St Etienne Main Hall" />
+
+          <div style="display:flex;gap:8px;margin-bottom:10px;">
+            <input class="input" id="area-search-input" style="margin:0;flex:1;" placeholder="🔍 Find area/place (e.g. TTC Muhanga, Kigali)..." />
+            <button type="button" class="chip" id="btn-find-area" style="white-space:nowrap;">Find Place</button>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;margin-bottom:12px;">
+            <div>
+              <label>Latitude</label>
+              <input class="input" id="coord-lat" type="number" step="any" style="margin:0;" value="${state.newEventLat.toFixed(6)}" />
+            </div>
+            <div>
+              <label>Longitude</label>
+              <input class="input" id="coord-lng" type="number" step="any" style="margin:0;" value="${state.newEventLng.toFixed(6)}" />
+            </div>
+            <button type="button" class="chip" id="btn-apply-coords" style="height:44px;">Apply Coords</button>
+          </div>
 
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
             <span style="font-size:12px;font-weight:700;color:var(--text-muted);">Geofence Radius: <strong id="radius-display" style="color:${ev.color}">${state.newEventRadius}m</strong></span>
@@ -1373,7 +1452,10 @@
           <div id="cpd-map"></div>
           <div class="geofence-hint">
             <span id="cpd-loc-line">📍 ${state.newEventLat.toFixed(5)}, ${state.newEventLng.toFixed(5)} · Tap map or drag pin</span>
-            <button type="button" class="chip" id="btn-use-loc">📍 Use My GPS</button>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="chip" id="btn-school-default">🏫 School Default</button>
+              <button type="button" class="chip" id="btn-use-loc">📍 My GPS</button>
+            </div>
           </div>
 
           <div class="summary-line" id="create-summary-line">
@@ -1393,81 +1475,88 @@
 
       const ev = getEventTypeMeta(state.newEventType);
       const mapEl = document.getElementById('cpd-map');
+      const updateGeo = (lat, lng, pan = false) => {
+        state.newEventLat = lat; state.newEventLng = lng;
+        if (state.newEventMarker) state.newEventMarker.setLatLng([lat, lng]);
+        if (state.newEventCircle) state.newEventCircle.setLatLng([lat, lng]);
+        if (pan && state.newEventMap) state.newEventMap.setView([lat, lng], 17);
+        const latInp = document.getElementById('coord-lat');
+        const lngInp = document.getElementById('coord-lng');
+        if (latInp) latInp.value = lat.toFixed(6);
+        if (lngInp) lngInp.value = lng.toFixed(6);
+        const line = document.getElementById('cpd-loc-line');
+        if (line) line.textContent = `📍 ${lat.toFixed(5)}, ${lng.toFixed(5)} · Tap map or drag pin`;
+      };
+
       if (mapEl && window.L) {
         const map = L.map(mapEl).setView([state.newEventLat, state.newEventLng], 17);
         addSatelliteBase(map);
         const marker = L.marker([state.newEventLat, state.newEventLng], { draggable: true }).addTo(map);
         const circle = L.circle([state.newEventLat, state.newEventLng], {
-          radius: state.newEventRadius,
-          color: ev.color,
-          fillColor: ev.color,
-          fillOpacity: 0.2,
-          weight: 2.5
+          radius: state.newEventRadius, color: ev.color, fillColor: ev.color, fillOpacity: 0.2, weight: 2.5
         }).addTo(map);
-
-        const updateGeo = (lat, lng) => {
-          state.newEventLat = lat;
-          state.newEventLng = lng;
-          marker.setLatLng([lat, lng]);
-          circle.setLatLng([lat, lng]);
-          const line = document.getElementById('cpd-loc-line');
-          if (line) line.textContent = `📍 ${lat.toFixed(5)}, ${lng.toFixed(5)} · Tap map or drag pin`;
-        };
-
         map.on('click', e => updateGeo(e.latlng.lat, e.latlng.lng));
         marker.on('dragend', () => { const p = marker.getLatLng(); updateGeo(p.lat, p.lng); });
-
-        state.newEventMap = map;
-        state.newEventMarker = marker;
-        state.newEventCircle = circle;
+        state.newEventMap = map; state.newEventMarker = marker; state.newEventCircle = circle;
         setTimeout(() => map.invalidateSize(), 250);
       }
+
+      document.getElementById('btn-apply-coords').onclick = () => {
+        const lat = parseFloat(document.getElementById('coord-lat').value);
+        const lng = parseFloat(document.getElementById('coord-lng').value);
+        if (Number.isNaN(lat) || Number.isNaN(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+          toast('Enter valid latitude and longitude.', 'warn'); return;
+        }
+        updateGeo(lat, lng, true);
+        toast('Map moved to coordinates!', 'success');
+      };
+
+      document.getElementById('btn-school-default').onclick = () => {
+        updateGeo(DEFAULT_LAT, DEFAULT_LNG, true);
+        document.getElementById('cpd-venue').value = 'GS St Etienne Main Hall';
+        toast('Reset to GS St Etienne!', 'info');
+      };
+
+      document.getElementById('btn-find-area').onclick = async () => {
+        const q = (document.getElementById('area-search-input').value || '').trim();
+        if (!q) { toast('Enter a place or area name to search.', 'warn'); return; }
+        const btn = document.getElementById('btn-find-area');
+        btn.disabled = true; btn.textContent = 'Searching…';
+        try {
+          const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`);
+          const arr = await res.json();
+          if (!arr || !arr.length) { toast('Area not found. Try adding city/district (e.g. Muhanga, Rwanda).', 'warn'); }
+          else {
+            const place = arr[0];
+            const lat = parseFloat(place.lat), lng = parseFloat(place.lon);
+            updateGeo(lat, lng, true);
+            const venueEl = document.getElementById('cpd-venue');
+            if (venueEl) venueEl.value = place.display_name.split(',').slice(0, 2).join(', ');
+            toast(`Moved to: ${place.display_name.split(',')[0]}`, 'success');
+          }
+        } catch { toast('Place search failed. You can enter coordinates or tap the map.', 'error'); }
+        finally { btn.disabled = false; btn.textContent = 'Find Place'; }
+      };
 
       document.querySelectorAll('[data-pick-type]').forEach(btn => {
         btn.onclick = () => {
           state.newEventType = btn.dataset.pickType;
           const meta = getEventTypeMeta(state.newEventType);
-
           document.querySelectorAll('[data-pick-type]').forEach(b => b.classList.toggle('active', b.dataset.pickType === state.newEventType));
           const formCard = document.querySelector('.form-card');
           if (formCard) formCard.style.borderColor = meta.border;
-
-          const box = document.getElementById('type-specific-box');
-          if (box) box.style.setProperty('--ev-c', meta.color);
-          const sTitle = document.getElementById('type-specific-title');
-          if (sTitle) sTitle.textContent = `${meta.label} Details`;
-          const fieldsWrap = document.getElementById('type-specific-fields');
-          if (fieldsWrap) {
-            fieldsWrap.innerHTML = meta.fields.map(f => {
-              if (f.type === 'select') {
-                return `<label>${escapeHtml(f.label)}</label>
-                  <select id="ev-field-${f.key}" data-ev-field="${f.key}" class="input">
-                    ${f.options.map(o => `<option value="${escapeHtml(o)}">${escapeHtml(o)}</option>`).join('')}
-                  </select>`;
-              }
-              return `<label>${escapeHtml(f.label)}</label>
-                <input type="text" id="ev-field-${f.key}" data-ev-field="${f.key}" class="input" placeholder="${escapeHtml(f.placeholder || '')}" />`;
-            }).join('');
-          }
-
-          const titleInp = document.getElementById('cpd-title');
-          if (titleInp) {
-            titleInp.placeholder = `e.g. ${meta.id === 'Meeting' ? 'End of Term Staff Meeting' : meta.id === 'Workshop' ? 'Digital Lesson Tools Workshop' : meta.id === 'Training' ? 'ICT Attendance Training' : meta.id === 'SchoolEvent' ? 'Parents Open Day' : 'Pedagogy & Assessment CPD'}`;
-          }
-
+          document.getElementById('type-specific-box').style.setProperty('--ev-c', meta.color);
+          document.getElementById('type-specific-title').textContent = `${meta.label} Details`;
+          document.getElementById('type-specific-fields').innerHTML = meta.fields.map(f => {
+            if (f.type === 'select') return `<label>${escapeHtml(f.label)}</label><select id="ev-field-${f.key}" class="input">${f.options.map(o => `<option value="${escapeHtml(o)}">${escapeHtml(o)}</option>`).join('')}</select>`;
+            return `<label>${escapeHtml(f.label)}</label><input type="text" id="ev-field-${f.key}" class="input" placeholder="${escapeHtml(f.placeholder || '')}" />`;
+          }).join('');
           if (state.newEventCircle) state.newEventCircle.setStyle({ color: meta.color, fillColor: meta.color });
-          const rDisp = document.getElementById('radius-display');
-          if (rDisp) rDisp.style.color = meta.color;
-
+          document.getElementById('radius-display').style.color = meta.color;
           const createBtn = document.getElementById('btn-create-cpd');
-          if (createBtn) {
-            createBtn.style.background = meta.gradient;
-            createBtn.style.color = meta.btnText;
-            createBtn.style.boxShadow = `0 8px 24px ${meta.bg}`;
-            createBtn.innerHTML = `${meta.icon} Create ${meta.label}`;
-          }
-          const sum = document.getElementById('create-summary-line');
-          if (sum) sum.innerHTML = `Ready to publish <strong style="color:${meta.color}">${meta.icon} ${meta.label}</strong> with a <strong>${state.newEventRadius}m</strong> geofence zone.`;
+          createBtn.style.background = meta.gradient; createBtn.style.color = meta.btnText;
+          createBtn.style.boxShadow = `0 8px 24px ${meta.bg}`; createBtn.innerHTML = `${meta.icon} Create ${meta.label}`;
+          document.getElementById('create-summary-line').innerHTML = `Ready to publish <strong style="color:${meta.color}">${meta.icon} ${meta.label}</strong> with a <strong>${state.newEventRadius}m</strong> geofence zone.`;
         };
       });
 
@@ -1476,12 +1565,8 @@
           const rad = parseInt(btn.dataset.pickRadius, 10);
           state.newEventRadius = rad;
           document.querySelectorAll('[data-pick-radius]').forEach(b => b.classList.toggle('active', parseInt(b.dataset.pickRadius, 10) === rad));
-          const rDisp = document.getElementById('radius-display');
-          if (rDisp) rDisp.textContent = `${rad}m`;
+          document.getElementById('radius-display').textContent = `${rad}m`;
           if (state.newEventCircle) state.newEventCircle.setRadius(rad);
-          const meta = getEventTypeMeta(state.newEventType);
-          const sum = document.getElementById('create-summary-line');
-          if (sum) sum.innerHTML = `Ready to publish <strong style="color:${meta.color}">${meta.icon} ${meta.label}</strong> with a <strong>${rad}m</strong> geofence zone.`;
         };
       });
 
@@ -1495,87 +1580,56 @@
       document.querySelectorAll('[data-quick-dur]').forEach(b => {
         b.onclick = () => {
           const mins = parseInt(b.dataset.quickDur, 10);
-          const startVal = document.getElementById('cpd-start').value;
-          const start = startVal ? new Date(startVal) : new Date();
+          const start = document.getElementById('cpd-start').value ? new Date(document.getElementById('cpd-start').value) : new Date();
           document.getElementById('cpd-end').value = toLocalInputValue(new Date(start.getTime() + mins * 60000));
         };
       });
 
-      const btnUseLoc = document.getElementById('btn-use-loc');
-      if (btnUseLoc) {
-        btnUseLoc.onclick = async () => {
-          try {
-            toast('Fetching your GPS position…', 'info');
-            const pos = await getPositionOnce();
-            state.newEventLat = pos.lat;
-            state.newEventLng = pos.lng;
-            if (state.newEventMap) state.newEventMap.setView([pos.lat, pos.lng], 18);
-            if (state.newEventMarker) state.newEventMarker.setLatLng([pos.lat, pos.lng]);
-            if (state.newEventCircle) state.newEventCircle.setLatLng([pos.lat, pos.lng]);
-            document.getElementById('cpd-loc-line').textContent = `📍 ${pos.lat.toFixed(5)}, ${pos.lng.toFixed(5)} (±${Math.round(pos.accuracy)}m)`;
-            toast('Location locked to current GPS!', 'success');
-          } catch (e) { toast(e.message, 'error'); }
-        };
-      }
+      document.getElementById('btn-use-loc').onclick = async () => {
+        try {
+          toast('Fetching your GPS position…', 'info');
+          const pos = await getPositionOnce();
+          updateGeo(pos.lat, pos.lng, true);
+          toast(`GPS locked (±${Math.round(pos.accuracy)}m)`, 'success');
+        } catch (e) { toast(e.message, 'error'); }
+      };
 
-      const btnCreate = document.getElementById('btn-create-cpd');
-      if (btnCreate) {
-        btnCreate.onclick = async () => {
-          const meta = getEventTypeMeta(state.newEventType);
-          const title = (document.getElementById('cpd-title').value || '').trim();
-          const startVal = document.getElementById('cpd-start').value;
-          const endVal = document.getElementById('cpd-end').value;
-          const venue = (document.getElementById('cpd-venue').value || '').trim() || 'GS St Etienne';
+      document.getElementById('btn-create-cpd').onclick = async () => {
+        const meta = getEventTypeMeta(state.newEventType);
+        const title = (document.getElementById('cpd-title').value || '').trim();
+        const startVal = document.getElementById('cpd-start').value;
+        const endVal = document.getElementById('cpd-end').value;
+        const venue = (document.getElementById('cpd-venue').value || '').trim() || 'GS St Etienne';
+        if (!title) { toast('Please enter an event title.', 'warn'); return; }
+        if (!startVal || !endVal) { toast('Start and end times are required.', 'warn'); return; }
+        const startDate = new Date(startVal), endDate = new Date(endVal);
+        if (endDate <= startDate) { toast('End time must be after start time.', 'warn'); return; }
 
-          if (!title) { toast('Please enter an event title.', 'warn'); return; }
-          if (!startVal || !endVal) { toast('Start and end times are required.', 'warn'); return; }
-          const startDate = new Date(startVal), endDate = new Date(endVal);
-          if (endDate <= startDate) { toast('End time must be after start time.', 'warn'); return; }
+        const typeDetails = {}, topExtras = {};
+        meta.fields.forEach(f => {
+          const val = (document.getElementById(`ev-field-${f.key}`)?.value || '').trim();
+          if (val) { typeDetails[f.key] = val; topExtras[f.key] = val; }
+        });
 
-          const typeDetails = {};
-          const topExtras = {};
-          meta.fields.forEach(f => {
-            const el = document.getElementById(`ev-field-${f.key}`);
-            const val = (el?.value || '').trim();
-            if (val) {
-              typeDetails[f.key] = val;
-              topExtras[f.key] = val;
-            }
+        const btnCreate = document.getElementById('btn-create-cpd');
+        btnCreate.disabled = true; btnCreate.textContent = `Creating ${meta.label}…`;
+        try {
+          const docRef = await addDoc(collection(db, 'cpds'), {
+            title, type: state.newEventType, typeLabel: meta.label, details: typeDetails, ...topExtras,
+            venueName: venue, startTime: startDate, endTime: endDate,
+            lat: state.newEventLat, lng: state.newEventLng, venueLat: state.newEventLat, venueLng: state.newEventLng,
+            radiusMeters: state.newEventRadius, createdAt: serverTimestamp(), createdBy: state.user.uid
           });
-
-          btnCreate.disabled = true;
-          btnCreate.textContent = `Creating ${meta.label}…`;
-          try {
-            await addDoc(collection(db, 'cpds'), {
-              title,
-              type: state.newEventType,
-              typeLabel: meta.label,
-              details: typeDetails,
-              ...topExtras,
-              venueName: venue,
-              startTime: startDate,
-              endTime: endDate,
-              lat: state.newEventLat,
-              lng: state.newEventLng,
-              venueLat: state.newEventLat,
-              venueLng: state.newEventLng,
-              radiusMeters: state.newEventRadius,
-              createdAt: serverTimestamp(),
-              createdBy: state.user.uid
-            });
-            toast(`${meta.label} created!`, 'success');
-            state.adminTab = 'overview';
-            renderAdmin();
-          } catch (e) {
-            toast('Failed: ' + e.message, 'error');
-            btnCreate.disabled = false;
-            btnCreate.innerHTML = `${meta.icon} Create ${meta.label}`;
-          }
-        };
-      }
+          toast(`${meta.label} created!`, 'success');
+          goCpdDetail(docRef.id);
+        } catch (e) {
+          toast('Failed: ' + e.message, 'error');
+          btnCreate.disabled = false; btnCreate.innerHTML = `${meta.icon} Create ${meta.label}`;
+        }
+      };
     }
 
-    /* ==================== EVENT DETAIL VIEW + GEOFENCE MAP ==================== */
+    /* ==================== EVENT DETAIL VIEW (LIVE CONTROLS + WHATSAPP + EXCUSED + SPLIT) ==================== */
     function goCpdDetail(cpdId) {
       state.selectedCpdId = cpdId;
       state.selectedCpd = state.cpds.find(c => c.id === cpdId);
@@ -1596,9 +1650,18 @@
         if (!attByKey.has(k) || a.state === 'active') attByKey.set(k, a);
       });
 
-      const verifiedCount = atts.filter(a => a.verified).length;
-      const flaggedCount = atts.length - verifiedCount;
-      const absentTeachers = (state.teachers || []).filter(tc => !attByKey.has(normalizeName(tc.name)));
+      const inEventList = atts.filter(a => a.state === 'active' || a.state === 'ended').sort((a, b) => {
+        if (a.state === 'active' && b.state !== 'active') return -1;
+        if (b.state === 'active' && a.state !== 'active') return 1;
+        return (toDate(b.attendedAt)?.getTime() || 0) - (toDate(a.attendedAt)?.getTime() || 0);
+      });
+      const excusedList = atts.filter(a => a.state === 'excused');
+      const rsvpList = atts.filter(a => a.state === 'rsvp');
+
+      const invitedPool = invitedTeachersForEvent(cpd);
+      const notInEventList = invitedPool.filter(tc => !attByKey.has(normalizeName(tc.name)));
+
+      const liveActiveCount = atts.filter(a => a.state === 'active').length;
 
       const detailEntries = [];
       meta.fields.forEach(f => {
@@ -1613,66 +1676,164 @@
           </div>
         </div>` : '';
 
-      const tableRows = atts.slice().sort((a, b) => (toDate(b.attendedAt)?.getTime() || 0) - (toDate(a.attendedAt)?.getTime() || 0)).map(a => `
-        <tr>
-          <td><div class="att-name"><img class="att-avatar" src="${escapeHtml(a.selfie || avatarUrlFor(null, a.teacherName, 64))}" alt="" /><span>${escapeHtml(a.teacherName || 'Teacher')}</span></div></td>
-          <td>${fmtTime(a.attendedAt)}</td>
-          <td>${a.attendedDistanceMeters != null ? `${Math.round(a.attendedDistanceMeters)}m` : '—'}</td>
-          <td>${a.verified ? `<span class="badge badge-verified">✓ Inside</span>` : `<span class="badge badge-flagged">⚠ Outside</span>`}</td>
-        </tr>`).join('');
+      const inRowsHtml = inEventList.map(a => {
+        const dist = a.liveDistanceMeters ?? a.attendedDistanceMeters;
+        const isLive = a.state === 'active';
+        const matchedT = findSchoolTeacher(a.teacherName);
+        return `<div class="teacher-row ${isLive ? 'live' : ''}" data-open-teacher="${escapeHtml(a.teacherName || '')}">
+          <div class="teacher-avatar">${initialsOf(a.teacherName)}</div>
+          <div class="teacher-info">
+            <div class="teacher-name">${escapeHtml(a.teacherName || 'Teacher')}</div>
+            <div class="teacher-sub-line">
+              <span class="status-dot ${isLive ? 'in-cpd' : 'idle'}"></span>
+              ${isLive ? '● Live Now' : 'Completed'} · In ${fmtTime(a.attendedAt)}${a.endedAt ? ' → Out ' + fmtTime(a.endedAt) : ''}
+              ${dist != null ? ` · ${Math.round(dist)}m` : ''}${a.markedByAdmin ? ' · Admin marked' : ''}
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+            ${matchedT ? `<span style="font-size:9.5px;font-weight:700;color:${CAT_COLOR[matchedT.category] || '#94a3b8'};">${escapeHtml(matchedT.category)}</span>` : ''}
+            ${a.verified ? `<span class="badge badge-verified" style="margin:0;">✓ Inside</span>` : `<span class="badge badge-flagged" style="margin:0;">⚠ Outside</span>`}
+          </div>
+        </div>`;
+      }).join('');
+
+      const excusedHtml = excusedList.map(a => `
+        <div class="teacher-row" style="border-color:rgba(168,85,247,0.35);" data-open-teacher="${escapeHtml(a.teacherName || '')}">
+          <div class="teacher-avatar" style="background:#7e22ce;">${initialsOf(a.teacherName)}</div>
+          <div class="teacher-info">
+            <div class="teacher-name">${escapeHtml(a.teacherName || 'Teacher')}</div>
+            <div class="teacher-sub-line">📝 ${escapeHtml(a.excuseReason || 'Excused')}</div>
+          </div>
+          <span class="badge badge-excused" style="margin:0;">Excused</span>
+        </div>`).join('');
+
+      const notInRowsHtml = notInEventList.map(tc => {
+        const hasRsvp = rsvpList.some(r => normalizeName(r.teacherName) === normalizeName(tc.name));
+        return `<div class="teacher-row" style="border-color:rgba(244,63,94,0.22);" data-open-teacher="${escapeHtml(tc.name)}">
+          <div class="teacher-avatar">${initialsOf(tc.name)}</div>
+          <div class="teacher-info">
+            <div class="teacher-name">${escapeHtml(tc.name)}</div>
+            <div class="teacher-sub-line"><span class="status-dot miss"></span>${escapeHtml(tc.category || '—')}${hasRsvp ? ' · ✓ Confirmed Attending' : ''}</div>
+          </div>
+          <div style="display:flex;gap:4px;flex-shrink:0;">
+            <button class="icon-btn edit" data-mark-present="${escapeHtml(tc.id)}" title="Mark Present Manually">✓</button>
+            <button class="icon-btn" style="background:rgba(168,85,247,0.16);color:#d8b4fe;" data-mark-excuse="${escapeHtml(tc.id)}" title="Mark Excused">📝</button>
+          </div>
+        </div>`;
+      }).join('');
 
       document.getElementById('app').innerHTML = `${headerHtml()}<main class="main main-wide">
         <button class="btn btn-ghost" id="btn-back" style="width:auto;padding:8px 16px;margin-bottom:14px;">← Back</button>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
           <span class="badge ${st === 'ongoing' ? 'badge-live' : st === 'upcoming' ? 'badge-upcoming' : 'badge-ended'}">${st === 'ongoing' ? '● Live' : st === 'upcoming' ? 'Upcoming' : 'Ended'}</span>
           <span class="badge" style="background:${meta.bg};color:${meta.color};border:1px solid ${meta.border};">${meta.icon} ${meta.label}</span>
+          ${cpd.targetGroup ? `<span class="badge" style="background:rgba(255,255,255,0.08);color:#cbd5e1;">Target: ${escapeHtml(cpd.targetGroup)}</span>` : ''}
         </div>
         <h1 style="font-size:22px;font-weight:900;color:var(--text-main);margin:0 0 4px;">${escapeHtml(cpd.title)}</h1>
         <p style="font-size:13px;color:var(--text-muted);margin:0 0 16px;">${fmtDateTime(cpd.startTime)} – ${fmtTime(cpd.endTime)} · 📍 ${escapeHtml(cpd.venueName || 'GS St Etienne')}</p>
 
+        <div class="csv-btn-row">
+          <button class="csv-btn wa" id="cpd-share-wa">📲 Share Join Link to WhatsApp</button>
+          <button class="csv-btn" id="cpd-copy-link">🔗 Copy Join Link</button>
+          ${st !== 'ended' ? `<button class="csv-btn warn" id="cpd-extend-30">⏱ Extend +30m</button>` : ''}
+          ${st === 'ongoing' ? `<button class="csv-btn" style="background:rgba(239,68,68,0.15);border-color:rgba(239,68,68,0.4);color:#fca5a5;" id="cpd-end-now">⏹ End Event Now</button>` : ''}
+          <button class="csv-btn" id="cpd-download">📥 Export CSV</button>
+        </div>
+
         <div class="a-stat-grid">
-          <div class="a-stat" style="--stat-color:${meta.color}"><div class="val">${atts.length}</div><div class="lbl">Checked In</div></div>
-          <div class="a-stat" style="--stat-color:#10b981"><div class="val" style="color:#34d399">${verifiedCount}</div><div class="lbl">Inside Geofence</div></div>
-          <div class="a-stat" style="--stat-color:#f59e0b"><div class="val" style="color:#fbbf24">${flaggedCount}</div><div class="lbl">Outside Geofence</div></div>
-          <div class="a-stat" style="--stat-color:#f43f5e"><div class="val" style="color:#f87171">${absentTeachers.length}</div><div class="lbl">Not Checked In</div></div>
+          <div class="a-stat" style="--stat-color:#10b981"><div class="val" style="color:#34d399">${liveActiveCount}</div><div class="lbl">Live In Event</div></div>
+          <div class="a-stat" style="--stat-color:${meta.color}"><div class="val">${inEventList.length}</div><div class="lbl">Total Attended</div></div>
+          <div class="a-stat" style="--stat-color:#a855f7"><div class="val" style="color:#d8b4fe">${excusedList.length}</div><div class="lbl">Excused</div></div>
+          <div class="a-stat" style="--stat-color:#f43f5e"><div class="val" style="color:#f87171">${notInEventList.length}</div><div class="lbl">Not In Event</div></div>
         </div>
 
         ${detailsGridHtml}
 
         <div class="map-card">
-          <h3><span>🛰️ Event Geofence Area</span><span style="font-size:11px;color:${meta.color};font-weight:700;">Radius: ${cpd.radiusMeters || 150}m</span></h3>
+          <h3><span>🛰️ Live Event Geofence & Teacher Locations</span><span style="font-size:11px;color:${meta.color};font-weight:700;">Radius: ${cpd.radiusMeters || 150}m</span></h3>
           <div id="detail-map"></div>
           <div class="geofence-hint">
             <span>Center: ${(cpd.venueLat ?? cpd.lat ?? DEFAULT_LAT).toFixed(5)}, ${(cpd.venueLng ?? cpd.lng ?? DEFAULT_LNG).toFixed(5)}</span>
-            <span>🟢 Verified · 🟠 Outside Geofence</span>
+            <span>🟢 Live / Verified · 🟠 Outside Geofence</span>
           </div>
         </div>
 
-        <div class="csv-btn-row">
-          <button class="csv-btn" id="cpd-download">📥 Download Attendance CSV</button>
-        </div>
-
-        <div class="map-card">
-          <h3>Attendance Record (${atts.length})</h3>
-          <div style="overflow-x:auto;">
-            <table class="detail-table">
-              <thead><tr><th>Teacher</th><th>Checked In</th><th>Distance</th><th>Geofence</th></tr></thead>
-              <tbody>${tableRows || `<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:26px;">No attendance recorded yet.</td></tr>`}</tbody>
-            </table>
+        <div class="cpd-split">
+          <div class="cpd-col attended">
+            <div class="cpd-col-head">
+              <h3 style="color:#34d399;">● ${st === 'ongoing' ? 'Currently In Event' : 'Attended Event'}</h3>
+              <span class="cnt" style="background:rgba(16,185,129,0.2);color:#34d399;">${inEventList.length}</span>
+            </div>
+            ${inRowsHtml || `<div style="text-align:center;color:var(--text-muted);font-size:12px;padding:18px;">No teachers checked in yet.</div>`}
+            ${excusedList.length ? `<div class="section-title" style="color:#d8b4fe;margin-top:16px;">📝 Excused (${excusedList.length})</div>${excusedHtml}` : ''}
+          </div>
+          <div class="cpd-col not-attended">
+            <div class="cpd-col-head">
+              <h3 style="color:#f87171;">○ ${st === 'ongoing' ? 'Not In Event Yet' : 'Did Not Attend'}</h3>
+              <span class="cnt" style="background:rgba(244,63,94,0.2);color:#f87171;">${notInEventList.length}</span>
+            </div>
+            ${notInRowsHtml || `<div style="text-align:center;color:#34d399;font-size:12px;padding:18px;">🎉 All invited teachers accounted for!</div>`}
           </div>
         </div>
-
-        ${absentTeachers.length > 0 ? `<div class="map-card">
-          <h3 style="color:#f87171;">Not Checked In Yet (${absentTeachers.length})</h3>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            ${absentTeachers.map(tc => `<span class="past-stat" style="border-color:rgba(239,68,68,0.28);color:#fca5a5;">${escapeHtml(tc.name)}</span>`).join('')}
-          </div>
-        </div>` : ''}
       </main>`;
 
       bindHeaderEvents();
       document.getElementById('btn-back').onclick = () => { cleanupMaps(); state.view = 'admin'; renderAdmin(); };
       document.getElementById('cpd-download').onclick = () => downloadSessionCSV(cpd);
+      document.getElementById('cpd-share-wa').onclick = () => shareEventToWhatsApp(cpd);
+      document.getElementById('cpd-copy-link').onclick = () => copyEventJoinLink(cpd);
+
+      const extBtn = document.getElementById('cpd-extend-30');
+      if (extBtn) extBtn.onclick = async () => {
+        const curEnd = toDate(cpd.endTime) || new Date();
+        await updateDoc(doc(db, 'cpds', cpd.id), { endTime: new Date(curEnd.getTime() + 30 * 60000) });
+        toast('Event extended by +30 minutes!', 'success');
+      };
+
+      const endBtn = document.getElementById('cpd-end-now');
+      if (endBtn) endBtn.onclick = async () => {
+        if (!confirm('End this live event right now?')) return;
+        await updateDoc(doc(db, 'cpds', cpd.id), { endTime: new Date(), endedManually: true });
+        toast('Event ended.', 'info');
+      };
+
+      document.querySelectorAll('[data-mark-present]').forEach(btn => {
+        btn.onclick = async (e) => {
+          e.stopPropagation();
+          const tc = state.teachers.find(t => t.id === btn.dataset.markPresent);
+          if (!tc) return;
+          await addDoc(collection(db, 'attendance'), {
+            cpdId: cpd.id, cpdTitle: cpd.title, eventType: cpd.type || 'CPD',
+            teacherId: tc.id, teacherName: tc.name, teacherEmail: tc.email || '',
+            attendedAt: serverTimestamp(), verified: true, markedByAdmin: true, state: 'active'
+          });
+          toast(`${tc.name} marked present.`, 'success');
+        };
+      });
+
+      document.querySelectorAll('[data-mark-excuse]').forEach(btn => {
+        btn.onclick = async (e) => {
+          e.stopPropagation();
+          const tc = state.teachers.find(t => t.id === btn.dataset.markExcuse);
+          if (!tc) return;
+          const reason = prompt(`Excuse reason for ${tc.name}:`, 'Official duty / Excused');
+          if (reason === null) return;
+          await addDoc(collection(db, 'attendance'), {
+            cpdId: cpd.id, cpdTitle: cpd.title, eventType: cpd.type || 'CPD',
+            teacherId: tc.id, teacherName: tc.name, teacherEmail: tc.email || '',
+            attendedAt: serverTimestamp(), excuseReason: reason.trim() || 'Excused',
+            markedByAdmin: true, state: 'excused'
+          });
+          toast(`${tc.name} marked excused.`, 'info');
+        };
+      });
+
+      document.querySelectorAll('[data-open-teacher]').forEach(el => {
+        el.onclick = () => {
+          const nm = el.dataset.openTeacher;
+          if (nm) { cleanupMaps(); state.teacherDetailName = nm; state.teacherDetailTab = 'all'; goTeacherDetail(); }
+        };
+      });
 
       const mapEl = document.getElementById('detail-map');
       if (mapEl && window.L) {
@@ -1686,17 +1847,15 @@
           radius: rad, color: meta.color, fillColor: meta.color, fillOpacity: 0.22, weight: 2.5
         }).addTo(map);
 
-        atts.forEach(a => {
-          const aLat = a.lat ?? a.attendedLat;
-          const aLng = a.lng ?? a.attendedLng;
+        inEventList.forEach(a => {
+          const aLat = a.lat ?? a.lastKnownLat ?? a.attendedLat;
+          const aLng = a.lng ?? a.lastKnownLng ?? a.attendedLng;
+          const dist = a.liveDistanceMeters ?? a.attendedDistanceMeters;
           if (typeof aLat === 'number' && typeof aLng === 'number') {
             L.circleMarker([aLat, aLng], {
-              radius: 7,
-              color: '#fff',
-              weight: 2,
-              fillColor: a.verified ? '#10b981' : '#f59e0b',
-              fillOpacity: 0.95
-            }).addTo(map).bindPopup(`<strong>${escapeHtml(a.teacherName)}</strong><br/>${fmtTime(a.attendedAt)} · ${a.attendedDistanceMeters != null ? Math.round(a.attendedDistanceMeters) + 'm' : ''}`);
+              radius: a.state === 'active' ? 8 : 6, color: '#fff', weight: 2.5,
+              fillColor: (a.isInsideGeofence ?? a.verified) ? '#10b981' : '#f59e0b', fillOpacity: 0.96
+            }).addTo(map).bindPopup(`<strong>${escapeHtml(a.teacherName)}</strong><br/>${a.state === 'active' ? '🟢 Live Location' : 'Completed'} · ${dist != null ? Math.round(dist) + 'm' : ''}`);
           }
         });
 
@@ -1706,7 +1865,7 @@
       }
     }
 
-    /* ==================== TEACHERS MANAGEMENT TAB (EDIT, REMOVE, MODIFY BY SECTION) ==================== */
+    /* ==================== TEACHERS MANAGEMENT TAB + FULL PROFILE HISTORY ==================== */
     function renderAdminTeachers() {
       const statusMap = buildTeacherStatusMap();
       const search = state.teacherSearch.trim().toUpperCase();
@@ -1724,20 +1883,16 @@
 
       const grouped = { Nursery: [], Primary: [], Secondary: [] };
       const otherList = [];
-      filtered.forEach(tc => {
-        if (grouped[tc.category]) grouped[tc.category].push(tc);
-        else otherList.push(tc);
-      });
+      filtered.forEach(tc => { if (grouped[tc.category]) grouped[tc.category].push(tc); else otherList.push(tc); });
 
       const renderTeacherRow = (teacher) => {
         const entry = statusMap.get(normalizeName(teacher.name));
         const isLive = Boolean(entry?.active);
-        let subLine = escapeHtml(teacher.email || 'No email set');
+        const lpCount = state.lessonPlans.filter(p => matchesTeacher(p, teacher)).length;
+        let subLine = `${entry?.totalRecords || 0} events · ${lpCount} plans`;
         if (isLive) {
           const cpd = state.cpds.find(c => c.id === entry.active.cpdId);
           subLine = `● In Event: ${escapeHtml(cpd?.title || 'Active')}`;
-        } else if (entry?.lastAttended) {
-          subLine = `${teacher.email ? escapeHtml(teacher.email) + ' · ' : ''}Last event: ${fmtDate(entry.lastAttended)}`;
         }
         return `<div class="teacher-row ${isLive ? 'live' : ''}" data-teacher-name="${escapeHtml(teacher.name)}">
           <div class="teacher-avatar">${initialsOf(teacher.name)}</div>
@@ -1746,8 +1901,8 @@
             <div class="teacher-sub-line"><span class="status-dot ${isLive ? 'in-cpd' : 'idle'}"></span>${subLine}</div>
           </div>
           <div class="teacher-actions">
-            <button class="icon-btn edit" data-edit-teacher="${teacher.id}" title="Edit Teacher"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></button>
-            <button class="icon-btn delete" data-del-teacher="${teacher.id}" title="Remove Teacher"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+            <button class="icon-btn edit" data-edit-teacher="${teacher.id}" title="Edit Teacher">✎</button>
+            <button class="icon-btn delete" data-del-teacher="${teacher.id}" title="Remove Teacher">🗑</button>
           </div>
         </div>`;
       };
@@ -1756,10 +1911,7 @@
         if (catFilter !== 'all' && catFilter !== cat) return '';
         const list = grouped[cat] || [];
         return `<div class="teacher-column">
-          <div class="tc-head">
-            <h3 style="color:${CAT_COLOR[cat]};">${cat}</h3>
-            <span class="cnt">${list.length}</span>
-          </div>
+          <div class="tc-head"><h3 style="color:${CAT_COLOR[cat]};">${cat}</h3><span class="cnt">${list.length}</span></div>
           ${list.map(renderTeacherRow).join('') || `<div style="text-align:center;color:var(--text-muted);font-size:11px;padding:18px;">No teachers in ${cat}</div>`}
         </div>`;
       }).join('');
@@ -1772,8 +1924,8 @@
       return `
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
           <div>
-            <h1 style="font-size:22px;font-weight:900;color:var(--text-main);margin:0 0 2px;">Manage Teachers · GS St Etienne</h1>
-            <p style="font-size:13px;color:var(--text-muted);margin:0;">Add, edit, modify sections, or remove teachers from your school roster.</p>
+            <h1 style="font-size:22px;font-weight:900;color:var(--text-main);margin:0 0 2px;">Teachers · GS St Etienne</h1>
+            <p style="font-size:13px;color:var(--text-muted);margin:0;">Tap any teacher to inspect full details & history, or add/edit/remove staff.</p>
           </div>
           <button id="btn-add-teacher" class="btn btn-primary" style="width:auto;padding:10px 18px;font-size:13px;">+ Add Teacher</button>
         </div>
@@ -1828,7 +1980,7 @@
         };
       });
       document.querySelectorAll('[data-teacher-name]').forEach(el => {
-        el.onclick = () => { state.teacherDetailName = el.dataset.teacherName; goTeacherDetail(); };
+        el.onclick = () => { state.teacherDetailName = el.dataset.teacherName; state.teacherDetailTab = 'all'; goTeacherDetail(); };
       });
     }
 
@@ -1844,11 +1996,6 @@
         <input type="email" id="t-email" class="input" value="${teacher?.email ? escapeHtml(teacher.email) : ''}" placeholder="teacher@gmail.com" />
         <label style="font-size:11px;font-weight:700;color:#94a3b8;display:block;margin-bottom:5px;">SECTION *</label>
         <select id="t-category" class="input">${CATEGORIES.map(c => `<option value="${c}" ${teacher?.category === c ? 'selected' : ''}>${c}</option>`).join('')}</select>
-        <label style="font-size:11px;font-weight:700;color:#94a3b8;display:block;margin-bottom:5px;">GENDER</label>
-        <select id="t-gender" class="input">
-          <option value="FEMALE" ${teacher?.gender === 'FEMALE' ? 'selected' : ''}>Female</option>
-          <option value="MALE" ${teacher?.gender === 'MALE' ? 'selected' : ''}>Male</option>
-        </select>
         <div style="display:flex;gap:10px;margin-top:16px;">
           <button class="btn btn-ghost" id="btn-cancel-teacher">Cancel</button>
           <button class="btn btn-primary" id="btn-save-teacher">${editId ? 'Update Teacher' : 'Add Teacher'}</button>
@@ -1860,12 +2007,11 @@
         const name = document.getElementById('t-name').value.trim();
         const email = document.getElementById('t-email').value.trim();
         const category = document.getElementById('t-category').value;
-        const gender = document.getElementById('t-gender').value;
         if (!name) { toast('Teacher name is required.', 'warn'); return; }
         const btn = document.getElementById('btn-save-teacher');
         btn.disabled = true; btn.textContent = 'Saving…';
         try {
-          const data = { name, email, category, gender };
+          const data = { name, email, category };
           if (editId) await updateDoc(doc(db, 'teachers', editId), data);
           else await addDoc(collection(db, 'teachers'), { ...data, createdAt: serverTimestamp() });
           toast(editId ? 'Teacher updated!' : 'Teacher added!', 'success');
@@ -1879,122 +2025,313 @@
     function renderTeacherDetail() {
       const name = state.teacherDetailName;
       if (!name) { goAdmin(); return; }
-      const teacher = findSchoolTeacher(name);
-      const atts = state.allAttendances.filter(a => normalizeName(a.teacherName) === normalizeName(name));
+      const teacher = findSchoolTeacher(name) || { id: '', name, category: '—', email: '' };
+      const allAtts = state.allAttendances.filter(a => matchesTeacher(a, teacher));
+      const atts = allAtts.filter(a => a.state === 'active' || a.state === 'ended');
+      const excused = allAtts.filter(a => a.state === 'excused');
+      const plans = state.lessonPlans.filter(p => matchesTeacher(p, teacher)).sort((a, b) => (lpDateKeyOf(b) || '').localeCompare(lpDateKeyOf(a) || ''));
+      const activeAtt = atts.find(a => a.state === 'active');
       const verified = atts.filter(a => a.verified).length;
-      const plans = state.lessonPlans.filter(p => normalizeName(p.teacherName) === normalizeName(name) || (teacher && p.teacherId === teacher.id));
+      const endedEvents = state.cpds.filter(c => cpdStatus(c) === 'ended');
+      const missedEvents = endedEvents.filter(c => !allAtts.some(a => a.cpdId === c.id));
+      const fbThread = state.feedbackThreads.find(th => matchesTeacher(th, teacher));
 
-      const history = atts.slice().sort((a, b) => (toDate(b.attendedAt)?.getTime() || 0) - (toDate(a.attendedAt)?.getTime() || 0)).map(a => `
-        <div class="hist-item">
-          <div>
-            <h4>${escapeHtml(a.cpdTitle || 'Event')}</h4>
-            <p>${fmtDateTime(a.attendedAt)}${a.attendedDistanceMeters != null ? ' · ' + Math.round(a.attendedDistanceMeters) + 'm' : ''}</p>
+      const totalMins = atts.reduce((sum, a) => {
+        const s = toDate(a.attendedAt)?.getTime(), e = toDate(a.endedAt)?.getTime();
+        return (s && e && e > s) ? sum + (e - s) / 60000 : sum;
+      }, 0);
+
+      const tab = state.teacherDetailTab;
+      const eventsHtml = allAtts.slice().sort((a, b) => (toDate(b.attendedAt)?.getTime() || 0) - (toDate(a.attendedAt)?.getTime() || 0)).map(a => {
+        const cpd = state.cpds.find(c => c.id === a.cpdId);
+        const meta = getEventTypeMeta(cpd?.type || a.eventType);
+        const dist = a.liveDistanceMeters ?? a.attendedDistanceMeters;
+        const badge = a.state === 'excused'
+          ? `<span class="badge badge-excused">Excused</span>`
+          : a.verified ? `<span class="badge badge-verified">✓ Verified</span>` : `<span class="badge badge-flagged">⚠ Outside</span>`;
+        return `<div class="hist-item" style="border-left:4px solid ${meta.color};">
+          <div style="flex:1;min-width:0;">
+            <div>
+              <span class="badge" style="background:${meta.bg};color:${meta.color};border:1px solid ${meta.border};">${meta.icon} ${meta.label}</span>
+              ${a.state === 'active' ? `<span class="badge badge-live">● Live Now</span>` : ''}
+            </div>
+            <h4 style="margin-top:6px;">${escapeHtml(a.cpdTitle || 'Event')}</h4>
+            <p>${a.state === 'excused' ? `Reason: ${escapeHtml(a.excuseReason || 'Excused')}` : `Checked in: ${fmtDateTime(a.attendedAt)}${a.endedAt ? ' · Ended: ' + fmtTime(a.endedAt) : ''}${dist != null ? ' · ' + Math.round(dist) + 'm' : ''}`}</p>
           </div>
-          ${a.verified ? `<span class="badge badge-verified">✓ Verified</span>` : `<span class="badge badge-flagged">⚠ Outside</span>`}
-        </div>`).join('');
-
-      document.getElementById('app').innerHTML = `${headerHtml()}<main class="main">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
-          <button class="btn btn-ghost" id="btn-back-teachers" style="width:auto;padding:8px 16px;">← Back to Teachers</button>
-          ${teacher ? `<button class="btn btn-primary" id="btn-edit-detail-teacher" style="width:auto;padding:8px 16px;">✎ Modify Teacher</button>` : ''}
-        </div>
-        <h1 style="font-size:22px;font-weight:900;color:var(--text-main);margin:0 0 4px;">${escapeHtml(teacher?.name || name)}</h1>
-        <p style="font-size:13px;color:var(--text-muted);margin:0 0 18px;">${escapeHtml(teacher?.category || '—')} · ${escapeHtml(teacher?.email || 'No email')}</p>
-        <div class="td-stats">
-          <div class="td-stat"><div class="val">${atts.length}</div><div class="lbl">Events Attended</div></div>
-          <div class="td-stat"><div class="val" style="color:#38bdf8">${verified}</div><div class="lbl">Verified On-Site</div></div>
-          <div class="td-stat"><div class="val" style="color:#fbbf24">${atts.length - verified}</div><div class="lbl">Outside Radius</div></div>
-          <div class="td-stat"><div class="val" style="color:#00ffcc">${plans.length}</div><div class="lbl">Lesson Plans</div></div>
-        </div>
-        <div class="section-title">Event Attendance History</div>
-        ${history || `<div class="empty"><strong>No events attended yet</strong></div>`}
-      </main>`;
-      bindHeaderEvents();
-      document.getElementById('btn-back-teachers').onclick = () => { state.view = 'admin'; state.teacherDetailName = null; renderAdmin(); };
-      const editBtn = document.getElementById('btn-edit-detail-teacher');
-      if (editBtn && teacher) editBtn.onclick = () => openTeacherModal(teacher.id);
-    }
-
-    /* ==================== LESSON PLANS (TRACKING + PREVIEW MODAL) ==================== */
-    function renderAdminLessonPlans() {
-      const selDate = state.lpSelectedDate;
-      const plansByDay = {};
-      state.lessonPlans.forEach(p => {
-        const key = p.date || p.forDate || (toDate(p.createdAt || p.submittedAt) ? dateKeyOf(toDate(p.createdAt || p.submittedAt)) : null);
-        if (!key) return;
-        (plansByDay[key] = plansByDay[key] || []).push(p);
-      });
-
-      const dayPlans = plansByDay[selDate] || [];
-      const submittedKeys = new Set();
-      dayPlans.forEach(p => {
-        if (p.teacherId) submittedKeys.add(p.teacherId);
-        if (p.teacherName) submittedKeys.add(normalizeName(p.teacherName));
-      });
-      const missingDay = (state.teachers || []).filter(tc => !submittedKeys.has(tc.id) && !submittedKeys.has(normalizeName(tc.name)));
-
-      const renderCard = (p) => {
-        const teacher = (state.teachers || []).find(t => t.id === p.teacherId || normalizeName(t.name) === normalizeName(p.teacherName));
-        return `<div class="lp-card submitted" data-lp-id="${p.id}">
-          <div style="display:flex;justify-content:space-between;align-items:start;gap:8px;">
-            <h4>${escapeHtml(p.teacherName || teacher?.name || 'Teacher')}</h4>
-            <span class="badge badge-verified" style="font-size:9px;flex-shrink:0;">✓ Submitted</span>
-          </div>
-          <p>${escapeHtml(p.fileName || p.title || 'Lesson Plan')}${teacher?.category ? ' · ' + escapeHtml(teacher.category) : ''}</p>
-          <div class="lp-meta">
-            <span>📅 ${escapeHtml(p.date || p.forDate || selDate)}</span>
-            <span>${fmtDateTime(p.createdAt || p.submittedAt)}</span>
-          </div>
-          <div style="font-size:11px;color:#00ffcc;font-weight:700;">👁 Tap to preview or download</div>
+          ${badge}
         </div>`;
-      };
-
-      const allDayKeys = Object.keys(plansByDay).sort((a, b) => b.localeCompare(a));
-      const allSections = allDayKeys.map(k => {
-        const list = plansByDay[k];
-        const label = k === todayLocalDateKey() ? '📅 Today' : new Date(k + 'T00:00:00').toLocaleDateString([], { weekday: 'long', day: '2-digit', month: 'short', year: 'numeric' });
-        return `<div class="section-title"><span>${label}</span><span style="color:#00ffcc">${list.length} submitted</span></div>
-          <div class="lp-grid">${list.map(renderCard).join('')}</div>`;
       }).join('');
 
-      return `
-        <h1 style="font-size:22px;font-weight:900;color:var(--text-main);margin:0 0 4px;">Lesson Plans</h1>
-        <p style="font-size:13px;color:var(--text-muted);margin:0 0 16px;">Track daily submissions and preview teacher lesson plans.</p>
+      const plansHtml = plans.map(p => `
+        <div class="hist-item" style="border-left:4px solid #10b981;">
+          <div style="flex:1;min-width:0;">
+            <div><span class="badge badge-live">${escapeHtml(lpDateKeyOf(p) || '—')}</span></div>
+            <h4 style="margin-top:6px;">${escapeHtml(p.fileName || p.title || 'Lesson Plan')}</h4>
+            <p>Uploaded ${fmtDateTime(p.createdAt || p.submittedAt)}</p>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-primary" style="width:auto;padding:8px 12px;min-height:auto;font-size:12px;" data-td-preview="${p.id}">👁 Preview</button>
+            <a class="btn btn-ghost" style="width:auto;padding:8px 12px;min-height:auto;font-size:12px;" href="${escapeHtml(p.fileUrl || '#')}" target="_blank" download="${escapeHtml(p.fileName || 'lesson-plan')}">📥</a>
+          </div>
+        </div>`).join('');
 
-        <div class="daily-date-nav">
-          <button class="nav-btn" id="lp-prev">‹</button>
-          <input type="date" class="input date-input" id="lp-date-input" value="${selDate}" />
-          <button class="nav-btn" id="lp-next">›</button>
-          <button class="today-btn" id="lp-today">Today</button>
+      const missedHtml = missedEvents.map(c => {
+        const meta = getEventTypeMeta(c.type);
+        return `<div class="hist-item" style="border-left:4px solid #f43f5e;">
+          <div>
+            <span class="badge" style="background:${meta.bg};color:${meta.color};">${meta.icon} ${meta.label}</span>
+            <h4 style="margin-top:6px;">${escapeHtml(c.title)}</h4>
+            <p>${fmtDateTime(c.startTime)} · ${escapeHtml(c.venueName || '')}</p>
+          </div>
+          <span class="badge badge-absent">Missed</span>
+        </div>`;
+      }).join('');
+
+      let feedHtml = '';
+      if (tab === 'events') feedHtml = eventsHtml || `<div class="empty"><strong>No events yet</strong></div>`;
+      else if (tab === 'plans') feedHtml = plansHtml || `<div class="empty"><strong>No lesson plans uploaded yet</strong></div>`;
+      else if (tab === 'missed') feedHtml = missedHtml || `<div class="empty"><strong>No missed events</strong></div>`;
+      else {
+        feedHtml = `
+          <div class="section-title">🎓 Event Attendance & Excuses (${allAtts.length})</div>
+          ${eventsHtml || `<div class="empty" style="margin-bottom:14px;"><strong>No events attended yet</strong></div>`}
+          <div class="section-title">📘 Lesson Plans History (${plans.length})</div>
+          ${plansHtml || `<div class="empty" style="margin-bottom:14px;"><strong>No lesson plans uploaded yet</strong></div>`}
+          ${missedEvents.length ? `<div class="section-title" style="color:#f87171;">⚠ Missed Events (${missedEvents.length})</div>${missedHtml}` : ''}
+        `;
+      }
+
+      document.getElementById('app').innerHTML = `${headerHtml()}<main class="main main-wide">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
+          <button class="btn btn-ghost" id="btn-back-teachers" style="width:auto;padding:8px 16px;">← Back to Teachers</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            ${fbThread ? `<button class="btn btn-ghost" id="btn-open-teacher-chat" style="width:auto;padding:8px 14px;">💬 Open Chat</button>` : ''}
+            <button class="btn btn-ghost" id="btn-export-teacher" style="width:auto;padding:8px 14px;">📥 Export Report</button>
+            ${teacher.id ? `<button class="btn btn-primary" id="btn-edit-detail-teacher" style="width:auto;padding:8px 16px;">✎ Modify Teacher</button>` : ''}
+          </div>
         </div>
+
+        <div class="greet-card" style="margin-bottom:16px;">
+          <div style="width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,#00ffcc,#0088ff);color:#0a0f1e;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;flex-shrink:0;">${initialsOf(teacher.name)}</div>
+          <div class="greet-text" style="flex:1;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+              <h2 style="margin:0;">${escapeHtml(teacher.name)}</h2>
+              ${activeAtt ? `<span class="badge badge-live">● Live in Event</span>` : `<span class="badge" style="background:rgba(255,255,255,0.08);color:${CAT_COLOR[teacher.category] || '#cbd5e1'}">${escapeHtml(teacher.category || 'Staff')}</span>`}
+            </div>
+            <p>${escapeHtml(teacher.email || 'No email')}${fbThread ? ` · Last chat: "${escapeHtml((fbThread.lastMessage || '').slice(0, 40))}"` : ''}</p>
+          </div>
+        </div>
+
+        <div class="td-stats">
+          <div class="td-stat" style="--t-c:#38bdf8"><div class="val" style="color:#38bdf8">${atts.length}</div><div class="lbl">Events Attended</div></div>
+          <div class="td-stat" style="--t-c:#10b981"><div class="val" style="color:#34d399">${(totalMins / 60).toFixed(1)}h</div><div class="lbl">Event Hours</div></div>
+          <div class="td-stat" style="--t-c:#00ffcc"><div class="val" style="color:#00ffcc">${plans.length}</div><div class="lbl">Lesson Plans</div></div>
+          <div class="td-stat" style="--t-c:#a855f7"><div class="val" style="color:#d8b4fe">${excused.length}</div><div class="lbl">Excused</div></div>
+        </div>
+
+        <div class="filter-tabs" style="margin-top:8px;">
+          ${[
+            { id: 'all', l: 'All Platform History' },
+            { id: 'events', l: `Events (${allAtts.length})` },
+            { id: 'plans', l: `Lesson Plans (${plans.length})` },
+            { id: 'missed', l: `Missed (${missedEvents.length})` }
+          ].map(tb => `<button class="filter-tab ${tab === tb.id ? 'active' : ''}" data-td-tab="${tb.id}">${tb.l}</button>`).join('')}
+        </div>
+
+        ${feedHtml}
+      </main>`;
+
+      bindHeaderEvents();
+      document.getElementById('btn-back-teachers').onclick = () => { state.view = 'admin'; state.teacherDetailName = null; renderAdmin(); };
+      document.getElementById('btn-export-teacher').onclick = () => downloadTeacherReportCSV(teacher);
+      const editBtn = document.getElementById('btn-edit-detail-teacher');
+      if (editBtn && teacher.id) editBtn.onclick = () => openTeacherModal(teacher.id);
+      const chatBtn = document.getElementById('btn-open-teacher-chat');
+      if (chatBtn && fbThread) chatBtn.onclick = () => { state.view = 'admin'; state.adminTab = 'feedback'; selectChatThread(fbThread.id); };
+
+      document.querySelectorAll('[data-td-tab]').forEach(b => {
+        b.onclick = () => { state.teacherDetailTab = b.dataset.tdTab; renderTeacherDetail(); };
+      });
+      document.querySelectorAll('[data-td-preview]').forEach(b => {
+        b.onclick = () => { const p = state.lessonPlans.find(x => x.id === b.dataset.tdPreview); if (p) openLessonPlanPreview(p); };
+      });
+    }
+
+    /* ==================== LESSON PLANS (CLEAN REAL SECTION BREAKDOWN — NO FAKE COMPLIANCE %) ==================== */
+    function renderAdminLessonPlans() {
+      const period = state.lpPeriod;
+      let targetDates = [];
+      let periodLabel = '';
+      if (period === 'day') {
+        targetDates = [state.lpSelectedDate];
+        periodLabel = new Date(state.lpSelectedDate + 'T00:00:00').toLocaleDateString([], { weekday: 'long', day: '2-digit', month: 'short', year: 'numeric' });
+      } else if (period === 'week') {
+        targetDates = getWorkingWeekDates(state.lpSelectedDate);
+        periodLabel = `Week: Mon ${targetDates[0]} → Fri ${targetDates[4]}`;
+      } else {
+        targetDates = getWorkingMonthDates(state.lpSelectedMonth);
+        const [my, mm] = state.lpSelectedMonth.split('-').map(Number);
+        periodLabel = new Date(my, mm - 1, 1).toLocaleDateString([], { month: 'long', year: 'numeric' });
+      }
+
+      const allTeachers = state.teachers || [];
+      const teacherStats = allTeachers.map(tc => {
+        const matchedPlans = state.lessonPlans.filter(p => targetDates.includes(lpDateKeyOf(p)) && matchesTeacher(p, tc));
+        const submittedDays = new Set(matchedPlans.map(lpDateKeyOf)).size;
+        return { teacher: tc, plans: matchedPlans, count: submittedDays, hasAny: submittedDays > 0 };
+      });
+
+      const uploadedCount = teacherStats.filter(s => s.hasAny).length;
+      const notUploadedCount = teacherStats.filter(s => !s.hasAny).length;
+      const periodFilesCount = state.lessonPlans.filter(p => targetDates.includes(lpDateKeyOf(p))).length;
+
+      const catsToShow = state.lpCatFilter === 'all' ? CATEGORIES : [state.lpCatFilter];
+      const sectionBlocksHtml = catsToShow.map(cat => {
+        const list = teacherStats.filter(s => s.teacher.category === cat);
+        let subList = list.filter(s => s.hasAny);
+        let missList = list.filter(s => !s.hasAny);
+        const totalSub = subList.length;
+        const totalMiss = missList.length;
+        if (state.lpStatusFilter === 'submitted') missList = [];
+        if (state.lpStatusFilter === 'missing') subList = [];
+
+        const renderSubRow = (s) => {
+          const latest = s.plans.slice().sort((a, b) => (lpDateKeyOf(b) || '').localeCompare(lpDateKeyOf(a) || ''))[0];
+          return `<div class="teacher-row live" style="cursor:default;">
+            <div class="teacher-avatar">${initialsOf(s.teacher.name)}</div>
+            <div class="teacher-info">
+              <div class="teacher-name">${escapeHtml(s.teacher.name)}</div>
+              <div class="teacher-sub-line">
+                <span class="status-dot in-cpd"></span>
+                ${period === 'day' ? `📎 ${escapeHtml(latest?.fileName || 'Submitted')}` : `${s.count} day${s.count === 1 ? '' : 's'} submitted (${s.plans.length} file${s.plans.length === 1 ? '' : 's'})`}
+              </div>
+            </div>
+            ${latest ? `<div style="display:flex;gap:5px;flex-shrink:0;">
+              <button class="icon-btn edit" data-lp-preview="${latest.id}" title="Preview">👁</button>
+              <a class="icon-btn" style="background:rgba(56,189,248,0.14);color:#38bdf8;" href="${escapeHtml(latest.fileUrl || '#')}" target="_blank" download="${escapeHtml(latest.fileName || 'lesson-plan')}" title="Download">📥</a>
+            </div>` : ''}
+          </div>`;
+        };
+
+        const renderMissRow = (s) => `
+          <div class="teacher-row" style="border-color:rgba(244,63,94,0.22);cursor:pointer;" data-open-teacher="${escapeHtml(s.teacher.name)}">
+            <div class="teacher-avatar">${initialsOf(s.teacher.name)}</div>
+            <div class="teacher-info">
+              <div class="teacher-name">${escapeHtml(s.teacher.name)}</div>
+              <div class="teacher-sub-line"><span class="status-dot miss"></span>No lesson plan submitted</div>
+            </div>
+            <span class="badge badge-absent" style="margin:0;">Not Submitted</span>
+          </div>`;
+
+        return `<div class="lp-sec-block" style="--sec-c:${CAT_COLOR[cat]}">
+          <div class="lp-sec-header">
+            <div class="lp-sec-title" style="color:${CAT_COLOR[cat]}">${cat} Section</div>
+            <div style="display:flex;gap:10px;font-size:12px;font-weight:800;">
+              <span style="color:#34d399;">✓ ${totalSub} Submitted</span>
+              <span style="color:#f87171;">✕ ${totalMiss} Not Submitted</span>
+            </div>
+          </div>
+          <div class="cpd-split" style="margin-bottom:0;">
+            ${state.lpStatusFilter !== 'missing' ? `<div class="cpd-col attended">
+              <div class="cpd-col-head"><h3 style="color:#34d399;">✓ Submitted (${subList.length})</h3></div>
+              ${subList.map(renderSubRow).join('') || `<div style="text-align:center;color:var(--text-muted);font-size:12px;padding:16px;">No uploads in ${cat} for this period.</div>`}
+            </div>` : ''}
+            ${state.lpStatusFilter !== 'submitted' ? `<div class="cpd-col not-attended">
+              <div class="cpd-col-head"><h3 style="color:#f87171;">✕ Not Submitted (${missList.length})</h3></div>
+              ${missList.map(renderMissRow).join('') || `<div style="text-align:center;color:#34d399;font-size:12px;padding:16px;">🎉 Everyone in ${cat} submitted!</div>`}
+            </div>` : ''}
+          </div>
+        </div>`;
+      }).join('');
+
+      const navHtml = period === 'month'
+        ? `<div class="daily-date-nav">
+            <input type="month" class="input date-input" id="lp-month-input" value="${state.lpSelectedMonth}" />
+            <button class="today-btn" id="lp-today">This Month</button>
+          </div>`
+        : `<div class="daily-date-nav">
+            <button class="nav-btn" id="lp-prev">‹</button>
+            <input type="date" class="input date-input" id="lp-date-input" value="${state.lpSelectedDate}" />
+            <button class="nav-btn" id="lp-next">›</button>
+            <button class="today-btn" id="lp-today">Today</button>
+          </div>`;
+
+      return `
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+          <div>
+            <h1 style="font-size:22px;font-weight:900;color:var(--text-main);margin:0 0 2px;">Lesson Plans</h1>
+            <p style="font-size:13px;color:var(--text-muted);margin:0;">${escapeHtml(periodLabel)}</p>
+          </div>
+          <div class="period-switch">
+            ${[{ id: 'day', l: 'Day' }, { id: 'week', l: 'Week (Mon–Fri)' }, { id: 'month', l: 'Month' }].map(p =>
+              `<button class="period-btn ${period === p.id ? 'active' : ''}" data-lp-period="${p.id}">${p.l}</button>`).join('')}
+          </div>
+        </div>
+
+        ${navHtml}
 
         <div class="a-stat-grid">
-          <div class="a-stat" style="--stat-color:#10b981"><div class="val" style="color:#34d399">${dayPlans.length}</div><div class="lbl">Submitted (${selDate})</div></div>
-          <div class="a-stat" style="--stat-color:#f43f5e"><div class="val" style="color:#f87171">${missingDay.length}</div><div class="lbl">Pending (${selDate})</div></div>
-          <div class="a-stat" style="--stat-color:#38bdf8"><div class="val" style="color:#38bdf8">${state.lessonPlans.length}</div><div class="lbl">All Submissions</div></div>
-          <div class="a-stat" style="--stat-color:#a855f7"><div class="val" style="color:#c4b5fd">${allDayKeys.length}</div><div class="lbl">Active Days</div></div>
+          <div class="a-stat" style="--stat-color:#10b981"><div class="val" style="color:#34d399">${uploadedCount}</div><div class="lbl">Submitted Teachers</div><div class="sub-lbl">Across all sections</div></div>
+          <div class="a-stat" style="--stat-color:#f43f5e"><div class="val" style="color:#f87171">${notUploadedCount}</div><div class="lbl">Not Submitted</div><div class="sub-lbl">Pending teachers</div></div>
+          <div class="a-stat" style="--stat-color:#38bdf8"><div class="val" style="color:#38bdf8">${periodFilesCount}</div><div class="lbl">Files in Period</div><div class="sub-lbl">Uploaded documents</div></div>
+          <div class="a-stat" style="--stat-color:#a855f7"><div class="val" style="color:#c4b5fd">${state.lessonPlans.length}</div><div class="lbl">All-Time Plans</div><div class="sub-lbl">${allTeachers.length} teachers total</div></div>
         </div>
 
-        ${missingDay.length > 0 ? `<div class="section-title" style="color:#f87171;">⚠ Pending for ${selDate} (${missingDay.length})</div>
-          <div class="lp-grid" style="margin-bottom:20px;">
-            ${missingDay.map(tc => `<div class="lp-card missing"><h4>${escapeHtml(tc.name)}</h4><p>${escapeHtml(tc.category || '—')}</p><div class="lp-meta"><span style="color:#f87171;">Not uploaded yet</span></div></div>`).join('')}
-          </div>` : ''}
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin:10px 0 14px;">
+          <div class="filter-tabs" style="margin:0;">
+            <button class="filter-tab ${state.lpCatFilter === 'all' ? 'active' : ''}" data-lp-cat="all">All Sections</button>
+            ${CATEGORIES.map(c => `<button class="filter-tab ${state.lpCatFilter === c ? 'active' : ''}" data-lp-cat="${c}">${c}</button>`).join('')}
+          </div>
+          <div class="filter-tabs" style="margin:0;">
+            ${[{ id: 'all', l: 'All' }, { id: 'submitted', l: 'Submitted' }, { id: 'missing', l: 'Not Submitted' }].map(sf =>
+              `<button class="filter-tab ${state.lpStatusFilter === sf.id ? 'active' : ''}" data-lp-status="${sf.id}">${sf.l}</button>`).join('')}
+          </div>
+          <button class="csv-btn" id="lp-export-csv">📥 Export CSV</button>
+        </div>
 
-        ${allSections || `<div class="empty"><strong>No lesson plans uploaded yet</strong><span>Teacher uploads will appear grouped by date.</span></div>`}
+        ${sectionBlocksHtml}
       `;
     }
 
     function bindLessonPlanEvents() {
       ensureLessonPlanPreviewShell();
-      document.getElementById('lp-prev').onclick = () => { state.lpSelectedDate = shiftDateKey(state.lpSelectedDate, -1); renderAdmin(); };
-      document.getElementById('lp-next').onclick = () => { state.lpSelectedDate = shiftDateKey(state.lpSelectedDate, 1); renderAdmin(); };
-      document.getElementById('lp-today').onclick = () => { state.lpSelectedDate = todayLocalDateKey(); renderAdmin(); };
-      document.getElementById('lp-date-input').onchange = e => { state.lpSelectedDate = e.target.value; renderAdmin(); };
-      document.querySelectorAll('[data-lp-id]').forEach(el => {
-        el.onclick = () => {
-          const plan = state.lessonPlans.find(p => p.id === el.dataset.lpId);
+      document.querySelectorAll('[data-lp-period]').forEach(b => { b.onclick = () => { state.lpPeriod = b.dataset.lpPeriod; renderAdmin(); }; });
+      document.querySelectorAll('[data-lp-cat]').forEach(b => { b.onclick = () => { state.lpCatFilter = b.dataset.lpCat; renderAdmin(); }; });
+      document.querySelectorAll('[data-lp-status]').forEach(b => { b.onclick = () => { state.lpStatusFilter = b.dataset.lpStatus; renderAdmin(); }; });
+
+      const step = state.lpPeriod === 'week' ? 7 : 1;
+      const prev = document.getElementById('lp-prev');
+      const next = document.getElementById('lp-next');
+      const todayBtn = document.getElementById('lp-today');
+      const dateInp = document.getElementById('lp-date-input');
+      const monthInp = document.getElementById('lp-month-input');
+
+      if (prev) prev.onclick = () => { state.lpSelectedDate = nearestWorkingDayKey(shiftDateKey(state.lpSelectedDate, -step)); renderAdmin(); };
+      if (next) next.onclick = () => { state.lpSelectedDate = nearestWorkingDayKey(shiftDateKey(state.lpSelectedDate, step)); renderAdmin(); };
+      if (todayBtn) todayBtn.onclick = () => {
+        state.lpSelectedDate = nearestWorkingDayKey(todayLocalDateKey());
+        state.lpSelectedMonth = todayLocalDateKey().slice(0, 7);
+        renderAdmin();
+      };
+      if (dateInp) dateInp.onchange = e => { if (e.target.value) { state.lpSelectedDate = e.target.value; renderAdmin(); } };
+      if (monthInp) monthInp.onchange = e => { if (e.target.value) { state.lpSelectedMonth = e.target.value; renderAdmin(); } };
+
+      const exp = document.getElementById('lp-export-csv');
+      if (exp) exp.onclick = () => {
+        const dates = state.lpPeriod === 'day' ? [state.lpSelectedDate] : state.lpPeriod === 'week' ? getWorkingWeekDates(state.lpSelectedDate) : getWorkingMonthDates(state.lpSelectedMonth);
+        const lbl = state.lpPeriod === 'month' ? state.lpSelectedMonth : state.lpSelectedDate;
+        downloadLessonComplianceCSV(`${state.lpPeriod}-${lbl}`, dates);
+      };
+
+      document.querySelectorAll('[data-lp-preview]').forEach(el => {
+        el.onclick = (e) => {
+          e.stopPropagation();
+          const plan = state.lessonPlans.find(p => p.id === el.dataset.lpPreview);
           if (plan) openLessonPlanPreview(plan);
         };
+      });
+      document.querySelectorAll('[data-open-teacher]').forEach(el => {
+        el.onclick = () => { state.teacherDetailName = el.dataset.openTeacher; state.teacherDetailTab = 'plans'; goTeacherDetail(); };
       });
     }
 
@@ -2031,25 +2368,17 @@
       const name = plan.fileName || plan.title || 'Lesson Plan';
       document.getElementById('lp-preview-title').textContent = `${plan.teacherName || 'Teacher'} — ${name}`;
       const dl = document.getElementById('lp-preview-download');
-      dl.href = url;
-      dl.setAttribute('download', name);
-
+      dl.href = url; dl.setAttribute('download', name);
       const body = document.getElementById('lp-preview-body');
-      if (!url) {
-        body.innerHTML = `<div class="fallback"><div>No file URL attached.</div></div>`;
-      } else if (/\.(png|jpe?g|gif|webp|bmp)$/i.test(name + url)) {
-        body.innerHTML = `<img src="${escapeHtml(url)}" alt="Lesson Plan" />`;
-      } else if (/\.pdf(\?|$)/i.test(name + url)) {
-        body.innerHTML = `<iframe src="https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(url)}"></iframe>`;
-      } else if (/\.(docx?|pptx?|xlsx?)$/i.test(name + url)) {
-        body.innerHTML = `<iframe src="https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(url)}"></iframe>`;
-      } else {
-        body.innerHTML = `<div class="fallback"><div>Preview ready via external viewer.</div><a href="${escapeHtml(url)}" target="_blank" rel="noopener">Open File</a></div>`;
-      }
+      if (!url) body.innerHTML = `<div class="fallback"><div>No file URL attached.</div></div>`;
+      else if (/\.(png|jpe?g|gif|webp|bmp)$/i.test(name + url)) body.innerHTML = `<img src="${escapeHtml(url)}" alt="Lesson Plan" />`;
+      else if (/\.pdf(\?|$)/i.test(name + url)) body.innerHTML = `<iframe src="https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(url)}"></iframe>`;
+      else if (/\.(docx?|pptx?|xlsx?)$/i.test(name + url)) body.innerHTML = `<iframe src="https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(url)}"></iframe>`;
+      else body.innerHTML = `<div class="fallback"><div>Preview ready via external viewer.</div><a href="${escapeHtml(url)}" target="_blank" rel="noopener">Open File</a></div>`;
       document.getElementById('lp-preview-modal').classList.add('open');
     }
 
-    /* ==================== FEEDBACK / MULTI-THEME CHAT (SYNCED WITH TEACHER.HTML) ==================== */
+    /* ==================== FEEDBACK / MULTI-THEME CHAT ==================== */
     function renderInboxThreadRows() {
       return state.feedbackThreads.map(th => {
         const isActive = state.feedbackActiveThreadId === th.id;
@@ -2071,9 +2400,7 @@
       const listEl = document.querySelector('.chat-inbox-list');
       if (!listEl) return;
       listEl.innerHTML = renderInboxThreadRows() || `<div class="empty" style="border:none"><strong>No messages yet</strong></div>`;
-      document.querySelectorAll('[data-thread-id]').forEach(el => {
-        el.onclick = () => selectChatThread(el.dataset.threadId);
-      });
+      document.querySelectorAll('[data-thread-id]').forEach(el => { el.onclick = () => selectChatThread(el.dataset.threadId); });
     }
 
     function renderAdminFeedback() {
@@ -2144,17 +2471,13 @@
     }
 
     function selectChatThread(tid) {
-      state.feedbackActiveThreadId = tid;
-      state.editingMsgId = null;
-      state.feedbackMessages = [];
+      state.feedbackActiveThreadId = tid; state.editingMsgId = null; state.feedbackMessages = [];
       if (state.subFeedbackMsgs) { try { state.subFeedbackMsgs(); } catch {} state.subFeedbackMsgs = null; }
       renderAdmin();
     }
 
     function bindAdminFeedbackEvents() {
-      document.querySelectorAll('[data-thread-id]').forEach(el => {
-        el.onclick = () => selectChatThread(el.dataset.threadId);
-      });
+      document.querySelectorAll('[data-thread-id]').forEach(el => { el.onclick = () => selectChatThread(el.dataset.threadId); });
       const backBtn = document.getElementById('chat-back-btn');
       if (backBtn) backBtn.onclick = () => {
         state.feedbackActiveThreadId = null;
@@ -2179,8 +2502,7 @@
       document.querySelectorAll('.ctx-chip').forEach(chip => {
         chip.onclick = () => {
           document.querySelectorAll('.ctx-chip').forEach(c => c.classList.remove('active'));
-          chip.classList.add('active');
-          state.chatContext = chip.dataset.ctx;
+          chip.classList.add('active'); state.chatContext = chip.dataset.ctx;
         };
       });
 
@@ -2200,9 +2522,7 @@
             updateAdminChatUI();
           }
         );
-      } else {
-        updateAdminChatUI();
-      }
+      } else updateAdminChatUI();
 
       const input = document.getElementById('chat-text-input');
       const sendBtn = document.getElementById('chat-send-btn');
@@ -2212,39 +2532,25 @@
       if (!input) return;
 
       const syncComposerButtons = () => {
-        input.style.height = 'auto';
-        input.style.height = input.scrollHeight + 'px';
+        input.style.height = 'auto'; input.style.height = input.scrollHeight + 'px';
         const hasText = input.value.trim().length > 0;
         sendBtn.style.display = hasText ? 'flex' : 'none';
         micBtn.style.display = hasText ? 'none' : 'flex';
       };
 
       input.oninput = syncComposerButtons;
-      cancelEdit.onclick = () => {
-        state.editingMsgId = null;
-        input.value = '';
-        editInd.style.display = 'none';
-        syncComposerButtons();
-      };
+      cancelEdit.onclick = () => { state.editingMsgId = null; input.value = ''; editInd.style.display = 'none'; syncComposerButtons(); };
 
       sendBtn.onclick = async () => {
         const text = input.value.trim();
         if (!text) return;
         const editingId = state.editingMsgId;
-        state.editingMsgId = null;
-        editInd.style.display = 'none';
-        input.value = '';
-        syncComposerButtons();
-
+        state.editingMsgId = null; editInd.style.display = 'none'; input.value = ''; syncComposerButtons();
         if (editingId) {
           await updateDoc(doc(db, 'feedback_threads', thId, 'messages', editingId), { text, edited: true });
           const last = state.feedbackMessages[state.feedbackMessages.length - 1];
-          if (last && last.id === editingId) {
-            await updateDoc(doc(db, 'feedback_threads', thId), { lastMessage: text });
-          }
-        } else {
-          await sendAdminMessage({ text });
-        }
+          if (last && last.id === editingId) await updateDoc(doc(db, 'feedback_threads', thId), { lastMessage: text });
+        } else await sendAdminMessage({ text });
       };
 
       const fileInput = document.getElementById('chat-file-input');
@@ -2255,9 +2561,7 @@
         toast('Uploading attachment…', 'info');
         try {
           const fd = new FormData();
-          fd.append('file', file);
-          fd.append('upload_preset', CLOUDINARY_PRESET);
-          fd.append('public_id', `chat/${state.user.uid}/${Date.now()}`);
+          fd.append('file', file); fd.append('upload_preset', CLOUDINARY_PRESET); fd.append('public_id', `chat/${state.user.uid}/${Date.now()}`);
           const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD}/auto/upload`, { method: 'POST', body: fd });
           if (!res.ok) throw new Error('Upload failed');
           const data = await res.json();
@@ -2278,9 +2582,7 @@
             if (!blob.size) return;
             toast('Uploading voice note…', 'info');
             const fd = new FormData();
-            fd.append('file', blob, 'voice_message.webm');
-            fd.append('upload_preset', CLOUDINARY_PRESET);
-            fd.append('public_id', `chat_audio/${state.user.uid}/${Date.now()}`);
+            fd.append('file', blob, 'voice_message.webm'); fd.append('upload_preset', CLOUDINARY_PRESET); fd.append('public_id', `chat_audio/${state.user.uid}/${Date.now()}`);
             try {
               const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD}/auto/upload`, { method: 'POST', body: fd });
               const data = await res.json();
@@ -2315,31 +2617,16 @@
       const thId = state.feedbackActiveThreadId;
       if (!thId) return;
       await addDoc(collection(db, 'feedback_threads', thId, 'messages'), {
-        ...payload,
-        lessonContext: state.chatContext,
-        senderId: state.user.uid,
-        senderRole: 'admin',
-        senderName: 'GS Saint Etienne',
-        createdAt: serverTimestamp(),
-        status: 'sent'
+        ...payload, lessonContext: state.chatContext, senderId: state.user.uid, senderRole: 'admin', senderName: 'GS Saint Etienne', createdAt: serverTimestamp(), status: 'sent'
       });
-      const lastMsgText = payload.attachmentUrl
-        ? (payload.attachmentType?.startsWith('audio/') ? '🎤 Voice message' : '📎 Attachment')
-        : payload.text;
-      await updateDoc(doc(db, 'feedback_threads', thId), {
-        lastMessage: lastMsgText,
-        lastMessageAt: serverTimestamp(),
-        unreadByTeacher: increment(1)
-      });
+      const lastMsgText = payload.attachmentUrl ? (payload.attachmentType?.startsWith('audio/') ? '🎤 Voice message' : '📎 Attachment') : payload.text;
+      await updateDoc(doc(db, 'feedback_threads', thId), { lastMessage: lastMsgText, lastMessageAt: serverTimestamp(), unreadByTeacher: increment(1) });
     }
 
     function updateAdminChatUI() {
       const container = document.getElementById('chat-messages-container');
       if (!container) return;
-      if (!state.feedbackMessages.length) {
-        container.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:13px;margin-top:20px;">No messages yet.</div>`;
-        return;
-      }
+      if (!state.feedbackMessages.length) { container.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:13px;margin-top:20px;">No messages yet.</div>`; return; }
       container.innerHTML = state.feedbackMessages.map(m => {
         const isMine = m.senderRole === 'admin';
         const time = m.createdAt ? toDate(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
@@ -2378,26 +2665,20 @@
           if (!msg) return;
           state.editingMsgId = msg.id;
           const inp = document.getElementById('chat-text-input');
-          const ind = document.getElementById('editing-indicator');
-          const sendBtn = document.getElementById('chat-send-btn');
-          const micBtn = document.getElementById('chat-mic-btn');
-          if (ind) ind.style.display = 'block';
-          if (inp) { inp.value = msg.text || ''; inp.focus(); }
-          if (sendBtn) sendBtn.style.display = 'flex';
-          if (micBtn) micBtn.style.display = 'none';
+          document.getElementById('editing-indicator').style.display = 'block';
+          inp.value = msg.text || ''; inp.focus();
+          document.getElementById('chat-send-btn').style.display = 'flex';
+          document.getElementById('chat-mic-btn').style.display = 'none';
         };
       });
       container.querySelectorAll('[data-del-msg]').forEach(btn => {
         btn.onclick = async () => {
           if (!confirm('Delete this message?')) return;
-          const thId = state.feedbackActiveThreadId;
-          const msgId = btn.dataset.delMsg;
+          const thId = state.feedbackActiveThreadId, msgId = btn.dataset.delMsg;
           await deleteDoc(doc(db, 'feedback_threads', thId, 'messages', msgId));
           const remaining = state.feedbackMessages.filter(x => x.id !== msgId);
           const last = remaining[remaining.length - 1];
-          await updateDoc(doc(db, 'feedback_threads', thId), {
-            lastMessage: last ? (last.attachmentUrl ? '📎 Attachment' : last.text) : ''
-          }).catch(() => {});
+          await updateDoc(doc(db, 'feedback_threads', thId), { lastMessage: last ? (last.attachmentUrl ? '📎 Attachment' : last.text) : '' }).catch(() => {});
           toast('Message deleted.', 'success');
         };
       });
