@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#071B33" />
   <title>GS St Etienne — Smart Attendance</title>
 
-  <link rel="icon" type="image/png" href="https://i.postimg.cc/XJfmJRy2/GS-St-Etienne-logo-transparent.png" />
-  <link rel="apple-touch-icon" href="https://i.postimg.cc/XJfmJRy2/GS-St-Etienne-logo-transparent.png" />
+  <link rel="icon" type="image/png" href="https://i.postimg.cc/ZqTS4DQQ/Gs-st-etienne-logo.png" />
+  <link rel="apple-touch-icon" href="https://i.postimg.cc/ZqTS4DQQ/Gs-st-etienne-logo.png" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -227,7 +227,7 @@
 
     /* ============ STATE ============ */
     const state = { user: null, view: 'boot', userRole: null };
-    const LOGO_URL = 'https://i.postimg.cc/XJfmJRy2/GS-St-Etienne-logo-transparent.png';
+    const LOGO_URL = 'https://i.postimg.cc/ZqTS4DQQ/Gs-st-etienne-logo.png';
 
     /* ============ HELPERS ============ */
     function dashboardUrlFor(role) { return role === 'admin' ? 'admin.html' : 'teacher.html'; }
@@ -262,35 +262,83 @@
     }
 
     /* ============ ROLE RESOLUTION ============ */
+    let _redirectAttemptedUid = null;
+
     async function resolveUserRole(user) {
       if (!user) return null;
       try {
         const snap = await getDoc(doc(db, 'users', user.uid));
-        if (!snap.exists()) return null;
-        return snap.data().role || null;
+        if (!snap.exists()) {
+          console.warn('[auth] ❌ No Firestore document at: users/' + user.uid);
+          return null;
+        }
+        const data = snap.data();
+        const role = String(data.role || '').toLowerCase().trim();
+        console.log('[auth] ✅ User doc found. role =', JSON.stringify(role), '| data =', data);
+        return role || null;
       } catch (err) {
-        console.error('[role]', err);
+        console.error('[auth] ❌ Firestore read failed:', err.code, '·', err.message);
+        console.error('[auth] → Check Firestore rules allow reading users/{uid}');
         return null;
       }
     }
 
-    async function redirectByRole(user) {
-      const role = await resolveUserRole(user);
-      if (role === 'admin' || role === 'teacher') {
-        window.location.replace(dashboardUrlFor(role));
+    function showNotSetUpBanner(uid, email) {
+      if (document.getElementById('not-set-up-banner')) return;
+      const b = document.createElement('div');
+      b.id = 'not-set-up-banner';
+      b.style.cssText = 'position:fixed;top:70px;left:50%;transform:translateX(-50%);background:rgba(220,38,38,0.95);color:#fff;padding:14px 20px;border-radius:12px;max-width:92vw;z-index:10000;box-shadow:0 8px 24px rgba(0,0,0,0.5);font-size:13px;line-height:1.5;';
+      b.innerHTML = `
+        <div style="font-weight:900;margin-bottom:6px;font-size:14px;">⚠️ Account not set up</div>
+        <div style="margin-bottom:6px;">Signed in as <strong>${email || '(no email)'}</strong></div>
+        <div style="margin-bottom:6px;font-size:12px;opacity:0.9;">Admin must create in Firestore → collection <strong>users</strong> → doc ID:</div>
+        <div style="background:rgba(0,0,0,0.4);padding:8px 12px;border-radius:6px;font-family:monospace;font-size:11px;word-break:break-all;margin-bottom:8px;">${uid}</div>
+        <div style="font-size:11px;opacity:0.85;">with field <code>role</code> = <code>"admin"</code> or <code>"teacher"</code></div>
+        <button onclick="this.parentElement.remove()" style="margin-top:10px;background:rgba(255,255,255,0.25);color:#fff;padding:6px 14px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;">Dismiss</button>
+      `;
+      document.body.appendChild(b);
+    }
+
+    async function tryRedirectSignedInUser(user, source) {
+      if (!user) return false;
+      if (_redirectAttemptedUid === user.uid) {
+        console.log('[auth] Skipping redirect — already attempted. Source:', source);
         return true;
       }
-      toast('Your account is not set up yet. Ask the school administrator to activate your access.', 'error', 8000);
-      try { await signOut(auth); } catch {}
+      _redirectAttemptedUid = user.uid;
+
+      console.log('[auth] → Attempting redirect. Source:', source, '| UID:', user.uid, '| Email:', user.email);
+
+      const role = await resolveUserRole(user);
+
+      if (role === 'admin' || role === 'teacher') {
+        const target = dashboardUrlFor(role);
+        console.log('[auth] 🚀 Redirecting to', target);
+        window.location.replace(target);
+        return true;
+      }
+
+      console.error('[auth] ❌ Cannot redirect — role =', role);
+      console.error('[auth] → FIX: Firebase Console → Firestore → create doc users/' + user.uid + ' with field role="admin" or "teacher"');
+
+      showNotSetUpBanner(user.uid, user.email);
+      toast('Account not set up. See the red banner above for details.', 'error', 6000);
+      _redirectAttemptedUid = null;
       return false;
+    }
+
+    async function redirectByRole(user) {
+      return tryRedirectSignedInUser(user, 'redirectByRole');
     }
 
     /* ============ GOOGLE SIGN-IN (redirect, no popup) ============ */
     async function handleGoogleSignIn(btn) {
-      if (btn) { btn.disabled = true; btn.innerHTML = `<span class="spin" style="width:16px;height:16px;border:2px solid rgba(7,27,51,.25);border-top-color:#071B33;border-radius:50%;display:inline-block"></span><span>Redirecting…</span>`; }
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = `<span class="spin" style="width:16px;height:16px;border:2px solid rgba(7,27,51,.25);border-top-color:#071B33;border-radius:50%;display:inline-block"></span><span>Redirecting…</span>`;
+      }
       try {
         await signInWithRedirect(auth, googleProvider);
-        // Page navigates away. On return, getRedirectResult() below handles the result.
       } catch (err) {
         console.error('[signIn]', err);
         toast(friendlyError(err), 'error');
@@ -300,17 +348,13 @@
 
     /* ============ HANDLE RETURN FROM REDIRECT ============ */
     getRedirectResult(auth).then(async (result) => {
+      console.log('[auth] getRedirectResult fired. Result:', result ? 'user present' : 'null');
       if (result?.user) {
-        // Just returned from Google — resolve role and redirect
-        const ok = await redirectByRole(result.user);
-        if (!ok && state.view === 'landing') {
-          // User got "not set up" — refresh landing state
-          updateLandingCTA();
-        }
+        await tryRedirectSignedInUser(result.user, 'getRedirectResult');
       }
     }).catch((err) => {
       if (err?.code && err.code !== 'auth/no-auth-event') {
-        console.warn('[redirect]', err);
+        console.error('[auth] getRedirectResult error:', err);
         toast(friendlyError(err), 'error');
       }
     });
@@ -840,7 +884,6 @@
     }
 
     function bindLandingEvents() {
-      // CTA button
       document.querySelectorAll('[data-cta]').forEach(btn => {
         if (state.user) {
           btn.onclick = () => goToDashboard();
@@ -849,7 +892,6 @@
         }
       });
 
-      // Mobile menu
       const mobileMenu = document.getElementById('mobile-menu');
       const openBtn = document.getElementById('mobile-menu-btn');
       const closeBtn = document.getElementById('mobile-close');
@@ -857,7 +899,6 @@
       if (closeBtn) closeBtn.onclick = () => mobileMenu.classList.remove('open');
       if (mobileMenu) mobileMenu.querySelectorAll('a').forEach(a => { a.onclick = () => mobileMenu.classList.remove('open'); });
 
-      // Nav scroll effect
       window.addEventListener('scroll', () => {
         const nav = document.getElementById('nav');
         if (nav) nav.classList.toggle('scrolled', window.scrollY > 40);
@@ -917,17 +958,19 @@
     }
 
     /* ============ AUTH LISTENER ============ */
-    onAuthStateChanged(auth, user => {
+    onAuthStateChanged(auth, async (user) => {
+      console.log('[auth] onAuthStateChanged fired. User:', user ? user.email : 'null');
       const wasSignedIn = !!state.user;
       state.user = user || null;
 
-      if (state.user) {
-        resolveUserRole(state.user).then(role => { state.userRole = role; });
+      if (user) {
+        await tryRedirectSignedInUser(user, 'onAuthStateChanged');
+        resolveUserRole(user).then(role => { state.userRole = role; });
       } else {
         state.userRole = null;
+        _redirectAttemptedUid = null;
       }
 
-      // If landing page already rendered, update the CTA
       if (state.view === 'landing' && wasSignedIn !== !!state.user) {
         updateLandingCTA();
       }
