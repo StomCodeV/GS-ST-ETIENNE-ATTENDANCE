@@ -8,7 +8,6 @@
 
   <link rel="icon" type="image/png" href="https://i.postimg.cc/ZqTS4DQQ/Gs-st-etienne-logo.png" />
   <link rel="apple-touch-icon" href="https://i.postimg.cc/ZqTS4DQQ/Gs-st-etienne-logo.png" />
-
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -20,32 +19,15 @@
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     html { -webkit-text-size-adjust: 100%; overflow-x: hidden; }
-    body {
-      margin: 0;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      color: #0f172a;
-      -webkit-font-smoothing: antialiased;
-      min-height: 100vh;
-      overflow-x: hidden;
-      width: 100%;
-    }
+    body { margin: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #0f172a; -webkit-font-smoothing: antialiased; min-height: 100vh; overflow-x: hidden; width: 100%; }
     button { font-family: inherit; cursor: pointer; border: none; background: none; }
     a { color: inherit; text-decoration: none; }
 
-    /* OCEAN */
     .landing-canvas-fixed { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
     #ocean-canvas { display: block; width: 100%; height: 100%; }
     #droplet-canvas { display: block; width: 100%; height: 100%; z-index: 2; }
 
-    /* NAV */
-    .nav {
-      position: fixed; top: 0; left: 0; right: 0;
-      z-index: 100;
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 12px 16px;
-      background: linear-gradient(to bottom, rgba(7,27,51,0.9) 0%, rgba(7,27,51,0) 100%);
-      transition: all 0.3s ease;
-    }
+    .nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: linear-gradient(to bottom, rgba(7,27,51,0.9) 0%, rgba(7,27,51,0) 100%); transition: all 0.3s ease; }
     .nav.scrolled { background: rgba(7, 27, 51, 0.98); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); padding: 10px 16px; }
     .nav-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .nav-logo { width: 34px; height: 34px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
@@ -56,35 +38,19 @@
     .nav-links a { padding: 8px 14px; border-radius: 8px; color: rgba(248, 250, 252, 0.75); font-size: 13px; font-weight: 500; transition: all 0.2s ease; }
     .nav-links a:hover { color: #F8FAFC; background: rgba(255, 255, 255, 0.08); }
     .nav-right { display: flex; align-items: center; gap: 10px; }
-    .nav-cta {
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      padding: 9px 16px; border-radius: 10px;
-      background: #F8FAFC; color: #071B33;
-      font-size: 13px; font-weight: 700;
-      box-shadow: 0 4px 16px rgba(0, 217, 255, 0.25);
-      transition: all 0.2s ease; white-space: nowrap;
-      min-height: 40px;
-    }
+    .nav-cta { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 16px; border-radius: 10px; background: #F8FAFC; color: #071B33; font-size: 13px; font-weight: 700; box-shadow: 0 4px 16px rgba(0, 217, 255, 0.25); transition: all 0.2s ease; white-space: nowrap; min-height: 40px; }
     .nav-cta:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(0, 217, 255, 0.4); }
     .nav-cta:disabled { opacity: 0.7; cursor: not-allowed; }
     .nav-cta.dashboard-mode { background: linear-gradient(135deg, #00D9FF, #10B981); color: #071B33; }
     .nav-cta svg { flex-shrink: 0; }
     .mobile-menu-btn { display: block; color: #F8FAFC; font-size: 24px; padding: 4px; line-height: 1; }
 
-    .mobile-menu {
-      position: fixed; inset: 0;
-      background: rgba(7, 27, 51, 0.98);
-      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-      z-index: 999;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px;
-      opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
-    }
+    .mobile-menu { position: fixed; inset: 0; background: rgba(7, 27, 51, 0.98); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); z-index: 999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
     .mobile-menu.open { opacity: 1; pointer-events: auto; }
     .mobile-menu a { color: #F8FAFC; font-size: 20px; font-weight: 600; transition: color 0.2s; }
     .mobile-menu a:hover { color: #00D9FF; }
     .mobile-close-btn { position: absolute; top: 24px; right: 24px; color: #F8FAFC; font-size: 28px; }
 
-    /* CONTENT */
     .landing-scroll { position: relative; z-index: 3; pointer-events: none; }
     .section { position: relative; min-height: 100vh; width: 100%; display: flex; align-items: center; justify-content: center; padding: 80px 16px; pointer-events: auto; }
     .section-inner { max-width: 1100px; width: 100%; text-align: center; color: #F8FAFC; }
@@ -150,7 +116,6 @@
     .scroll-hint { position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%); color: rgba(248, 250, 252, 0.6); font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; display: flex; flex-direction: column; align-items: center; gap: 8px; animation: floatDown 2s ease-in-out infinite; }
     @keyframes floatDown { 0%, 100% { transform: translate(-50%, 0); opacity: 0.6; } 50% { transform: translate(-50%, 6px); opacity: 1; } }
 
-    /* Toasts */
     #toast-root { position: fixed; bottom: 20px; right: 16px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; align-items: flex-end; pointer-events: none; }
     .toast { padding: 12px 16px; border-radius: 12px; font-size: 13px; font-weight: 600; max-width: 320px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35); color: #fff; }
     .toast.success { background: linear-gradient(135deg, #10b981, #059669); }
@@ -199,13 +164,14 @@
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
     import { getAnalytics } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-analytics.js';
     import {
-      getAuth, onAuthStateChanged, signInWithRedirect, getRedirectResult,
-      GoogleAuthProvider, signOut,
+      getAuth, onAuthStateChanged,
+      signInWithPopup, signInWithRedirect, getRedirectResult,
+      GoogleAuthProvider,
       setPersistence, browserLocalPersistence
     } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
-    import { getFirestore, doc, getDoc } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+    import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 
-    /* ============ FIREBASE — GS ST ETIENNE ============ */
+    /* ============ FIREBASE ============ */
     const FIREBASE_CONFIG = {
       apiKey: "AIzaSyD9hgZq3oQIJwq1qEVz9odc2T06Ym7tUvU",
       authDomain: "gs-st-etienne-attendance.firebaseapp.com",
@@ -220,18 +186,28 @@
     const auth = getAuth(firebaseApp);
     const db = getFirestore(firebaseApp);
     try { getAnalytics(firebaseApp); } catch {}
-    setPersistence(auth, browserLocalPersistence).catch(() => {});
+
+    // Await persistence BEFORE any auth call — this matters on Chrome
+    try { await setPersistence(auth, browserLocalPersistence); }
+    catch (err) { console.warn('[auth] setPersistence failed:', err); }
 
     const googleProvider = new GoogleAuthProvider();
     googleProvider.setCustomParameters({ prompt: 'select_account' });
 
     /* ============ STATE ============ */
-    const state = { user: null, view: 'boot', userRole: null };
+    const state = {
+      user: null,
+      view: 'boot',
+      userRole: null,
+      authFirstFire: true,
+      redirectInFlight: false,
+    };
+    let hasRedirected = false;
     const LOGO_URL = 'https://i.postimg.cc/ZqTS4DQQ/Gs-st-etienne-logo.png';
 
-    /* ============ HELPERS ============ */
     function dashboardUrlFor(role) { return role === 'admin' ? 'admin.html' : 'teacher.html'; }
 
+    /* ============ TOAST ============ */
     function toast(msg, type = 'info', ms = 4500) {
       const el = document.createElement('div');
       el.className = `toast ${type}`;
@@ -250,8 +226,8 @@
       const code = err?.code || '';
       const map = {
         'auth/popup-closed-by-user': 'Sign-in cancelled.',
-        'auth/popup-blocked': 'Popup blocked — redirecting instead…',
-        'auth/unauthorized-domain': 'This domain is not authorized in Firebase. Add it in Console → Authentication → Settings → Authorized domains.',
+        'auth/popup-blocked': 'Popup blocked — please allow popups for this site and try again.',
+        'auth/unauthorized-domain': 'This domain is not authorized in Firebase Console → Authentication → Settings → Authorized domains.',
         'auth/account-exists-with-different-credential': 'This email is linked to another sign-in method.',
         'auth/operation-not-allowed': 'Google sign-in is disabled in Firebase Console.',
         'auth/network-request-failed': 'Network error. Check your connection.',
@@ -261,97 +237,190 @@
       return map[code] || err?.message || 'Something went wrong. Please try again.';
     }
 
-    /* ============ ROLE RESOLUTION ============ */
-    let _redirectAttemptedUid = null;
+    /* ============ ROLE RESOLUTION (auto-creates teacher profile) ============ */
+    async function resolveUserRoleWithRetry(user, maxAttempts = 3) {
+      if (!user) return { role: null, reason: 'no-user' };
 
-    async function resolveUserRole(user) {
-      if (!user) return null;
-      try {
-        const snap = await getDoc(doc(db, 'users', user.uid));
-        if (!snap.exists()) {
-          console.warn('[auth] ❌ No Firestore document at: users/' + user.uid);
-          return null;
+      for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        try {
+          const userRef = doc(db, 'users', user.uid);
+          const snap = await getDoc(userRef);
+
+          // ── No profile yet → auto-create as teacher ───────────
+          if (!snap.exists()) {
+            console.log(`[auth] No profile for ${user.email} — auto-creating as teacher…`);
+            try {
+              await setDoc(userRef, {
+                role: 'teacher',
+                fullName: user.displayName || '',
+                email: user.email || '',
+                photoURL: user.photoURL || '',
+                createdAt: serverTimestamp(),
+              }, { merge: true });
+              console.log('[auth] ✅ Profile created with role: teacher');
+              return { role: 'teacher', reason: 'auto-created', uid: user.uid, email: user.email };
+            } catch (createErr) {
+              console.error(`[auth] Auto-create attempt ${attempt}/${maxAttempts} failed:`, createErr.code, '·', createErr.message);
+              if (attempt < maxAttempts) {
+                await new Promise(r => setTimeout(r, 400 * Math.pow(2, attempt - 1)));
+                continue; // retry the whole loop
+              }
+              // Still redirect as teacher — teacher.html can handle a missing profile gracefully
+              return { role: 'teacher', reason: 'auto-create-failed', error: createErr, uid: user.uid, email: user.email };
+            }
+          }
+
+          // ── Profile exists → read the role ─────────────────────
+          const data = snap.data();
+          const rawRole = data.role;
+          const role = String(rawRole || '').toLowerCase().trim();
+
+          if (role === 'admin') {
+            console.log('[auth] ✅ Role resolved: admin');
+            return { role: 'admin', reason: 'ok', data };
+          }
+
+          // Anything not 'admin' → default to teacher (no more "invalid role" banner)
+          if (role !== 'teacher') {
+            console.warn(`[auth] Role is ${JSON.stringify(rawRole)} — defaulting to teacher`);
+          }
+          console.log('[auth] ✅ Role resolved: teacher');
+          return { role: 'teacher', reason: 'ok', data };
+        } catch (err) {
+          console.error(`[auth] Firestore read attempt ${attempt}/${maxAttempts} failed:`, err.code, '·', err.message);
+          if (attempt < maxAttempts) {
+            await new Promise(r => setTimeout(r, 400 * Math.pow(2, attempt - 1)));
+          } else {
+            return { role: null, reason: 'firestore-error', error: err, uid: user.uid, email: user.email };
+          }
         }
-        const data = snap.data();
-        const role = String(data.role || '').toLowerCase().trim();
-        console.log('[auth] ✅ User doc found. role =', JSON.stringify(role), '| data =', data);
-        return role || null;
+      }
+    }
+
+    /* ============ ERROR BANNER (z-index maxed) ============ */
+    window.retryRedirect = async function () {
+      if (!state.user) { toast('Please sign in first.', 'warn'); return; }
+      const btn = document.getElementById('auth-retry-btn');
+      if (btn) { btn.disabled = true; btn.textContent = 'Retrying…'; }
+      const result = await attemptRedirect(state.user, 'manual-retry');
+      if (!result.ok && btn) { btn.disabled = false; btn.textContent = 'Retry'; }
+    };
+
+    function showAuthErrorBanner(result, user) {
+      const existing = document.getElementById('auth-error-banner');
+      if (existing) existing.remove();
+
+      const wrap = document.createElement('div');
+      wrap.id = 'auth-error-banner';
+      wrap.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:2147483647;display:flex;justify-content:center;padding:16px;pointer-events:none;';
+
+      const box = document.createElement('div');
+      box.style.cssText = 'pointer-events:auto;background:rgba(15,23,42,0.98);border:1px solid rgba(239,68,68,0.5);border-radius:14px;max-width:560px;width:100%;padding:16px 18px;color:#fff;font-size:13px;line-height:1.55;box-shadow:0 20px 50px rgba(0,0,0,0.6);';
+
+      let title = '', body = '', action = '';
+
+      if (result.reason === 'firestore-error') {
+        title = '⚠️ Could not verify your account';
+        body = `There was a problem reading or creating your profile. Usually a temporary network issue.<br><br><span style="opacity:0.7;font-size:11.5px;">${result.error?.code || result.error?.message || 'unknown error'}</span>`;
+        action = `<button id="auth-retry-btn" onclick="window.retryRedirect()" style="margin-top:12px;background:linear-gradient(135deg,#00D9FF,#10B981);color:#071B33;padding:9px 18px;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;">Retry</button>`;
+      } else {
+        title = '⚠️ Could not sign you in';
+        body = 'Something unexpected happened while verifying your account. Please try refreshing the page.';
+      }
+
+      box.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
+          <div style="flex:1;min-width:0;">
+            <div style="font-weight:900;font-size:14px;margin-bottom:6px;">${title}</div>
+            <div>${body}</div>
+            ${action}
+          </div>
+          <button onclick="document.getElementById('auth-error-banner').remove()" aria-label="Dismiss" style="background:rgba(255,255,255,0.1);color:#fff;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px;cursor:pointer;">✕</button>
+        </div>`;
+      wrap.appendChild(box);
+      document.body.appendChild(wrap);
+    }
+
+    /* ============ REDIRECT ATTEMPT ============ */
+    async function attemptRedirect(user, source) {
+      if (!user) return { ok: false, reason: 'no-user' };
+      if (hasRedirected) return { ok: true, reason: 'already-redirected' };
+      if (state.redirectInFlight) {
+        console.log(`[auth] Redirect already in flight — skipping (${source})`);
+        return { ok: true, reason: 'in-flight' };
+      }
+
+      state.redirectInFlight = true;
+      console.log(`[auth] → Attempting redirect from ${source} for ${user.email} (UID: ${user.uid})`);
+
+      try {
+        const result = await resolveUserRoleWithRetry(user);
+
+        if (result.role === 'admin' || result.role === 'teacher') {
+          hasRedirected = true;
+          const target = dashboardUrlFor(result.role);
+          console.log(`[auth] 🚀 Redirecting to ${target}`);
+          setBootStatus(`Redirecting to ${target}…`);
+          window.location.replace(target);
+          return { ok: true, role: result.role, target };
+        }
+
+        console.error(`[auth] ❌ Cannot redirect — reason: ${result.reason}`);
+        showAuthErrorBanner(result, user);
+        return { ok: false, ...result };
       } catch (err) {
-        console.error('[auth] ❌ Firestore read failed:', err.code, '·', err.message);
-        console.error('[auth] → Check Firestore rules allow reading users/{uid}');
-        return null;
+        console.error('[auth] Unexpected error during redirect:', err);
+        showAuthErrorBanner({ reason: 'unexpected' }, user);
+        return { ok: false, reason: 'unexpected', error: err };
+      } finally {
+        state.redirectInFlight = false;
       }
     }
 
-    function showNotSetUpBanner(uid, email) {
-      if (document.getElementById('not-set-up-banner')) return;
-      const b = document.createElement('div');
-      b.id = 'not-set-up-banner';
-      b.style.cssText = 'position:fixed;top:70px;left:50%;transform:translateX(-50%);background:rgba(220,38,38,0.95);color:#fff;padding:14px 20px;border-radius:12px;max-width:92vw;z-index:10000;box-shadow:0 8px 24px rgba(0,0,0,0.5);font-size:13px;line-height:1.5;';
-      b.innerHTML = `
-        <div style="font-weight:900;margin-bottom:6px;font-size:14px;">⚠️ Account not set up</div>
-        <div style="margin-bottom:6px;">Signed in as <strong>${email || '(no email)'}</strong></div>
-        <div style="margin-bottom:6px;font-size:12px;opacity:0.9;">Admin must create in Firestore → collection <strong>users</strong> → doc ID:</div>
-        <div style="background:rgba(0,0,0,0.4);padding:8px 12px;border-radius:6px;font-family:monospace;font-size:11px;word-break:break-all;margin-bottom:8px;">${uid}</div>
-        <div style="font-size:11px;opacity:0.85;">with field <code>role</code> = <code>"admin"</code> or <code>"teacher"</code></div>
-        <button onclick="this.parentElement.remove()" style="margin-top:10px;background:rgba(255,255,255,0.25);color:#fff;padding:6px 14px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;">Dismiss</button>
-      `;
-      document.body.appendChild(b);
-    }
-
-    async function tryRedirectSignedInUser(user, source) {
-      if (!user) return false;
-      if (_redirectAttemptedUid === user.uid) {
-        console.log('[auth] Skipping redirect — already attempted. Source:', source);
-        return true;
-      }
-      _redirectAttemptedUid = user.uid;
-
-      console.log('[auth] → Attempting redirect. Source:', source, '| UID:', user.uid, '| Email:', user.email);
-
-      const role = await resolveUserRole(user);
-
-      if (role === 'admin' || role === 'teacher') {
-        const target = dashboardUrlFor(role);
-        console.log('[auth] 🚀 Redirecting to', target);
-        window.location.replace(target);
-        return true;
-      }
-
-      console.error('[auth] ❌ Cannot redirect — role =', role);
-      console.error('[auth] → FIX: Firebase Console → Firestore → create doc users/' + user.uid + ' with field role="admin" or "teacher"');
-
-      showNotSetUpBanner(user.uid, user.email);
-      toast('Account not set up. See the red banner above for details.', 'error', 6000);
-      _redirectAttemptedUid = null;
-      return false;
-    }
-
-    async function redirectByRole(user) {
-      return tryRedirectSignedInUser(user, 'redirectByRole');
-    }
-
-    /* ============ GOOGLE SIGN-IN (redirect, no popup) ============ */
+    /* ============ GOOGLE SIGN-IN — POPUP FIRST ============ */
     async function handleGoogleSignIn(btn) {
       if (btn) {
         btn.disabled = true;
-        btn.innerHTML = `<span class="spin" style="width:16px;height:16px;border:2px solid rgba(7,27,51,.25);border-top-color:#071B33;border-radius:50%;display:inline-block"></span><span>Redirecting…</span>`;
+        btn.innerHTML = `<span class="spin" style="width:16px;height:16px;border:2px solid rgba(7,27,51,.25);border-top-color:#071B33;border-radius:50%;display:inline-block"></span><span>Signing in…</span>`;
       }
+
       try {
-        await signInWithRedirect(auth, googleProvider);
+        const result = await signInWithPopup(auth, googleProvider);
+        console.log('[auth] ✅ Popup sign-in succeeded:', result.user?.email);
+        // onAuthStateChanged will fire → attemptRedirect()
+        return;
       } catch (err) {
-        console.error('[signIn]', err);
-        toast(friendlyError(err), 'error');
+        console.error('[auth] signInWithPopup failed:', err.code, '·', err.message);
+
+        const canFallback = [
+          'auth/popup-blocked',
+          'auth/operation-not-supported-in-this-environment',
+          'auth/cancelled-popup-request',
+        ].includes(err.code);
+
+        if (canFallback) {
+          toast('Popup blocked — trying redirect…', 'warn', 5000);
+          try {
+            await signInWithRedirect(auth, googleProvider);
+            return;
+          } catch (redirectErr) {
+            console.error('[auth] signInWithRedirect failed:', redirectErr);
+            toast(friendlyError(redirectErr), 'error');
+          }
+        } else if (err.code === 'auth/popup-closed-by-user') {
+          toast('Sign-in cancelled.', 'warn');
+        } else {
+          toast(friendlyError(err), 'error');
+        }
+
         if (btn) { btn.disabled = false; btn.innerHTML = signinButtonContent(); }
       }
     }
 
-    /* ============ HANDLE RETURN FROM REDIRECT ============ */
+    /* ============ RETURN FROM REDIRECT (fallback only) ============ */
     getRedirectResult(auth).then(async (result) => {
-      console.log('[auth] getRedirectResult fired. Result:', result ? 'user present' : 'null');
-      if (result?.user) {
-        await tryRedirectSignedInUser(result.user, 'getRedirectResult');
-      }
+      console.log('[auth] getRedirectResult resolved:', result?.user ? `user=${result.user.email}` : 'no user (not a redirect flow)');
+      if (result?.user) await attemptRedirect(result.user, 'getRedirectResult');
     }).catch((err) => {
       if (err?.code && err.code !== 'auth/no-auth-event') {
         console.error('[auth] getRedirectResult error:', err);
@@ -370,7 +439,6 @@
       cameraTarget: new THREE.Vector3(0, 8, -100),
       reducedMotion: false, isMobile: false,
       oceanTime: 0,
-
       waveTable: [
         { dir: [ 0.78,  0.63], len: 110, amp: 0.95, spd: 0.55, steep: 0.42 },
         { dir: [ 0.92,  0.39], len:  78, amp: 0.62, spd: 0.62, steep: 0.48 },
@@ -385,7 +453,6 @@
         { dir: [ 0.62,  0.78], len: 4.5, amp: 0.016, spd: 1.52, steep: 0.92 },
         { dir: [-0.83,  0.42], len: 3.0, amp: 0.010, spd: 1.62, steep: 0.94 },
       ],
-
       _buildWaveGLSL() {
         return this.waveTable.map(w => {
           const k  = (2 * Math.PI / w.len).toFixed(6);
@@ -397,14 +464,11 @@
           const spd = w.spd.toFixed(3);
           return `
           {
-            float k = ${k};
-            float cw = ${c};
+            float k = ${k}; float cw = ${c};
             vec2 d = normalize(vec2(${dx}, ${dz}));
             float f = k * (dot(d, p.xz) - cw * ${spd} * uTime);
-            float cf = cos(f);
-            float sf = sin(f);
-            float A = ${a};
-            float st = ${st};
+            float cf = cos(f); float sf = sin(f);
+            float A = ${a}; float st = ${st};
             float Q = st / (k * max(A, 1e-3) * float(${this.waveTable.length}));
             p.x += d.x * Q * A * cf;
             p.z += d.y * Q * A * cf;
@@ -415,7 +479,6 @@
           }`;
         }).join('\n');
       },
-
       _skyGLSL() {
         return `
           float hash21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -463,58 +526,45 @@
             return sky;
           }`;
       },
-
       init(container) {
         if (!this.webglSupported()) { this.buildFallback(container); return; }
         this.container = container;
         this.isMobile = window.innerWidth < 768 || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
         this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-        this.renderer = new THREE.WebGLRenderer({
-          canvas: document.getElementById('ocean-canvas'),
-          antialias: !this.isMobile, alpha: false, powerPreference: 'high-performance'
-        });
+        this.renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('ocean-canvas'), antialias: !this.isMobile, alpha: false, powerPreference: 'high-performance' });
         this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, this.isMobile ? 1.5 : 2));
         this.renderer.setSize(window.innerWidth, window.innerHeight);
         this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
         this.renderer.toneMappingExposure = 1.02;
         this.renderer.outputColorSpace = THREE.SRGBColorSpace;
-
         this.scene = new THREE.Scene();
         this.scene.background = new THREE.Color(0x071B33);
         this.camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 3000);
         this.camera.position.set(0, 15, 20);
-
         this.clock = new THREE.Clock();
         this.sunDir = new THREE.Vector3(0.42, 0.32, -0.85).normalize();
         this.sunColor = new THREE.Color(1.00, 0.94, 0.84);
-
         this.sky = this.createSky(this.sunDir);
         this.scene.add(this.sky);
         this.ocean = this.createOcean(this.sunDir);
         this.scene.add(this.ocean);
-
         const sunLight = new THREE.DirectionalLight(0xfff2dd, 1.1);
         sunLight.position.copy(this.sunDir).multiplyScalar(100);
         this.scene.add(sunLight);
         this.scene.add(new THREE.AmbientLight(0x4a7fa5, 0.35));
-
         this.dropletCanvas = document.getElementById('droplet-canvas');
         this.dropletCtx = this.dropletCanvas.getContext('2d');
         this.resize();
-        window.addEventListener('resize', this.handleResize);
+        window.addEventListener('resize', this.handleResize.bind(this));
         this.boundScrollHandler = () => this.onScroll();
         window.addEventListener('scroll', this.boundScrollHandler, { passive: true });
-
         const initial = this.getCameraAtProgress(0);
         this.camera.position.set(initial.pos.x, initial.pos.y, initial.pos.z);
         this.cameraTarget.set(initial.target.x, initial.target.y, initial.target.z);
         this.camera.lookAt(this.cameraTarget);
-
         this.isActive = true;
         this.animate();
       },
-
       webglSupported() {
         try { const c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))); } catch { return false; }
       },
@@ -524,42 +574,31 @@
         container.insertBefore(fb, container.firstChild);
         this.isActive = false;
       },
-
       createSky(sunDir) {
         const geo = new THREE.SphereGeometry(1500, this.isMobile ? 32 : 64, this.isMobile ? 16 : 32);
-        const skyUniforms = {
-          uSunDirection: { value: sunDir.clone() },
-          uSunColor:     { value: this.sunColor.clone() },
-          uTime:         { value: 0 },
-        };
+        const uniforms = { uSunDirection: { value: sunDir.clone() }, uSunColor: { value: this.sunColor.clone() }, uTime: { value: 0 } };
         const mat = new THREE.ShaderMaterial({
-          side: THREE.BackSide, depthWrite: false, uniforms: skyUniforms,
+          side: THREE.BackSide, depthWrite: false, uniforms,
           vertexShader: `varying vec3 vWorldPosition; void main() { vec4 wp = modelMatrix * vec4(position, 1.0); vWorldPosition = wp.xyz; gl_Position = projectionMatrix * viewMatrix * wp; }`,
           fragmentShader: `precision highp float;
-            uniform vec3  uSunDirection; uniform vec3  uSunColor; uniform float uTime;
+            uniform vec3 uSunDirection; uniform vec3 uSunColor; uniform float uTime;
             varying vec3 vWorldPosition;
             ${this._skyGLSL()}
             void main() { vec3 dir = normalize(vWorldPosition); gl_FragColor = vec4(skyColor(dir), 1.0); }`,
         });
         const sky = new THREE.Mesh(geo, mat);
-        sky.userData.uniforms = skyUniforms;
+        sky.userData.uniforms = uniforms;
         return sky;
       },
-
       createOcean(sunDir) {
         const segs = this.isMobile ? 128 : 448;
         const size = 1200;
         const geo = new THREE.PlaneGeometry(size, size, segs, segs);
         geo.rotateX(-Math.PI / 2);
         const waveBody = this._buildWaveGLSL();
-        const oceanUniforms = {
-          uTime:         { value: 0 },
-          uSunDirection: { value: sunDir.clone() },
-          uSunColor:     { value: this.sunColor.clone() },
-          uCameraPos:    { value: new THREE.Vector3() },
-        };
+        const uniforms = { uTime: { value: 0 }, uSunDirection: { value: sunDir.clone() }, uSunColor: { value: this.sunColor.clone() }, uCameraPos: { value: new THREE.Vector3() } };
         const mat = new THREE.ShaderMaterial({
-          uniforms: oceanUniforms, side: THREE.DoubleSide,
+          uniforms, side: THREE.DoubleSide,
           vertexShader: `precision highp float;
             uniform float uTime;
             varying vec3 vWorldPosition; varying vec3 vNormal; varying float vHeight; varying float vSteep;
@@ -569,13 +608,13 @@
               vec3 grad = vec3(0.0); float steepAcc = 0.0;
               ${waveBody}
               vec3 n = normalize(vec3(-grad.x, 1.0, -grad.z));
-              vHeight = p.y; vNormal = n; vSteep  = steepAcc;
+              vHeight = p.y; vNormal = n; vSteep = steepAcc;
               vec4 wp = modelMatrix * vec4(p, 1.0);
               vWorldPosition = wp.xyz;
               gl_Position = projectionMatrix * viewMatrix * wp;
             }`,
           fragmentShader: `precision highp float;
-            uniform float uTime; uniform vec3  uSunDirection; uniform vec3  uSunColor; uniform vec3  uCameraPos;
+            uniform float uTime; uniform vec3 uSunDirection; uniform vec3 uSunColor; uniform vec3 uCameraPos;
             varying vec3 vWorldPosition; varying vec3 vNormal; varying float vHeight; varying float vSteep;
             ${this._skyGLSL()}
             void main() {
@@ -618,12 +657,11 @@
         });
         const ocean = new THREE.Mesh(geo, mat);
         ocean.frustumCulled = false;
-        ocean.userData.uniforms = oceanUniforms;
+        ocean.userData.uniforms = uniforms;
         return ocean;
       },
-
       getCameraAtProgress(p) {
-        const keyframes = [
+        const kf = [
           { p: 0.00, pos: { x:  0, y: 14, z:  20 }, target: { x:  0, y:  7, z: -100 } },
           { p: 0.25, pos: { x:  2, y:  9, z:  -5 }, target: { x:  1, y:  4, z: -130 } },
           { p: 0.50, pos: { x: -3, y:  4, z: -40 }, target: { x: -1, y:  2, z: -170 } },
@@ -631,26 +669,23 @@
           { p: 1.00, pos: { x:  0, y: 24, z:-110 }, target: { x:  0, y:  6, z: -260 } },
         ];
         let i = 0;
-        while (i < keyframes.length - 1 && keyframes[i + 1].p < p) i++;
-        const a = keyframes[i], b = keyframes[Math.min(i + 1, keyframes.length - 1)];
-        const t = b.p === a.p ? 0 : (p - a.p) / (b.p - a.p);
-        const e = t * t * (3 - 2 * t);
+        while (i < kf.length - 1 && kf[i + 1].p < p) i++;
+        const a = kf[i], b = kf[Math.min(i + 1, kf.length - 1)];
+        const tt = b.p === a.p ? 0 : (p - a.p) / (b.p - a.p);
+        const e = tt * tt * (3 - 2 * tt);
         const L = (av, bv) => av + (bv - av) * e;
         return {
           pos:    { x: L(a.pos.x, b.pos.x),    y: L(a.pos.y, b.pos.y),    z: L(a.pos.z, b.pos.z) },
           target: { x: L(a.target.x, b.target.x), y: L(a.target.y, b.target.y), z: L(a.target.z, b.target.z) },
         };
       },
-
       onScroll() {
         const sy = window.scrollY;
-        const d = Math.abs(sy - this.lastScrollY);
-        this.scrollVelocity = d;
+        this.scrollVelocity = Math.abs(sy - this.lastScrollY);
         this.lastScrollY = sy;
         const max = document.documentElement.scrollHeight - window.innerHeight;
         this.targetProgress = max > 0 ? Math.min(1, Math.max(0, sy / max)) : 0;
       },
-
       updateCamera(dt) {
         this.currentProgress += (this.targetProgress - this.currentProgress) * Math.min(1, dt * 3.5);
         const cam = this.getCameraAtProgress(this.currentProgress);
@@ -663,19 +698,11 @@
         this.cameraTarget.z += (cam.target.z - this.cameraTarget.z) * k;
         this.camera.lookAt(this.cameraTarget);
       },
-
       spawnDroplet() {
         const w = window.innerWidth;
         const s = 3 + Math.random() * 12;
-        this.droplets.push({
-          x: Math.random() * w, y: -s,
-          vx: (Math.random() - 0.5) * 0.3, vy: 0.5 + Math.random() * 2.5,
-          size: s, life: 1,
-          wobble: Math.random() * Math.PI * 2,
-          wobbleSpeed: 0.02 + Math.random() * 0.05,
-        });
+        this.droplets.push({ x: Math.random() * w, y: -s, vx: (Math.random() - 0.5) * 0.3, vy: 0.5 + Math.random() * 2.5, size: s, life: 1, wobble: Math.random() * Math.PI * 2, wobbleSpeed: 0.02 + Math.random() * 0.05 });
       },
-
       updateDroplets(dt) {
         const ctx = this.dropletCtx; if (!ctx) return;
         const dpr = window.devicePixelRatio || 1;
@@ -708,7 +735,6 @@
           ctx.fillStyle = hl; ctx.beginPath(); ctx.arc(d.x - d.size * .3, d.y - d.size * .35, d.size * .35, 0, Math.PI * 2); ctx.fill();
         }
       },
-
       animate() {
         if (!this.isActive) return;
         this.animationId = requestAnimationFrame(() => this.animate());
@@ -725,7 +751,6 @@
         this.renderer.render(this.scene, this.camera);
         this.scrollVelocity *= 0.92;
       },
-
       handleResize() {
         if (!this.renderer) return;
         this.camera.aspect = window.innerWidth / window.innerHeight;
@@ -734,7 +759,6 @@
         this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, this.isMobile ? 1.5 : 2));
         this.resize();
       },
-
       resize() {
         if (!this.dropletCanvas) return;
         const dpr = window.devicePixelRatio || 1;
@@ -746,43 +770,30 @@
       },
     };
 
-    /* ============ RENDER LANDING ============ */
+    /* ============ LANDING ============ */
     function renderLanding() {
       state.view = 'landing';
       document.documentElement.style.overflow = '';
       document.body.style.overflow = '';
-
       const signedIn = !!state.user;
-      const app = document.getElementById('app');
-
-      app.innerHTML = `
+      document.getElementById('app').innerHTML = `
         <nav class="nav" id="nav">
           <div class="nav-left">
             <div class="nav-logo"><img src="${LOGO_URL}" alt="GS St Etienne" /></div>
             <div class="nav-brand">GS <span>ST ETIENNE</span></div>
           </div>
           <div class="nav-links">
-            <a href="#home">Home</a>
-            <a href="#platform">Platform</a>
-            <a href="#founder">Founder</a>
-            <a href="#developers">Developers</a>
-            <a href="#contact">Contact</a>
+            <a href="#home">Home</a><a href="#platform">Platform</a><a href="#founder">Founder</a><a href="#developers">Developers</a><a href="#contact">Contact</a>
           </div>
           <div class="nav-right">
-            <button class="nav-cta ${signedIn ? 'dashboard-mode' : ''}" data-cta>
-              ${signedIn ? dashboardButtonContent() : signinButtonContent()}
-            </button>
+            <button class="nav-cta ${signedIn ? 'dashboard-mode' : ''}" data-cta>${signedIn ? dashboardButtonContent() : signinButtonContent()}</button>
             <button class="mobile-menu-btn" id="mobile-menu-btn">☰</button>
           </div>
         </nav>
 
         <div class="mobile-menu" id="mobile-menu">
           <div class="mobile-close-btn" id="mobile-close">✕</div>
-          <a href="#home">Home</a>
-          <a href="#platform">Platform</a>
-          <a href="#founder">Founder</a>
-          <a href="#developers">Developers</a>
-          <a href="#contact">Contact</a>
+          <a href="#home">Home</a><a href="#platform">Platform</a><a href="#founder">Founder</a><a href="#developers">Developers</a><a href="#contact">Contact</a>
         </div>
 
         <div class="landing-scroll" id="landing-scroll">
@@ -861,9 +872,7 @@
             </div>
             <div class="footer-links-col">
               <div class="footer-heading">Explore</div>
-              <div class="footer-links-list">
-                <a href="#home">Home</a><a href="#platform">Platform</a><a href="#founder">Founder</a><a href="#developers">Developers</a>
-              </div>
+              <div class="footer-links-list"><a href="#home">Home</a><a href="#platform">Platform</a><a href="#founder">Founder</a><a href="#developers">Developers</a></div>
             </div>
             <div class="footer-contact-col">
               <div class="footer-heading">Contact</div>
@@ -876,8 +885,7 @@
             <div class="footer-copy">© 2026 GS St Etienne Smart Attendance. All rights reserved.</div>
             <a href="https://imena-lab.vercel.app" target="_blank" rel="noopener" class="footer-lab"><img src="https://i.postimg.cc/zBDCZhCb/i-MENA-Smart-CPD-Badge.png" alt="iMENA Lab" /><span>Developed by iMENA Lab</span></a>
           </div>
-        </footer>
-      `;
+        </footer>`;
 
       bindLandingEvents();
       if (!oceanScene.isActive) initOcean();
@@ -885,20 +893,14 @@
 
     function bindLandingEvents() {
       document.querySelectorAll('[data-cta]').forEach(btn => {
-        if (state.user) {
-          btn.onclick = () => goToDashboard();
-        } else {
-          btn.onclick = () => handleGoogleSignIn(btn);
-        }
+        btn.onclick = state.user ? () => goToDashboard() : () => handleGoogleSignIn(btn);
       });
-
-      const mobileMenu = document.getElementById('mobile-menu');
-      const openBtn = document.getElementById('mobile-menu-btn');
-      const closeBtn = document.getElementById('mobile-close');
-      if (openBtn) openBtn.onclick = () => mobileMenu.classList.add('open');
-      if (closeBtn) closeBtn.onclick = () => mobileMenu.classList.remove('open');
-      if (mobileMenu) mobileMenu.querySelectorAll('a').forEach(a => { a.onclick = () => mobileMenu.classList.remove('open'); });
-
+      const mm = document.getElementById('mobile-menu');
+      const ob = document.getElementById('mobile-menu-btn');
+      const cb = document.getElementById('mobile-close');
+      if (ob) ob.onclick = () => mm.classList.add('open');
+      if (cb) cb.onclick = () => mm.classList.remove('open');
+      if (mm) mm.querySelectorAll('a').forEach(a => { a.onclick = () => mm.classList.remove('open'); });
       window.addEventListener('scroll', () => {
         const nav = document.getElementById('nav');
         if (nav) nav.classList.toggle('scrolled', window.scrollY > 40);
@@ -924,73 +926,82 @@
       });
     }
 
-    /* ============ BUTTON CONTENT ============ */
     function signinButtonContent() {
-      return `
-        <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
-          <path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12c0-6.627,5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24c0,11.045,8.955,20,20,20c11.045,0,20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"/>
-          <path fill="#FF3D00" d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z"/>
-          <path fill="#4CAF50" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"/>
-          <path fill="#1976D2" d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571l0,0l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z"/>
-        </svg>
-        <span>Sign In</span>`;
+      return `<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12c0-6.627,5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24c0,11.045,8.955,20,20,20c11.045,0,20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"/><path fill="#FF3D00" d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z"/><path fill="#4CAF50" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"/><path fill="#1976D2" d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571l0,0l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z"/></svg><span>Sign In</span>`;
     }
-
     function dashboardButtonContent() {
-      return `
-        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-          <path d="M3 12l9-9 9 9M5 10v10a1 1 0 001 1h3a1 1 0 001-1v-5a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 001 1h3a1 1 0 001-1V10"/>
-        </svg>
-        <span>Go to Dashboard</span>`;
+      return `<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M3 12l9-9 9 9M5 10v10a1 1 0 001 1h3a1 1 0 001-1v-5a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 001 1h3a1 1 0 001-1V10"/></svg><span>Go to Dashboard</span>`;
     }
 
     async function goToDashboard() {
-      let role = state.userRole;
-      if (!role && state.user) {
-        role = await resolveUserRole(state.user);
-        state.userRole = role;
-      }
-      if (role === 'admin' || role === 'teacher') {
-        window.location.href = dashboardUrlFor(role);
-      } else {
-        toast('Your account is not set up. Contact your administrator.', 'warn');
+      if (!state.user) { toast('Please sign in first.', 'warn'); return; }
+      hasRedirected = false; // reset so the manual button can retry
+      const result = await attemptRedirect(state.user, 'manual-cta');
+      if (!result.ok) {
+        if (result.reason === 'firestore-error') toast('Could not verify account. Tap Retry on the banner.', 'error');
+        else toast('Could not open dashboard. Please try again.', 'error');
       }
     }
 
-    /* ============ AUTH LISTENER ============ */
-    onAuthStateChanged(auth, async (user) => {
-      console.log('[auth] onAuthStateChanged fired. User:', user ? user.email : 'null');
-      const wasSignedIn = !!state.user;
-      state.user = user || null;
-
-      if (user) {
-        await tryRedirectSignedInUser(user, 'onAuthStateChanged');
-        resolveUserRole(user).then(role => { state.userRole = role; });
-      } else {
-        state.userRole = null;
-        _redirectAttemptedUid = null;
-      }
-
-      if (state.view === 'landing' && wasSignedIn !== !!state.user) {
-        updateLandingCTA();
-      }
-    });
-
-    /* ============ BOOT ============ */
+    /* ============ BOOT / AUTH FLOW ============ */
     function boot() {
+      state.view = 'boot';
       document.getElementById('app').innerHTML = `
-        <div style="position:fixed;inset:0;background:linear-gradient(135deg,#071B33 0%,#0a2540 50%,#075985 100%);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:24px;color:#F8FAFC;font-family:Inter,sans-serif;z-index:9999">
+        <div style="position:fixed;inset:0;background:linear-gradient(135deg,#071B33 0%,#0a2540 50%,#075985 100%);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:20px;color:#F8FAFC;font-family:Inter,sans-serif;z-index:9999">
           <img src="${LOGO_URL}" alt="GS St Etienne" style="width:120px;height:120px;object-fit:contain;filter:drop-shadow(0 12px 40px rgba(0,217,255,.5))" />
-          <div style="font-size:12px;opacity:.6;letter-spacing:.15em;text-transform:uppercase;">OPENING GS ST ETIENNE SMART ATTENDANCE...</div>
+          <div style="font-size:12px;opacity:.6;letter-spacing:.15em;text-transform:uppercase;">GS ST ETIENNE SMART ATTENDANCE</div>
+          <div id="boot-status" style="font-size:13px;opacity:.85;min-height:20px;">Checking authentication…</div>
           <div style="width:40px;height:40px;border-radius:50%;border:3px solid rgba(0,217,255,0.15);border-top-color:#00D9FF;animation:spin .9s linear infinite"></div>
         </div>
         <style>@keyframes spin { to { transform: rotate(360deg); } }</style>`;
     }
 
+    function setBootStatus(msg) {
+      const el = document.getElementById('boot-status');
+      if (el) el.textContent = msg;
+    }
+
     boot();
+
+    // Safety net: if auth never fires, show landing after 8s
     setTimeout(() => {
-      if (state.view === 'boot') renderLanding();
-    }, 700);
+      if (state.view === 'boot' && !state.user) {
+        console.warn('[boot] Auth timeout — showing landing');
+        renderLanding();
+      }
+    }, 8000);
+
+    /* ============ AUTH LISTENER ============ */
+    onAuthStateChanged(auth, async (user) => {
+      console.log('[auth] onAuthStateChanged — user:', user ? user.email : 'null');
+      const wasSignedIn = !!state.user;
+      state.user = user || null;
+
+      if (state.authFirstFire) {
+        state.authFirstFire = false;
+
+        if (user) {
+          setBootStatus('Signed in. Loading your profile…');
+          const result = await attemptRedirect(user, 'first-auth');
+          if (!result.ok && state.view === 'boot') {
+            setBootStatus('Could not load your dashboard.');
+            renderLanding();
+          }
+        } else {
+          if (state.view === 'boot') renderLanding();
+        }
+      } else {
+        if (user) {
+          await attemptRedirect(user, 'auth-change');
+          resolveUserRoleWithRetry(user).then(r => { state.userRole = r.role; });
+        } else {
+          state.userRole = null;
+        }
+        if (state.view === 'landing' && wasSignedIn !== !!state.user) {
+          updateLandingCTA();
+        }
+      }
+    });
   </script>
 </body>
 </html>
