@@ -570,6 +570,47 @@
         ${rows || '<div class="empty"><strong>No lesson plans uploaded yet.</strong></div>'}`;
     }
 
+    /* ==================== NEW SESSION ==================== */
+    function renderAdminNew() {
+      const now = new Date(); now.setMinutes(0, 0, 0); now.setHours(now.getHours() + 1);
+      const end = new Date(now); end.setHours(end.getHours() + 2);
+      const toIso = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0,16);
+      return `<div class="form-card">
+        <button id="btn-back-new" style="color:#94a3b8;font-size:13px;font-weight:700;margin-bottom:14px;">← Back</button>
+        <h2>Plan a Session</h2>
+        <p class="sub">Fill in the details for the upcoming session.</p>
+        <label style="font-size:11px;font-weight:700;color:var(--text-muted);">Title *</label><input type="text" id="form-title" class="input" placeholder="e.g. Mathematics Training" />
+        <label style="font-size:11px;font-weight:700;color:var(--text-muted);">Start Time *</label><input type="datetime-local" id="form-start" class="input" value="${toIso(now)}" />
+        <label style="font-size:11px;font-weight:700;color:var(--text-muted);">End Time *</label><input type="datetime-local" id="form-end" class="input" value="${toIso(end)}" />
+        <label style="font-size:11px;font-weight:700;color:var(--text-muted);">Venue</label><input type="text" id="form-venue" class="input" placeholder="e.g. GS St Etienne Hall" />
+        <button id="btn-create-session" class="btn btn-primary" style="margin-top:16px;">Create Event</button>
+      </div>`;
+    }
+
+    function bindAdminNewEvents() {
+      document.getElementById('btn-back-new').onclick = () => { state.adminTab = 'sessions'; renderAdmin(); };
+      document.getElementById('btn-create-session').onclick = async () => {
+        const title = document.getElementById('form-title').value.trim();
+        const startStr = document.getElementById('form-start').value;
+        const endStr = document.getElementById('form-end').value;
+        const venueName = document.getElementById('form-venue').value.trim();
+        if (!title || !startStr || !endStr) { toast('Please fill in title and times.', 'warn'); return; }
+        
+        const btn = document.getElementById('btn-create-session');
+        btn.disabled = true; btn.innerHTML = 'Creating...';
+        try {
+          await addDoc(collection(db, 'cpds'), {
+            title, startTime: new Date(startStr), endTime: new Date(endStr),
+            venueName, venueLat: DEFAULT_LAT, venueLng: DEFAULT_LNG,
+            createdAt: serverTimestamp(), createdBy: state.user.uid,
+          });
+          toast('Session created!', 'success');
+          state.adminTab = 'sessions';
+          renderAdmin();
+        } catch (err) { toast(err.message, 'error'); btn.disabled = false; btn.innerHTML = 'Create Event'; }
+      };
+    }
+
     /* ==================== TEACHERS MANAGEMENT ==================== */
     function renderAdminTeachers() {
       const search = state.teacherSearch.toLowerCase().trim();
@@ -720,10 +761,8 @@
             </div>
             <div class="context-selector" id="context-selector">
               <button class="ctx-chip active" data-ctx="General">General Chat</button>
-              <button class="ctx-chip" data-ctx="Math">Math</button>
-              <button class="ctx-chip" data-ctx="English">English</button>
-              <button class="ctx-chip" data-ctx="Science">Science</button>
-              <button class="ctx-chip" data-ctx="Behavior">Student Behavior</button>
+              <button class="ctx-chip" data-ctx="Academic">Academic</button>
+              <button class="ctx-chip" data-ctx="Student Behavior">Student Behavior</button>
             </div>
             <div class="chat-input-bar">
               <label class="chat-icon-btn" title="Attach File" style="cursor:pointer;">
@@ -997,6 +1036,7 @@
         lessonContext: state.chatContext,
         senderId: state.user.uid,
         senderRole: 'admin',
+        senderName: 'GS Saint Etienne', // <--- SENDER NAME
         createdAt: serverTimestamp(),
         status: 'sent' // Default status
       };
