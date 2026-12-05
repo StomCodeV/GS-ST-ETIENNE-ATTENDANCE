@@ -181,6 +181,11 @@
     .msg-bubble-row.mine { align-self: flex-end; align-items: flex-end; }
     .msg-bubble-row.theirs { align-self: flex-start; align-items: flex-start; }
     
+    /* SENDER INFO (GS LOGO) */
+    .msg-sender-info { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; padding-left: 4px; }
+    .msg-sender-logo { width: 16px; height: 16px; border-radius: 50%; object-fit: contain; background: #fff; }
+    .msg-sender-name { font-size: 11px; font-weight: 800; color: #00ffcc; }
+
     .msg-bubble { padding: 8px 12px; font-size: 14px; line-height: 1.5; word-wrap: break-word; position: relative; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
     .msg-bubble-row.mine .msg-bubble { background: var(--bubble-mine); color: var(--bubble-mine-text); border-radius: 16px 16px 4px 16px; }
     .msg-bubble-row.theirs .msg-bubble { background: var(--bubble-theirs); border: 1px solid var(--border-main); color: var(--bubble-theirs-text); border-radius: 16px 16px 16px 4px; }
@@ -312,7 +317,7 @@
     onAuthStateChanged(auth, async user => {
       if (!user) { window.location.replace('index.html'); return; }
       state.user = user;
-      document.getElementById('app').innerHTML = renderSkeleton();
+      document.getElementById('app').innerHTML = `<div class="loader"><div class="loader-ring"></div></div>`;
       
       try {
         const ref = doc(db, 'users', user.uid);
@@ -324,7 +329,6 @@
           state.profile = snap.data();
         }
       } catch (err) {
-        console.error('[profile]', err);
         state.profile = { role: 'teacher', fullName: user.displayName || '' };
       }
       
@@ -333,8 +337,6 @@
       state.loading = false;
       goTeacher();
     });
-
-    function renderSkeleton() { return `<div class="loader"><div class="loader-ring"></div></div>`; }
 
     /* ============ HEADER ============ */
     function headerHtml() {
@@ -706,13 +708,11 @@
           </div>
           
           <div class="chat-input-wrapper">
-            <!-- Context Selector (Lesson tagging) -->
+            <!-- Context Selector -->
             <div class="context-selector" id="context-selector">
               <button class="ctx-chip active" data-ctx="General">General Chat</button>
-              <button class="ctx-chip" data-ctx="Math">Math</button>
-              <button class="ctx-chip" data-ctx="English">English</button>
-              <button class="ctx-chip" data-ctx="Science">Science</button>
-              <button class="ctx-chip" data-ctx="Behavior">Student Behavior</button>
+              <button class="ctx-chip" data-ctx="Academic">Academic</button>
+              <button class="ctx-chip" data-ctx="Student Behavior">Student Behavior</button>
             </div>
             
             <div class="chat-input-bar">
@@ -992,9 +992,13 @@
         }
 
         let contextHtml = m.lessonContext && m.lessonContext !== 'General' ? `<div class="msg-context-tag">${escapeHtml(m.lessonContext)}</div>` : '';
+        
+        // ADDED SENDER HEADER FOR ADMIN (GS LOGO & NAME)
+        let senderHeader = !isMine ? `<div class="msg-sender-info"><img src="${LOGO_URL}" class="msg-sender-logo" /><span class="msg-sender-name">GS Saint Etienne</span></div>` : '';
 
         return `
           <div class="msg-bubble-row ${isMine ? 'mine' : 'theirs'}">
+            ${senderHeader}
             <div class="msg-bubble">
               ${contextHtml}
               ${m.text && !m.attachmentUrl ? escapeHtml(m.text) : ''}
