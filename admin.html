@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#071B33" />
+  <title>GS St Etienne — Admin</title>
+  <link rel="icon" type="image/png" href="https://i.postimg.cc/ZqTS4DQQ/Gs-st-etienne-logo.png" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script type="importmap">{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }</script>
+  <style>
+    :root { 
+      --cyan: #00ffcc; 
+      --bg-main: #0a0f1e;
+      --bg-card: rgba(15,23,42,0.72);
+      --bg-sidebar: rgba(15,23,42,0.85);
+      --text-main: #e2e8f0;
+      --text-muted: #94a3b8;
+      --border-main: rgba(255,255,255,0.08);
+      --bubble-mine: linear-gradient(135deg, #0088ff, #00ffcc);
+      --bubble-mine-text: #0a0f1e;
+      --bubble-theirs: #1e293b;
+      --bubble-theirs-text: #fff;
+      --chat-bg: linear-gradient(180deg, rgba(0,0,0,0.1), transparent);
+    }
+
+    /* CHAT THEMES */
+    body.theme-whatsapp {
+      --bg-main: #efeae2; --bg-card: #ffffff; --bg-sidebar: #ffffff;
+      --text-main: #111b21; --text-muted: #667781; --border-main: #e9edef;
+      --bubble-mine: #d9fdd3; --bubble-mine-text: #111b21;
+      --bubble-theirs: #ffffff; --bubble-theirs-text: #111b21;
+      --chat-bg: #efeae2;
+    }
+    body.theme-telegram {
+      --bg-main: #0e1621; --bg-card: #17212b; --bg-sidebar: #17212b;
+      --text-main: #f5f5f5; --text-muted: #7f91a4; --border-main: #101921;
+      --bubble-mine: #2b5278; --bubble-mine-text: #fff;
+      --bubble-theirs: #182533; --bubble-theirs-text: #fff;
+      --chat-bg: #0e1621;
+    }
+    body.theme-light {
+      --bg-main: #f3f4f6; --bg-card: #ffffff; --bg-sidebar: #ffffff;
+      --text-main: #1f2937; --text-muted: #6b7280; --border-main: #e5e7eb;
+      --bubble-mine: #00ffcc; --bubble-mine-text: #0a0f1e;
+      --bubble-theirs: #f3f4f6; --bubble-theirs-text: #1f2937;
+      --chat-bg: #f9fafb;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; font-family: 'Inter', system-ui, sans-serif; color: var(--text-main); -webkit-font-smoothing: antialiased; min-height: 100vh; overflow-x: hidden; background: var(--bg-main); transition: background 0.3s; }
+    button, input, select, textarea { font-family: inherit; }
+    button { cursor: pointer; border: none; background: none; color: inherit; }
+    a { color: inherit; text-decoration: none; }
+
+    body::before { content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(ellipse at 20% 10%, rgba(0,136,255,0.18), transparent 45%), radial-gradient(ellipse at 80% 60%, rgba(0,255,204,0.12), transparent 50%), linear-gradient(180deg, #050e2a 0%, #0a1a3a 50%, #050e2a 100%); opacity: 0.1; }
+    body.theme-whatsapp::before, body.theme-light::before { display: none; }
+
+    #app { position: relative; z-index: 1; min-height: 100vh; display: flex; flex-direction: column; }
+
+    .header { position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; gap: 8px; background: var(--bg-card); backdrop-filter: blur(20px) saturate(160%); border-bottom: 1px solid var(--border-main); padding-top: max(10px, env(safe-area-inset-top)); transition: background 0.3s; }
+    .header-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+    .header-logo { width: 34px; height: 34px; object-fit: contain; flex-shrink: 0; }
+    .header-title { font-size: 14px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-main); }
+    .header-title span { display: block; font-size: 9px; color: #00ffcc; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 2px; }
+    .header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .avatar-btn { width: 38px; height: 38px; border-radius: 50%; overflow: hidden; border: 2px solid #00ffcc; padding: 0; background: #fff; flex-shrink: 0; }
+    .avatar-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .profile-modal { position: fixed; inset: 0; z-index: 999; background: rgba(0,0,0,0.7); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 20px; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+    .profile-modal.open { opacity: 1; pointer-events: auto; }
+    .profile-card { background: #1e293b; color: #fff; border-radius: 24px; padding: 24px; width: 100%; max-width: 340px; text-align: center; transform: translateY(20px); transition: transform 0.3s; }
+    .profile-modal.open .profile-card { transform: translateY(0); }
+    .profile-img { width: 80px; height: 80px; border-radius: 50%; margin: 0 auto 16px; border: 3px solid #00ffcc; object-fit: cover; }
+    .profile-name { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+    .profile-email { font-size: 13px; color: #94a3b8; margin-bottom: 12px; word-break: break-all; }
+    .profile-role { display: inline-block; padding: 6px 12px; border-radius: 99px; background: rgba(0,255,204,0.15); color: #00ffcc; font-size: 11px; font-weight: 800; text-transform: uppercase; margin-bottom: 20px; }
+    .profile-actions { display: flex; flex-direction: column; gap: 10px; }
+    .btn-home, .btn-logout { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 14px; border-radius: 14px; font-size: 15px; font-weight: 700; }
+    .btn-home { background: rgba(255,255,255,0.05); color: #fff; }
+    .btn-logout { background: rgba(239,68,68,0.15); color: #f87171; }
+
+    .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 16px 20px; border-radius: 14px; font-size: 15px; font-weight: 800; transition: transform 0.1s; min-height: 48px; }
+    .btn-primary { background: linear-gradient(135deg,#00ffcc,#0088ff); color: #0a0f1e; box-shadow: 0 6px 20px rgba(0,255,204,0.3); }
+    .btn-danger { background: linear-gradient(135deg,#ef4444,#dc2626); color: #fff; }
+    .btn-ghost { background: rgba(255,255,255,0.06); color: var(--text-main); border: 1px solid var(--border-main); }
+
+    .input, select { width: 100%; padding: 14px; border-radius: 12px; border: 1px solid var(--border-main); background: var(--bg-main); font-size: 15px; margin-bottom: 12px; color: var(--text-main); appearance: none; }
+    .input:focus { outline: none; border-color: #00ffcc; }
+
+    .main { flex: 1; padding: 18px 14px calc(80px + env(safe-area-inset-bottom)); max-width: 800px; margin: 0 auto; width: 100%; }
+    .main.main-wide { max-width: 1400px; }
+
+    .tab-bar { position: fixed; bottom: 0; left: 0; right: 0; display: flex; z-index: 90; background: var(--bg-card); backdrop-filter: blur(20px); border-top: 1px solid var(--border-main); padding-bottom: env(safe-area-inset-bottom); transition: background 0.3s; }
+    .tab-btn { flex: 1; padding: 10px 2px; color: var(--text-muted); font-size: 8.5px; font-weight: 700; text-align: center; transition: color 0.2s; text-transform: uppercase; display: flex; flex-direction: column; align-items: center; gap: 3px; position: relative; }
+    .tab-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; }
+    .tab-btn.active { color: #00ffcc; filter: drop-shadow(0 0 8px rgba(0,255,204,0.5)); }
+    .tab-btn .tab-badge { position: absolute; top: 6px; right: calc(50% - 18px); background: #ef4444; color: #fff; font-size: 9px; font-weight: 900; padding: 1px 6px; border-radius: 99px; min-width: 16px; }
+
+    .a-stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+    .a-stat { background: var(--bg-card); border: 1px solid var(--border-main); border-radius: 14px; padding: 14px; text-align: center; }
+    .a-stat .val { font-size: 24px; font-weight: 900; color: var(--text-main); line-height: 1; }
+    .a-stat .lbl { font-size: 10px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-top: 6px; }
+
+    .a-session-card { background: var(--bg-card); border: 1px solid var(--border-main); border-radius: 14px; padding: 14px; margin-bottom: 10px; }
+    .a-session-card .row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .a-session-card h3 { font-size: 15px; color: var(--text-main); margin: 4px 0; }
+    .a-session-card p { font-size: 12px; color: var(--text-muted); margin: 0; }
+    .a-session-card .actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .a-session-card .actions .btn { padding: 8px 12px; font-size: 12px; min-height: auto; width: auto; }
+
+    .section-title { font-size: 13px; font-weight: 800; color: var(--text-muted); margin: 20px 0 10px; text-transform: uppercase; padding-left: 4px; }
+    .section-title:first-child { margin-top: 0; }
+
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 99px; font-size: 10px; font-weight: 800; text-transform: uppercase; }
+    .badge-live { background: rgba(16,185,129,0.18); color: #34d399; border: 1px solid rgba(16,185,129,0.35); }
+    .badge-upcoming { background: rgba(148,163,184,0.15); color: #cbd5e1; }
+    .badge-ended { background: rgba(148,163,184,0.1); color: var(--text-muted); }
+    .badge-verified { background: rgba(14,165,233,0.18); color: #38bdf8; }
+    .badge-absent { background: rgba(239,68,68,0.18); color: #f87171; }
+
+    .greet-card { display: flex; align-items: center; gap: 14px; padding: 16px 18px; margin-bottom: 16px; border-radius: 20px; background: var(--bg-card); border: 1px solid var(--border-main); }
+    .greet-emoji { font-size: 34px; }
+    .greet-text h2 { font-size: 18px; font-weight: 900; margin: 0 0 4px; color: var(--text-main); }
+    .greet-text p { font-size: 12.5px; color: var(--text-muted); margin: 0; }
+
+    .empty { text-align: center; padding: 40px 20px; color: var(--text-muted); font-size: 14px; background: var(--bg-card); border-radius: 16px; border: 1px dashed var(--border-main); }
+    .empty strong { display: block; color: var(--text-main); font-size: 15px; margin-bottom: 6px; }
+
+    .form-card { background: var(--bg-card); border: 1px solid var(--border-main); border-radius: 20px; padding: 20px; }
+    .form-card h2 { font-size: 20px; font-weight: 900; color: var(--text-main); margin: 0 0 6px; }
+    .form-card .sub { font-size: 13px; color: var(--text-muted); margin: 0 0 20px; }
+
+    .map-card { background: var(--bg-card); border: 1px solid var(--border-main); border-radius: 20px; padding: 16px; margin-bottom: 16px; }
+    #cpd-map, #detail-map { height: 240px; border-radius: 12px; overflow: hidden; }
+
+    .detail-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .detail-table th { text-align: left; padding: 10px 8px; font-size: 10px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; border-bottom: 1px solid var(--border-main); }
+    .detail-table td { padding: 12px 8px; border-bottom: 1px solid var(--border-main); color: var(--text-main); }
+    .att-avatar { width: 32px; height: 32px; border-radius: 50%; background: #334155; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; color: #fff; }
+    .att-name { display: flex; align-items: center; gap: 10px; }
+
+    .hist-item { background: var(--bg-card); border: 1px solid var(--border-main); border-radius: 14px; padding: 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+
+    /* TEACHERS MANAGEMENT */
+    .teacher-search { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border-main); background: var(--bg-main); font-size: 14px; color: var(--text-main); margin-bottom: 14px; }
+    .teacher-columns { display: grid; grid-template-columns: 1fr; gap: 14px; margin-top: 14px; }
+    @media (min-width: 900px) { .teacher-columns { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .teacher-column { background: var(--bg-card); border: 1px solid var(--border-main); border-radius: 16px; padding: 12px; }
+    .tc-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid var(--border-main); }
+    .tc-head h3 { font-size: 12px; font-weight: 900; margin: 0; text-transform: uppercase; }
+    .teacher-row { display: flex; align-items: center; gap: 8px; padding: 10px; border-radius: 10px; background: var(--bg-main); border: 1px solid var(--border-main); margin-bottom: 6px; }
+    .teacher-avatar { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; background: #475569; color: #fff; flex-shrink: 0; }
+    .teacher-info { flex: 1; min-width: 0; }
+    .teacher-name { font-size: 12px; font-weight: 700; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .teacher-actions { display: flex; gap: 6px; flex-shrink: 0; margin-left: auto; }
+    .icon-btn { width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .icon-btn.edit { background: rgba(0,255,204,0.1); color: #00ffcc; }
+    .icon-btn.delete { background: rgba(239,68,68,0.1); color: #ef4444; }
+
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 1000; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.3s; padding: 20px; }
+    .modal-overlay.open { opacity: 1; pointer-events: auto; }
+    .modal-box { background: var(--bg-card); border: 1px solid var(--border-main); border-radius: 20px; width: 100%; max-width: 400px; padding: 24px; }
+    .modal-box h2 { margin: 0 0 20px; font-size: 20px; color: var(--text-main); font-weight: 800; }
+
+    /* ==================== PREMIUM CHAT STYLES ==================== */
+    .chat-layout { display: grid; grid-template-columns: 320px 1fr; gap: 16px; height: calc(100vh - 180px); }
+    
+    /* Inbox Sidebar */
+    .chat-inbox { background: var(--bg-sidebar); border: 1px solid var(--border-main); border-radius: 20px; display: flex; flex-direction: column; overflow: hidden; }
+    .chat-inbox-header { padding: 16px; border-bottom: 1px solid var(--border-main); }
+    .chat-inbox-header h2 { margin: 0; font-size: 18px; font-weight: 800; color: var(--text-main); }
+    .chat-inbox-list { flex: 1; overflow-y: auto; padding: 8px; }
+    
+    .thread-row { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 12px; cursor: pointer; border: 1px solid transparent; margin-bottom: 4px; }
+    .thread-row:hover { background: rgba(255,255,255,0.04); }
+    .thread-row.active { background: rgba(0,255,204,0.08); border-color: rgba(0,255,204,0.3); }
+    .thread-avatar { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, #00ffcc, #0088ff); color: #0a0f1e; font-weight: 800; font-size: 16px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .thread-info { flex: 1; min-width: 0; }
+    .thread-name { font-size: 14px; font-weight: 800; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .thread-preview { font-size: 12px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .thread-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+    .thread-time { font-size: 11px; color: var(--text-muted); }
+    .thread-badge { background: #ef4444; color: #fff; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 10px; }
+
+    /* Chat Window */
+    .chat-window { background: var(--bg-card); border: 1px solid var(--border-main); border-radius: 20px; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+    .chat-header { padding: 14px 16px; border-bottom: 1px solid var(--border-main); display: flex; align-items: center; gap: 12px; background: var(--bg-card); flex-shrink: 0; z-index: 10; }
+    .chat-back-btn { display: none; width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,0.05); align-items: center; justify-content: center; flex-shrink: 0; }
+    .chat-info h3 { margin: 0; font-size: 15px; font-weight: 800; color: var(--text-main); }
+    .chat-info p { margin: 2px 0 0; font-size: 11px; color: #00ffcc; font-weight: 600; }
+    
+    .chat-messages { flex: 1; overflow-y: auto; padding: 20px 16px; display: flex; flex-direction: column; gap: 6px; background: var(--chat-bg); transition: background 0.3s; }
+    
+    .msg-bubble-row { display: flex; flex-direction: column; max-width: 85%; margin-bottom: 4px; position: relative; }
+    .msg-bubble-row.mine { align-self: flex-end; align-items: flex-end; }
+    .msg-bubble-row.theirs { align-self: flex-start; align-items: flex-start; }
+    
+    /* Premium Message Bubbles */
+    .msg-bubble { padding: 8px 12px; font-size: 14px; line-height: 1.5; word-wrap: break-word; position: relative; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+    .msg-bubble-row.mine .msg-bubble { background: var(--bubble-mine); color: var(--bubble-mine-text); border-radius: 16px 16px 4px 16px; }
+    .msg-bubble-row.theirs .msg-bubble { background: var(--bubble-theirs); border: 1px solid var(--border-main); color: var(--bubble-theirs-text); border-radius: 16px 16px 16px 4px; }
+    
+    /* Message Context */
+    .msg-context-tag { font-size: 10px; font-weight: 800; text-transform: uppercase; margin-bottom: 4px; display: inline-block; padding: 2px 6px; border-radius: 4px; background: rgba(0,0,0,0.1); }
+    .msg-bubble-row.mine .msg-context-tag { color: #0a0f1e; background: rgba(255,255,255,0.3); }
+    .msg-bubble-row.theirs .msg-context-tag { color: #00ffcc; background: rgba(0,255,204,0.1); }
+
+    /* Attachments */
+    .msg-attachment { display: flex; align-items: center; gap: 10px; background: rgba(0,0,0,0.1); padding: 10px; border-radius: 10px; margin-top: 6px; text-decoration: none; }
+    .msg-bubble-row.theirs .msg-attachment { background: rgba(255,255,255,0.05); }
+    .msg-attachment svg { flex-shrink: 0; }
+    .msg-attachment span { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
+    .msg-attachment img { max-width: 200px; border-radius: 8px; display: block; }
+
+    /* Message Meta & Ticks */
+    .msg-meta { display: flex; align-items: center; gap: 4px; font-size: 10px; color: var(--text-muted); margin-top: 4px; padding: 0 4px; }
+    .msg-bubble-row.mine .msg-meta { justify-content: flex-end; }
+    .tick { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; }
+    .tick.read { color: #38bdf8; } /* Blue ticks */
+
+    /* Admin Edit/Delete Actions */
+    .msg-actions { display: flex; gap: 6px; position: absolute; top: -12px; right: 0; background: var(--bg-card); padding: 4px; border-radius: 8px; border: 1px solid var(--border-main); opacity: 0; transition: opacity 0.2s; pointer-events: none; }
+    .msg-bubble-row.mine:hover .msg-actions { opacity: 1; pointer-events: auto; }
+    .msg-action-btn { width: 24px; height: 24px; border-radius: 4px; display: flex; align-items: center; justify-content: center; color: var(--text-muted); cursor: pointer; }
+    .msg-action-btn:hover { background: rgba(255,255,255,0.1); color: #fff; }
+    .msg-action-btn.delete:hover { color: #ef4444; }
+    .editing-indicator { font-size: 11px; color: #00ffcc; font-weight: 700; margin-bottom: 4px; display: none; width: 100%; }
+
+    /* Input Bar */
+    .chat-input-wrapper { padding: 10px 12px; background: var(--bg-card); border-top: 1px solid var(--border-main); flex-shrink: 0; display: flex; flex-direction: column; gap: 8px; }
+    .context-selector { display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
+    .context-selector::-webkit-scrollbar { display: none; }
+    .ctx-chip { padding: 6px 12px; border-radius: 99px; background: rgba(255,255,255,0.05); border: 1px solid var(--border-main); font-size: 11px; font-weight: 700; white-space: nowrap; color: var(--text-muted); cursor: pointer; }
+    .ctx-chip.active { background: rgba(0,255,204,0.15); border-color: #00ffcc; color: #00ffcc; }
+
+    .chat-input-bar { display: flex; align-items: flex-end; gap: 8px; background: var(--bg-main); border-radius: 24px; padding: 6px 10px; border: 1px solid var(--border-main); }
+    .chat-icon-btn { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--text-muted); cursor: pointer; flex-shrink: 0; }
+    .chat-icon-btn:hover { color: var(--text-main); }
+    .chat-input-field { flex: 1; background: transparent; border: none; color: var(--text-main); font-size: 15px; padding: 8px 0; outline: none; resize: none; max-height: 100px; min-height: 24px; font-family: inherit; }
+    .chat-input-field::placeholder { color: var(--text-muted); }
+    .chat-send-btn { width: 36px; height: 36px; border-radius: 50%; background: #00ffcc; color: #0a0f1e; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: none; cursor: pointer; }
+    
+    /* Voice Overlay */
+    .recording-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.85); z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; opacity: 0; pointer-events: none; transition: opacity 0.3s; border-radius: 20px; }
+    .recording-overlay.active { opacity: 1; pointer-events: auto; }
+    .recording-timer { font-size: 32px; font-weight: 900; color: #00ffcc; font-variant-numeric: tabular-nums; }
+    .recording-dot { width: 20px; height: 20px; border-radius: 50%; background: #ef4444; animation: pulse 1s infinite; }
+    @keyframes pulse { 0% { transform: scale(0.95); opacity: 1; } 50% { transform: scale(1.1); opacity: 0.5; } 100% { transform: scale(0.95); opacity: 1; } }
+    .recording-actions { display: flex; gap: 20px; margin-top: 20px; }
+    .rec-btn { width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .rec-cancel { background: rgba(239,68,68,0.2); color: #ef4444; }
+    .rec-send { background: #00ffcc; color: #0a0f1e; }
+
+    @media (max-width: 900px) {
+      .chat-layout { grid-template-columns: 1fr; height: calc(100vh - 160px); }
+      .chat-layout.mobile-chat-open .chat-inbox { display: none; }
+      .chat-layout:not(.mobile-chat-open) .chat-window { display: none; }
+      .chat-back-btn { display: flex; }
+      .msg-actions { top: auto; bottom: -20px; right: 0; opacity: 1; pointer-events: auto; background: transparent; border: none; } /* Mobile touch friendly */
+    }
+
+    @media (min-width: 768px) {
+      .main { padding: 24px 24px calc(90px + env(safe-area-inset-bottom)); }
+      .header { padding: 14px 32px; }
+      .a-stat-grid { grid-template-columns: repeat(4, 1fr); }
+      .tab-btn { font-size: 10px; padding: 12px 0; }
+      .tab-btn svg { width: 22px; height: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bg-canvas"></canvas>
+  <div id="app"></div>
+  <div id="toast-root"></div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+    import { getAnalytics } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-analytics.js';
+    import { getAuth, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+    import { getFirestore, collection, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, query, where, orderBy, serverTimestamp, increment } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyD9hgZq3oQIJwq1qEVz9odc2T06Ym7tUvU",
+      authDomain: "gs-st-etienne-attendance.firebaseapp.com",
+      projectId: "gs-st-etienne-attendance",
+      storageBucket: "gs-st-etienne-attendance.firebasestorage.app",
+      messagingSenderId: "657419421433",
+      appId: "1:657419421433:web:da9442b95caa552e334428",
+      measurementId: "G-MPJ8HYRYZK"
+    };
+    const firebaseApp = initializeApp(FIREBASE_CONFIG);
+    const auth = getAuth(firebaseApp);
+    const db = getFirestore(firebaseApp);
+    try { getAnalytics(firebaseApp); } catch {}
+    setPersistence(auth, browserLocalPersistence).catch(() => {});
+
+    /* ============ CLOUDINARY ============ */
+    const CLOUDINARY_CLOUD = 'qfvgiuim';
+    const CLOUDINARY_PRESET = 'lesson_plans_unsigned';
+
+    const SATELLITE_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+    const SATELLITE_LABELS_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}';
+    function addSatelliteBase(map) { L.tileLayer(SATELLITE_URL, { attribution: 'Esri', maxZoom: 19 }).addTo(map); L.tileLayer(SATELLITE_LABELS_URL, { maxZoom: 19, pane: 'overlayPane' }).addTo(map); }
+    const DEFAULT_LAT = -2.129565168007717;
+    const DEFAULT_LNG = 29.77740799677921;
+    const LOGO_URL = 'https://i.postimg.cc/ZqTS4DQQ/Gs-st-etienne-logo.png';
+    const CATEGORIES = ['Nursery', 'Primary', 'Secondary'];
+    const CAT_COLOR = { Nursery: '#f472b6', Primary: '#c4b5fd', Secondary: '#67e8f9' };
+
+    const todayKeyInit = (() => { const d = new Date(); const p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`; })();
+
+    const state = {
+      user: null, profile: null, view: 'boot',
+      adminTab: 'overview',
+      cpds: [], allAttendances: [], teachers: [], lessonPlans: [],
+      feedbackThreads: [], feedbackActiveThreadId: null, feedbackMessages: [],
+      subCpds: null, subAllAtt: null, subTeachers: null, subLessonPlans: null, subFeedback: null, subFeedbackMsgs: null,
+      teacherSearch: '', teacherCatFilter: 'all',
+      editingTeacherId: null,
+      chatTheme: 'theme-dark',
+      chatContext: 'General',
+      editingMsgId: null,
+      mediaRecorder: null, audioChunks: [], recordingInterval: null, recordingTime: 0,
+      loading: true,
+    };
+
+    /* ==================== BG ENGINE ==================== */
+    const bgEngine = {
+      renderer: null, adminScene: null, active: false, clock: null, time: 0, inited: false,
+      init() {
+        if (this.inited) return; this.inited = true;
+        try {
+          this.renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('bg-canvas'), alpha: false, antialias: false });
+          this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+          this.renderer.setSize(window.innerWidth, window.innerHeight);
+          this.clock = new THREE.Clock();
+          this.adminScene = this.build();
+          window.addEventListener('resize', () => this.resize());
+          this.active = true;
+          document.getElementById('bg-canvas').classList.add('ready');
+          this.animate();
+        } catch (e) {}
+      },
+      build() {
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 1500);
+        camera.position.set(0, 12, 60);
+        const nodes = [];
+        for (let i = 0; i < 30; i++) {
+          const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.2, 6, 6), new THREE.MeshBasicMaterial({ color: 0x9ae0ff, transparent: true, opacity: 0.6 }));
+          mesh.position.set((Math.random() - 0.5) * 80, 3 + Math.random() * 40, -30 - Math.random() * 200);
+          mesh.userData = { phase: Math.random() * Math.PI * 2 };
+          scene.add(mesh); nodes.push(mesh);
+        }
+        return { scene, camera, nodes };
+      },
+      resize() { if (!this.renderer) return; this.renderer.setSize(window.innerWidth, window.innerHeight); },
+      animate() {
+        if (!this.active) return;
+        requestAnimationFrame(() => this.animate());
+        if (document.hidden) return;
+        const dt = Math.min(this.clock.getDelta(), 0.05);
+        this.time += dt;
+        this.adminScene.nodes.forEach(n => { n.position.z += 5 * dt; if (n.position.z > 40) n.position.z = -200; });
+        this.renderer.render(this.adminScene.scene, this.adminScene.camera);
+      }
+    };
+
+    /* ==================== UTILS ==================== */
+    function escapeHtml(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+    function toDate(ts) { if (!ts) return null; if (ts.toDate) return ts.toDate(); if (ts instanceof Date) return ts; return new Date(ts); }
+    function fmtTime(ts) { const d = toDate(ts); return d ? d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '—'; }
+    function fmtDateTime(ts) { const d = toDate(ts); return d ? d.toLocaleString([], { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—'; }
+    function normalizeName(s) { return String(s || '').toUpperCase().replace(/\s+/g, ' ').replace(/[^A-Z ]/g, '').trim(); }
+    function initialsOf(name) { const parts = String(name || '').trim().split(/\s+/); if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase(); return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase(); }
+    function toast(msg, type = 'info') { const el = document.createElement('div'); el.className = `toast ${type}`; el.textContent = msg; document.getElementById('toast-root').appendChild(el); setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 4000); }
+    function cpdStatus(cpd) { const s = toDate(cpd.startTime)?.getTime(), e = toDate(cpd.endTime)?.getTime(), n = Date.now(); if (!s || !e) return 'unknown'; if (n < s - 15 * 60 * 1000) return 'upcoming'; if (n > e) return 'ended'; return 'ongoing'; }
+    function getGreetingInfo() { const h = new Date().getHours(); const name = (state.profile?.fullName || 'Admin').split(' ')[0]; let emoji = '☀️', greeting = 'Good morning'; if (h >= 12 && h < 18) { emoji = '🌤️'; greeting = 'Good afternoon'; } else if (h >= 18 || h < 5) { emoji = '🌙'; greeting = 'Good evening'; } return { name, emoji, greeting }; }
+
+    /* ==================== AUTH ==================== */
+    onAuthStateChanged(auth, async user => {
+      if (!user) { window.location.replace('index.html'); return; }
+      state.user = user;
+      document.getElementById('app').innerHTML = `<div class="loader"><div class="loader-ring"></div></div>`;
+      try {
+        const snap = await getDoc(doc(db, 'users', user.uid));
+        if (!snap.exists()) { window.location.replace('index.html'); return; }
+        state.profile = snap.data();
+      } catch (err) { window.location.replace('index.html'); return; }
+      if (state.profile.role !== 'admin') { window.location.replace('teacher.html'); return; }
+      state.loading = false;
+      goAdmin();
+      requestAnimationFrame(() => requestAnimationFrame(() => bgEngine.init()));
+    });
+
+    function headerHtml() {
+      const name = state.profile?.fullName || 'Admin';
+      const src = `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=00ffcc&color=071b33&bold=true`;
+      return `
+        <header class="header">
+          <div class="header-left">
+            <img src="${LOGO_URL}" class="header-logo" alt="Logo" />
+            <div class="header-title">GS ST ETIENNE<span>Admin Portal</span></div>
+          </div>
+          <div class="header-right">
+            <button class="avatar-btn" id="btn-profile"><img src="${src}" alt="Profile" /></button>
+          </div>
+        </header>
+        <div class="profile-modal" id="profile-modal">
+          <div class="profile-card">
+            <img src="${src}" class="profile-img" alt="Profile" />
+            <div class="profile-name">${escapeHtml(name)}</div>
+            <div class="profile-email">${escapeHtml(state.user?.email || '')}</div>
+            <div class="profile-role">Admin</div>
+            <div class="profile-actions">
+              <a href="index.html" class="btn-home">Home</a>
+              <button class="btn-logout" id="btn-logout">Sign Out</button>
+            </div>
+          </div>
+        </div>`;
+    }
+    function bindHeaderEvents() {
+      const modal = document.getElementById('profile-modal');
+      document.getElementById('btn-profile').onclick = () => modal.classList.add('open');
+      modal.onclick = (e) => { if (e.target === modal) modal.classList.remove('open'); };
+      document.getElementById('btn-logout').onclick = () => { if (confirm('Sign out?')) signOut(auth); };
+    }
+
+    /* ==================== ROUTER ==================== */
+    function handleDataUpdate() {
+      if (state.view === 'admin' && state.adminTab !== 'new_cpd') renderAdmin();
+    }
+
+    function goAdmin() {
+      state.view = 'admin';
+      if (!state.subCpds) state.subCpds = onSnapshot(collection(db, 'cpds'), snap => { state.cpds = snap.docs.map(d => ({ id: d.id, ...d.data() })); handleDataUpdate(); });
+      if (!state.subAllAtt) state.subAllAtt = onSnapshot(collection(db, 'attendance'), snap => { state.allAttendances = snap.docs.map(d => ({ id: d.id, ...d.data() })); handleDataUpdate(); });
+      if (!state.subTeachers) state.subTeachers = onSnapshot(collection(db, 'teachers'), snap => { state.teachers = snap.docs.map(d => ({ id: d.id, ...d.data() })); handleDataUpdate(); });
+      if (!state.subLessonPlans) state.subLessonPlans = onSnapshot(collection(db, 'lesson_plans'), snap => { state.lessonPlans = snap.docs.map(d => ({ id: d.id, ...d.data() })); handleDataUpdate(); });
+      
+      if (!state.subFeedback) state.subFeedback = onSnapshot(collection(db, 'feedback_threads'), snap => {
+        state.feedbackThreads = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (b.lastMessageAt?.toMillis?.() || 0) - (a.lastMessageAt?.toMillis?.() || 0));
+        if (state.adminTab === 'feedback' && state.view === 'admin') renderAdmin();
+      });
+      
+      renderAdmin();
+    }
+
+    function adminTabBar() {
+      const tabs = [
+        { id: 'overview', label: 'Overview', icon: '<path d="M3 12l9-9 9 9M5 10v10a1 1 0 001 1h3a1 1 0 001-1v-5a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 001 1h3a1 1 0 001-1V10"/>' },
+        { id: 'teachers', label: 'Teachers', icon: '<path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>' },
+        { id: 'sessions', label: 'Sessions', icon: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>' },
+        { id: 'lesson_plans', label: 'Lessons', icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>' },
+        { id: 'feedback', label: 'Chat', icon: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>' }
+      ];
+      const unread = state.feedbackThreads.reduce((s, th) => s + (th.unreadByAdmin || 0), 0);
+      return `<nav class="tab-bar">${tabs.map(tb => `
+        <button class="tab-btn ${state.adminTab === tb.id ? 'active' : ''}" data-atab="${tb.id}">
+          <svg viewBox="0 0 24 24">${tb.icon}</svg>
+          ${tb.label}
+          ${tb.id === 'feedback' && unread > 0 ? `<span class="tab-badge">${unread > 9 ? '9+' : unread}</span>` : ''}
+        </button>`).join('')}</nav>`;
+    }
+
+    function renderAdmin() {
+      document.body.className = state.chatTheme;
+      let body = '';
+      if (state.adminTab === 'sessions') body = renderAdminSessions();
+      else if (state.adminTab === 'lesson_plans') body = renderAdminLessonPlans();
+      else if (state.adminTab === 'new_cpd') body = renderAdminNew();
+      else if (state.adminTab === 'teachers') body = renderAdminTeachers();
+      else if (state.adminTab === 'feedback') body = renderAdminFeedback();
+      else body = renderAdminOverview();
+      
+      const mainClass = ['teachers','lesson_plans','feedback','overview'].includes(state.adminTab) ? 'main main-wide' : 'main';
+      document.getElementById('app').innerHTML = `${headerHtml()}<main class="${mainClass}">${body}</main>${state.adminTab === 'new_cpd' ? '' : adminTabBar()}`;
+      
+      bindHeaderEvents();
+      document.querySelectorAll('[data-atab]').forEach(b => b.onclick = () => {
+        state.adminTab = b.dataset.atab;
+        if (state.adminTab !== 'feedback') {
+           state.feedbackActiveThreadId = null;
+           state.editingMsgId = null;
+           if(state.subFeedbackMsgs) { try { state.subFeedbackMsgs(); } catch {} state.subFeedbackMsgs = null; }
+        }
+        renderAdmin();
+      });
+      
+      const btnTopNew = document.getElementById('btn-top-new');
+      if (btnTopNew) btnTopNew.onclick = () => { state.adminTab = 'new_cpd'; renderAdmin(); };
+      document.querySelectorAll('[data-open-cpd]').forEach(el => el.onclick = () => toast('Session details opened.', 'info'));
+      document.querySelectorAll('[data-del-cpd]').forEach(el => {
+        el.onclick = async () => {
+          if (!confirm('Delete this session?')) return;
+          try { await deleteDoc(doc(db, 'cpds', el.dataset.delCpd)); toast('Deleted.', 'success'); } catch (err) { toast(err.message, 'error'); }
+        };
+      });
+      
+      if (state.adminTab === 'teachers') bindTeachersEvents();
+      if (state.adminTab === 'new_cpd') bindAdminNewEvents();
+      if (state.adminTab === 'feedback') bindAdminFeedbackEvents();
+    }
+
+    /* ==================== OVERVIEW ==================== */
+    function renderAdminOverview() {
+      const g = getGreetingInfo();
+      const ongoing = state.cpds.filter(c => cpdStatus(c) === 'ongoing');
+      const upcoming = state.cpds.filter(c => cpdStatus(c) === 'upcoming').slice(0, 4);
+      
+      const ongoingCards = ongoing.map(c => `<div class="a-session-card"><div class="row"><div style="flex:1;min-width:0"><div><span class="badge badge-live">● Live</span></div><h3>${escapeHtml(c.title)}</h3><p>${fmtTime(c.startTime)} – ${fmtTime(c.endTime)}</p></div><div class="actions"><button data-open-cpd="${c.id}" class="btn btn-primary">Open</button></div></div></div>`).join('');
+      const upcomingCards = upcoming.map(c => `<div class="a-session-card"><div class="row"><div style="flex:1;min-width:0"><div><span class="badge badge-upcoming">Upcoming</span></div><h3>${escapeHtml(c.title)}</h3><p>${fmtDateTime(c.startTime)}</p></div><div class="actions"><button data-open-cpd="${c.id}" class="btn btn-primary">Open</button></div></div></div>`).join('');
+
+      return `
+        <div class="greet-card">
+          <div class="greet-emoji">${g.emoji}</div>
+          <div class="greet-text"><h2>${g.greeting}, ${g.name}</h2><p>Welcome to the GS St Etienne admin portal.</p></div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
+          <h1 style="font-size:22px;font-weight:900;margin:0;color:var(--text-main);">Dashboard</h1>
+          <button id="btn-top-new" class="btn btn-primary" style="width:auto; padding: 10px 16px; font-size: 13px;">+ New Session</button>
+        </div>
+        <div class="a-stat-grid">
+          <div class="a-stat"><div class="val" style="color:#00ffcc">${ongoing.length}</div><div class="lbl">Live Now</div></div>
+          <div class="a-stat"><div class="val">${state.cpds.length}</div><div class="lbl">Total Sessions</div></div>
+          <div class="a-stat"><div class="val" style="color:#a855f7">${upcoming.length}</div><div class="lbl">Upcoming</div></div>
+          <div class="a-stat"><div class="val" style="color:#38bdf8">${state.teachers.length}</div><div class="lbl">Teachers</div></div>
+        </div>
+        ${ongoingCards ? `<div class="section-title">Live Now</div>${ongoingCards}` : ''}
+        ${upcomingCards ? `<div class="section-title">Upcoming Sessions</div>${upcomingCards}` : ''}
+      `;
+    }
+
+    /* ==================== SESSIONS & LESSONS ==================== */
+    function renderAdminSessions() {
+      const filtered = state.cpds.sort((a,b) => (toDate(b.startTime)?.getTime() || 0) - (toDate(a.startTime)?.getTime() || 0));
+      const cards = filtered.map(c => {
+        const status = cpdStatus(c);
+        const badge = status === 'ongoing' ? `<span class="badge badge-live">● Live</span>` : status === 'upcoming' ? `<span class="badge badge-upcoming">Upcoming</span>` : `<span class="badge badge-ended">Ended</span>`;
+        return `<div class="a-session-card"><div class="row"><div style="flex:1;min-width:0"><div>${badge}</div><h3>${escapeHtml(c.title)}</h3><p>${fmtDateTime(c.startTime)}</p></div><div class="actions"><button data-del-cpd="${c.id}" class="btn btn-danger">Delete</button></div></div></div>`;
+      }).join('');
+
+      return `<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
+          <h1 style="font-size:22px;font-weight:900;margin:0;color:var(--text-main);">All Sessions</h1>
+          <button id="btn-top-new" class="btn btn-primary" style="width:auto; padding: 10px 16px; font-size: 13px;">+ New Session</button>
+        </div>
+        ${cards || `<div class="empty"><strong>No sessions</strong>Create a new session.</div>`}`;
+    }
+
+    function renderAdminLessonPlans() {
+      const plans = [...(state.lessonPlans || [])].sort((a,b) => (b.date || '').localeCompare(a.date || ''));
+      const rows = plans.map(p => `
+        <div class="hist-item">
+          <div style="flex:1; min-width:0;">
+            <h4 style="margin:0 0 6px; font-size:15px; color:var(--text-main); font-weight:800;">${escapeHtml(p.teacherName)}</h4>
+            <p style="font-size:12px; color:var(--text-muted); margin:0 0 4px;"><strong>Date:</strong> ${p.date}</p>
+            <p style="font-size:12px; color:#00ffcc; margin:0; word-break:break-all;">${escapeHtml(p.fileName)}</p>
+          </div>
+          <a href="${escapeHtml(p.fileUrl)}" target="_blank" class="btn btn-primary" style="padding:8px 14px; font-size:12px; width:auto; min-height:auto; text-decoration:none;">Open</a>
+        </div>
+      `).join('');
+
+      return `<h1 style="font-size:22px;font-weight:900;margin:0 0 16px;color:var(--text-main);">All Lesson Plans</h1>
+        <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px;">All lesson plans uploaded by teachers, most recent first.</p>
+        ${rows || '<div class="empty"><strong>No lesson plans uploaded yet.</strong></div>'}`;
+    }
+
+    /* ==================== TEACHERS MANAGEMENT ==================== */
+    function renderAdminTeachers() {
+      const search = state.teacherSearch.toLowerCase().trim();
+      const catFilter = state.teacherCatFilter;
+      const filtered = (state.teachers || []).filter(tc => {
+        if (catFilter !== 'all' && tc.category !== catFilter) return false;
+        if (search && !tc.name.toLowerCase().includes(search)) return false;
+        return true;
+      });
+
+      const renderRow = (tc) => `
+        <div class="teacher-row">
+          <div class="teacher-avatar">${initialsOf(tc.name)}</div>
+          <div class="teacher-info">
+            <div class="teacher-name">${escapeHtml(tc.name)}</div>
+            <div style="font-size:11px; color:var(--text-muted);">${escapeHtml(tc.email || tc.category || 'No Email')}</div>
+          </div>
+          <div class="teacher-actions">
+            <button class="icon-btn edit" data-edit-teacher="${tc.id}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></button>
+            <button class="icon-btn delete" data-del-teacher="${tc.id}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+          </div>
+        </div>`;
+
+      const grouped = { Nursery: [], Primary: [], Secondary: [], Other: [] };
+      filtered.forEach(tc => { if (grouped[tc.category]) grouped[tc.category].push(tc); else grouped.Other.push(tc); });
+
+      const cats = [{ id: 'all', l: 'All' }, ...CATEGORIES.map(c => ({ id: c, l: c }))];
+      const cols = Object.entries(grouped).map(([cat, list]) => {
+        if (list.length === 0) return '';
+        return `<div class="teacher-column">
+          <div class="tc-head"><h3 style="color:${CAT_COLOR[cat] || 'var(--text-main)'}">${cat}</h3><div class="cnt" style="font-size:10px;color:var(--text-muted);">${list.length}</div></div>
+          ${list.map(renderRow).join('')}
+        </div>`;
+      }).join('');
+
+      return `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 16px;">
+          <h1 style="font-size:22px;font-weight:900;margin:0;color:var(--text-main);">Manage Teachers</h1>
+          <button id="btn-add-teacher" class="btn btn-primary" style="width:auto; padding: 8px 16px; font-size: 13px; min-height: 38px;">+ Add Teacher</button>
+        </div>
+        <input class="teacher-search" id="teacher-search" placeholder="🔍 Search teacher by name..." value="${escapeHtml(state.teacherSearch)}" />
+        <div class="filter-tabs" style="display:flex;gap:6px;margin-bottom:14px;overflow-x:auto;">
+          ${cats.map(c => `<button class="filter-tab ${catFilter === c.id ? 'active' : ''}" style="padding:8px 14px;border-radius:10px;background:var(--bg-card);border:1px solid ${catFilter === c.id ? '#00ffcc' : 'var(--border-main)'};color:${catFilter === c.id ? '#00ffcc' : 'var(--text-muted)'};font-size:12px;font-weight:700;" data-cat="${c.id}">${c.l}</button>`).join('')}
+        </div>
+        ${filtered.length === 0 ? `<div class="empty" style="margin-top:16px"><strong>No teachers found</strong></div>` : `<div class="teacher-columns">${cols}</div>`}
+      `;
+    }
+
+    function bindTeachersEvents() {
+      const searchInput = document.getElementById('teacher-search');
+      if (searchInput) searchInput.oninput = (e) => {
+        state.teacherSearch = e.target.value;
+        renderAdmin();
+        const ni = document.getElementById('teacher-search');
+        if (ni) { ni.focus(); ni.setSelectionRange(ni.value.length, ni.value.length); }
+      };
+      document.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { state.teacherCatFilter = b.dataset.cat; renderAdmin(); });
+      document.getElementById('btn-add-teacher').onclick = () => openTeacherModal();
+      document.querySelectorAll('[data-edit-teacher]').forEach(b => b.onclick = () => openTeacherModal(b.dataset.editTeacher));
+      document.querySelectorAll('[data-del-teacher]').forEach(b => b.onclick = async () => {
+        if (!confirm('Delete this teacher? This cannot be undone.')) return;
+        try { await deleteDoc(doc(db, 'teachers', b.dataset.delTeacher)); toast('Teacher deleted.', 'success'); } catch (err) { toast('Error deleting.', 'error'); }
+      });
+    }
+
+    function openTeacherModal(editId = null) {
+      const teacher = editId ? state.teachers.find(t => t.id === editId) : null;
+      let modal = document.getElementById('teacher-modal');
+      if (!modal) { modal = document.createElement('div'); modal.id = 'teacher-modal'; modal.className = 'modal-overlay'; document.body.appendChild(modal); }
+      
+      modal.innerHTML = `
+        <div class="modal-box">
+          <h2>${editId ? 'Edit Teacher' : 'Add New Teacher'}</h2>
+          <label style="font-size:11px;font-weight:700;color:var(--text-muted);">Full Name *</label>
+          <input type="text" id="t-name" class="input" value="${teacher ? escapeHtml(teacher.name) : ''}" />
+          <label style="font-size:11px;font-weight:700;color:var(--text-muted);">Email Address</label>
+          <input type="email" id="t-email" class="input" value="${teacher && teacher.email ? escapeHtml(teacher.email) : ''}" />
+          <label style="font-size:11px;font-weight:700;color:var(--text-muted);">Category *</label>
+          <select id="t-category" class="input">${CATEGORIES.map(c => `<option value="${c}" ${teacher && teacher.category === c ? 'selected' : ''}>${c}</option>`).join('')}</select>
+          <div style="display:flex; gap:10px; margin-top:20px;">
+            <button class="btn btn-ghost" id="btn-cancel-teacher">Cancel</button>
+            <button class="btn btn-primary" id="btn-save-teacher">Save</button>
+          </div>
+        </div>`;
+      
+      setTimeout(() => modal.classList.add('open'), 10);
+      document.getElementById('btn-cancel-teacher').onclick = () => { modal.classList.remove('open'); setTimeout(() => modal.remove(), 300); };
+      document.getElementById('btn-save-teacher').onclick = async () => {
+        const name = document.getElementById('t-name').value.trim();
+        const email = document.getElementById('t-email').value.trim();
+        const category = document.getElementById('t-category').value;
+        if (!name) { toast('Name required.', 'warn'); return; }
+        
+        const btn = document.getElementById('btn-save-teacher');
+        btn.disabled = true; btn.textContent = 'Saving...';
+        try {
+          const data = { name, email, category };
+          if (editId) await updateDoc(doc(db, 'teachers', editId), data);
+          else await addDoc(collection(db, 'teachers'), { ...data, createdAt: serverTimestamp() });
+          toast('Saved successfully.', 'success');
+          modal.classList.remove('open'); setTimeout(() => modal.remove(), 300);
+        } catch (err) { toast('Error saving: ' + err.message, 'error'); btn.disabled = false; btn.textContent = 'Save'; }
+      };
+    }
+
+    /* ==================== PREMIUM ADMIN CHAT ==================== */
+    function renderAdminFeedback() {
+      const threadRows = state.feedbackThreads.map(th => {
+        const isActive = state.feedbackActiveThreadId === th.id;
+        return `
+          <div class="thread-row ${isActive ? 'active' : ''}" data-thread-id="${th.id}">
+            <div class="thread-avatar">${initialsOf(th.teacherName)}</div>
+            <div class="thread-info">
+              <div class="thread-name">${escapeHtml(th.teacherName)}</div>
+              <div class="thread-preview">${escapeHtml(th.lastMessage || 'Attachment')}</div>
+            </div>
+            <div class="thread-meta">
+              <div class="thread-time">${th.lastMessageAt ? new Date(th.lastMessageAt.toMillis()).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) : ''}</div>
+              ${th.unreadByAdmin > 0 ? `<div class="thread-badge">${th.unreadByAdmin}</div>` : ''}
+            </div>
+          </div>`;
+      }).join('');
+
+      const activeThread = state.feedbackThreads.find(t => t.id === state.feedbackActiveThreadId);
+      let windowHtml = '';
+
+      if (activeThread) {
+        windowHtml = `
+          <div class="chat-header">
+            <button class="chat-back-btn" id="chat-back-btn">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <div class="thread-avatar">${initialsOf(activeThread.teacherName)}</div>
+            <div class="chat-info">
+              <h3>${escapeHtml(activeThread.teacherName)}</h3>
+              <p>Registered Teacher</p>
+            </div>
+            <button class="chat-icon-btn" id="theme-toggle" style="margin-left:auto;" title="Change Theme">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            </button>
+          </div>
+          
+          <div class="chat-messages" id="chat-messages-container"></div>
+          
+          <div class="chat-input-wrapper">
+            <div class="editing-indicator" id="editing-indicator">
+              Editing message... <button id="cancel-edit" style="color:#ef4444; margin-left:8px; font-weight:800;">Cancel</button>
+            </div>
+            <div class="context-selector" id="context-selector">
+              <button class="ctx-chip active" data-ctx="General">General Chat</button>
+              <button class="ctx-chip" data-ctx="Math">Math</button>
+              <button class="ctx-chip" data-ctx="English">English</button>
+              <button class="ctx-chip" data-ctx="Science">Science</button>
+              <button class="ctx-chip" data-ctx="Behavior">Student Behavior</button>
+            </div>
+            <div class="chat-input-bar">
+              <label class="chat-icon-btn" title="Attach File" style="cursor:pointer;">
+                <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                <input type="file" id="chat-file-input" style="display:none;" accept="image/*,.pdf,.doc,.docx" />
+              </label>
+              <textarea class="chat-input-field" id="chat-text-input" placeholder="Type a message" rows="1"></textarea>
+              <button class="chat-icon-btn" id="chat-mic-btn" title="Record Voice Message">
+                <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+              </button>
+              <button class="chat-send-btn" id="chat-send-btn" style="display:none;">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+              </button>
+            </div>
+          </div>
+          
+          <div class="recording-overlay" id="recording-overlay">
+            <div class="recording-dot"></div>
+            <div class="recording-timer" id="recording-timer">00:00</div>
+            <div class="recording-actions">
+              <button class="rec-btn rec-cancel" id="rec-cancel"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+              <button class="rec-btn rec-send" id="rec-send"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></button>
+            </div>
+          </div>
+        `;
+      } else {
+        windowHtml = `
+          <div class="empty" style="border:none; height:100%; display:flex; flex-direction:column; justify-content:center; background:transparent;">
+            <div style="font-size:40px; margin-bottom:10px;">💬</div>
+            <strong>Your Messages</strong>
+            <span>Select a teacher to view their feedback and reply privately.</span>
+          </div>
+        `;
+      }
+
+      return `
+        <h1 style="font-size:22px;font-weight:900;margin:0 0 16px;color:var(--text-main);">Feedback & Messages</h1>
+        <div class="chat-layout" id="chat-layout">
+          <div class="chat-inbox">
+            <div class="chat-inbox-header"><h2>Inbox</h2></div>
+            <div class="chat-inbox-list">
+              ${threadRows || '<div class="empty" style="border:none"><strong>No messages yet</strong>Teacher feedback will appear here.</div>'}
+            </div>
+          </div>
+          <div class="chat-window">
+            ${windowHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function bindAdminFeedbackEvents() {
+      document.querySelectorAll('[data-thread-id]').forEach(el => {
+        el.onclick = () => {
+          state.feedbackActiveThreadId = el.dataset.threadId;
+          state.editingMsgId = null; // Reset edit mode on switch
+          document.getElementById('chat-layout').classList.add('mobile-chat-open');
+          renderAdmin();
+          openAdminChat();
+        };
+      });
+
+      const backBtn = document.getElementById('chat-back-btn');
+      if (backBtn) backBtn.onclick = () => { document.getElementById('chat-layout').classList.remove('mobile-chat-open'); };
+      if (state.feedbackActiveThreadId) openAdminChat();
+    }
+
+    function openAdminChat() {
+      if (!state.feedbackActiveThreadId) return;
+      const th = state.feedbackThreads.find(t => t.id === state.feedbackActiveThreadId);
+      if (!th) return;
+
+      // THEMES
+      const themes = ['theme-dark', 'theme-whatsapp', 'theme-telegram', 'theme-light'];
+      const themeBtn = document.getElementById('theme-toggle');
+      if (themeBtn) {
+        themeBtn.onclick = () => {
+          let idx = themes.indexOf(state.chatTheme);
+          state.chatTheme = themes[(idx + 1) % themes.length];
+          document.body.className = state.chatTheme;
+        };
+      }
+
+      // CONTEXT SELECTOR
+      document.querySelectorAll('.ctx-chip').forEach(chip => {
+        chip.onclick = () => {
+          document.querySelectorAll('.ctx-chip').forEach(c => c.classList.remove('active'));
+          chip.classList.add('active');
+          state.chatContext = chip.dataset.ctx;
+        };
+      });
+
+      // READ RECEIPTS (Mark teacher's messages as read)
+      if (th.unreadByAdmin > 0) {
+        updateDoc(doc(db, 'feedback_threads', th.id), { unreadByAdmin: 0 });
+        // Optional: Mark individual messages as read in Firestore
+        state.feedbackMessages.forEach(m => {
+          if (m.senderRole === 'teacher' && m.status !== 'read') {
+            updateDoc(doc(db, 'feedback_threads', th.id, 'messages', m.id), { status: 'read' }).catch(()=>{});
+          }
+        });
+      }
+
+      // SUBSCRIBE TO MESSAGES
+      if (state.subFeedbackMsgs) { try { state.subFeedbackMsgs(); } catch {} }
+      state.subFeedbackMsgs = onSnapshot(query(collection(db, 'feedback_threads', th.id, 'messages'), orderBy('createdAt', 'asc')), snap => {
+        state.feedbackMessages = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        updateAdminChatUI();
+      });
+
+      // TEXT INPUT & EDITING
+      const input = document.getElementById('chat-text-input');
+      const sendBtn = document.getElementById('chat-send-btn');
+      const micBtn = document.getElementById('chat-mic-btn');
+      const editIndicator = document.getElementById('editing-indicator');
+      const cancelEditBtn = document.getElementById('cancel-edit');
+
+      input.oninput = () => {
+        input.style.height = 'auto';
+        input.style.height = (input.scrollHeight) + 'px';
+        if (input.value.trim().length > 0) {
+          sendBtn.style.display = 'flex';
+          micBtn.style.display = 'none';
+        } else {
+          sendBtn.style.display = 'none';
+          micBtn.style.display = 'flex';
+        }
+      };
+
+      if (state.editingMsgId) {
+        editIndicator.style.display = 'block';
+        const msg = state.feedbackMessages.find(m => m.id === state.editingMsgId);
+        if (msg && !input.value) input.value = msg.text || '';
+      } else {
+        editIndicator.style.display = 'none';
+      }
+
+      cancelEditBtn.onclick = () => {
+        state.editingMsgId = null;
+        input.value = '';
+        editIndicator.style.display = 'none';
+        sendBtn.style.display = 'none';
+        micBtn.style.display = 'flex';
+        updateAdminChatUI();
+      };
+
+      sendBtn.onclick = async () => {
+        const text = input.value.trim();
+        if (!text) return;
+        
+        if (state.editingMsgId) {
+          // Edit existing message
+          await updateDoc(doc(db, 'feedback_threads', th.id, 'messages', state.editingMsgId), { text });
+          state.editingMsgId = null;
+          editIndicator.style.display = 'none';
+        } else {
+          // Send new message
+          await sendAdminMessage({ text });
+        }
+        
+        input.value = '';
+        input.style.height = 'auto';
+        sendBtn.style.display = 'none';
+        micBtn.style.display = 'flex';
+      };
+
+      // ATTACHMENTS
+      const fileInput = document.getElementById('chat-file-input');
+      fileInput.onchange = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        if (file.size > 15 * 1024 * 1024) { toast('File too large (max 15MB).', 'warn'); fileInput.value = ''; return; }
+
+        toast('Uploading attachment...', 'info');
+        try {
+          const formData = new FormData();
+          formData.append('file', file);
+          formData.append('upload_preset', CLOUDINARY_PRESET);
+          formData.append('public_id', `chat/${state.user.uid}/${Date.now()}`);
+
+          const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD}/auto/upload`, { method: 'POST', body: formData });
+          if (!res.ok) throw new Error('Upload failed');
+          const data = await res.json();
+
+          await sendAdminMessage({
+            text: 'Sent an attachment',
+            attachmentUrl: data.secure_url,
+            attachmentName: file.name,
+            attachmentType: file.type
+          });
+        } catch (err) {
+          toast('Failed to send file.', 'error');
+        } finally {
+          fileInput.value = '';
+        }
+      };
+
+      // VOICE RECORDING
+      let recInterval;
+      micBtn.onclick = async () => {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          state.mediaRecorder = new MediaRecorder(stream);
+          state.audioChunks = [];
+          state.recordingTime = 0;
+
+          state.mediaRecorder.ondataavailable = e => { if (e.data.size > 0) state.audioChunks.push(e.data); };
+          
+          state.mediaRecorder.onstop = async () => {
+            stream.getTracks().forEach(track => track.stop());
+            const audioBlob = new Blob(state.audioChunks, { type: 'audio/webm' });
+            if (audioBlob.size === 0) return;
+            
+            toast('Uploading voice message...', 'info');
+            const formData = new FormData();
+            formData.append('file', audioBlob, 'voice_message.webm');
+            formData.append('upload_preset', CLOUDINARY_PRESET);
+            formData.append('public_id', `chat_audio/${state.user.uid}/${Date.now()}`);
+
+            try {
+              const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD}/auto/upload`, { method: 'POST', body: formData });
+              const data = await res.json();
+              await sendAdminMessage({
+                text: 'Sent a voice message',
+                attachmentUrl: data.secure_url,
+                attachmentName: 'Voice Message',
+                attachmentType: 'audio/webm'
+              });
+            } catch (e) { toast('Voice upload failed.', 'error'); }
+          };
+
+          state.mediaRecorder.start();
+          document.getElementById('recording-overlay').classList.add('active');
+          
+          state.recordingInterval = setInterval(() => {
+            state.recordingTime++;
+            const m = String(Math.floor(state.recordingTime / 60)).padStart(2, '0');
+            const s = String(state.recordingTime % 60).padStart(2, '0');
+            document.getElementById('recording-timer').textContent = `${m}:${s}`;
+          }, 1000);
+
+        } catch (err) {
+          toast('Microphone access denied.', 'error');
+        }
+      };
+
+      document.getElementById('rec-cancel').onclick = () => {
+        if (state.mediaRecorder && state.mediaRecorder.state !== 'inactive') {
+          state.mediaRecorder.onstop = null;
+          state.mediaRecorder.stop();
+        }
+        clearInterval(state.recordingInterval);
+        document.getElementById('recording-overlay').classList.remove('active');
+        document.getElementById('recording-timer').textContent = '00:00';
+      };
+
+      document.getElementById('rec-send').onclick = () => {
+        if (state.mediaRecorder && state.mediaRecorder.state !== 'inactive') {
+          state.mediaRecorder.stop();
+        }
+        clearInterval(state.recordingInterval);
+        document.getElementById('recording-overlay').classList.remove('active');
+        document.getElementById('recording-timer').textContent = '00:00';
+      };
+    }
+
+    async function sendAdminMessage(payload) {
+      const thId = state.feedbackActiveThreadId;
+      const msgData = {
+        ...payload,
+        lessonContext: state.chatContext,
+        senderId: state.user.uid,
+        senderRole: 'admin',
+        createdAt: serverTimestamp(),
+        status: 'sent' // Default status
+      };
+
+      await addDoc(collection(db, 'feedback_threads', thId, 'messages'), msgData);
+      
+      const lastMsgText = payload.attachmentUrl ? (payload.attachmentType.startsWith('audio/') ? '🎤 Voice message' : '📎 Attachment') : payload.text;
+      await updateDoc(doc(db, 'feedback_threads', thId), {
+        lastMessage: lastMsgText,
+        lastMessageAt: serverTimestamp(),
+        unreadByTeacher: increment(1)
+      });
+    }
+
+    function updateAdminChatUI() {
+      const container = document.getElementById('chat-messages-container');
+      if (!container) return;
+
+      if (state.feedbackMessages.length === 0) {
+        container.innerHTML = `<div style="text-align:center; color:var(--text-muted); font-size:13px; margin-top:20px;">No messages yet.</div>`;
+        return;
+      }
+
+      container.innerHTML = state.feedbackMessages.map(m => {
+        const isMine = m.senderRole === 'admin';
+        const time = m.createdAt ? toDate(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+        
+        // WhatsApp Ticks for Admin's messages
+        let ticksHtml = '';
+        if (isMine) {
+          if (m.status === 'read') ticksHtml = `<svg class="tick read" viewBox="0 0 24 24"><path d="M18 6L9.5 14.5M22 6L13.5 14.5"/></svg>`;
+          else if (m.status === 'delivered') ticksHtml = `<svg class="tick" viewBox="0 0 24 24" style="color:var(--text-muted)"><path d="M18 6L9.5 14.5M22 6L13.5 14.5"/></svg>`;
+          else ticksHtml = `<svg class="tick" viewBox="0 0 24 24" style="color:var(--text-muted)"><path d="M20 6L9 17M4 11l4 4"/></svg>`;
+        }
+
+        // Attachments
+        let attachmentHtml = '';
+        if (m.attachmentUrl) {
+          const isImg = m.attachmentType && m.attachmentType.startsWith('image/');
+          const isAudio = m.attachmentType && m.attachmentType.startsWith('audio/');
+          
+          if (isImg) {
+            attachmentHtml = `<a href="${m.attachmentUrl}" target="_blank"><img src="${m.attachmentUrl}" style="max-width:100%; border-radius:8px; margin-top:6px; display:block;" /></a>`;
+          } else if (isAudio) {
+            attachmentHtml = `
+              <div style="margin-top:6px; background:rgba(0,0,0,0.1); padding:8px; border-radius:12px;">
+                <audio controls src="${m.attachmentUrl}" style="width:100%; max-width:220px; height:36px; outline:none;"></audio>
+              </div>
+            `;
+          } else {
+            attachmentHtml = `
+              <a href="${m.attachmentUrl}" target="_blank" class="msg-attachment">
+                <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                <span>${escapeHtml(m.attachmentName || 'View Document')}</span>
+              </a>
+            `;
+          }
+        }
+
+        let contextHtml = m.lessonContext && m.lessonContext !== 'General' ? `<div class="msg-context-tag">${escapeHtml(m.lessonContext)}</div>` : '';
+
+        // Edit/Delete Actions (Admin Powers)
+        let actionsHtml = `
+          <div class="msg-actions">
+            ${isMine && !m.attachmentUrl ? `<div class="msg-action-btn edit" onclick="window.editMsg('${m.id}')" title="Edit"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></div>` : ''}
+            <div class="msg-action-btn delete" onclick="window.deleteMsg('${m.id}')" title="Delete"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></div>
+          </div>`;
+
+        return `
+          <div class="msg-bubble-row ${isMine ? 'mine' : 'theirs'}">
+            ${isMine ? actionsHtml : ''}
+            <div class="msg-bubble">
+              ${contextHtml}
+              ${m.text && !m.attachmentUrl ? escapeHtml(m.text) : ''}
+              ${m.text && m.attachmentUrl ? `<div style="font-size:12px; margin-bottom:4px; opacity:0.8;">${escapeHtml(m.text)}</div>` : ''}
+              ${attachmentHtml}
+            </div>
+            <div class="msg-meta">
+              ${time} ${ticksHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+      
+      container.scrollTop = container.scrollHeight;
+    }
+
+    // GLOBAL WINDOW FUNCTIONS FOR ADMIN ACTIONS
+    window.editMsg = (msgId) => {
+      state.editingMsgId = msgId;
+      openAdminChat(); // Re-bind to set edit state
+      document.getElementById('chat-text-input').focus();
+    };
+
+    window.deleteMsg = async (msgId) => {
+      if (!confirm('Are you sure you want to delete this message?')) return;
+      const thId = state.feedbackActiveThreadId;
+      if (!thId) return;
+      await deleteDoc(doc(db, 'feedback_threads', thId, 'messages', msgId));
+      toast('Message deleted.', 'success');
+    };
+
+  </script>
+</body>
+</html>
