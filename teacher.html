@@ -11,170 +11,102 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
     :root {
-      --cyan: #00ffcc;
-      --blue: #38bdf8;
-      --violet: #a855f7;
-      --emerald: #10b981;
-      --amber: #f59e0b;
-      --rose: #f43f5e;
-      --bg-main: #070d1f;
-      --bg-card: rgba(15, 23, 42, 0.74);
-      --text-main: #e2e8f0;
-      --text-muted: #94a3b8;
+      --cyan: #00ffcc; --blue: #38bdf8; --violet: #a855f7;
+      --emerald: #10b981; --amber: #f59e0b; --rose: #f43f5e;
+      --bg-main: #070d1f; --bg-card: rgba(15, 23, 42, 0.74);
+      --text-main: #e2e8f0; --text-muted: #94a3b8;
       --border-main: rgba(255, 255, 255, 0.08);
       --bubble-mine: linear-gradient(135deg, #0088ff, #00ffcc);
-      --bubble-mine-text: #0a0f1e;
-      --bubble-theirs: #1e293b;
-      --bubble-theirs-text: #fff;
+      --bubble-mine-text: #0a0f1e; --bubble-theirs: #1e293b; --bubble-theirs-text: #fff;
       --chat-bg: linear-gradient(180deg, rgba(0, 0, 0, 0.14), transparent);
     }
-
-    /* CHAT THEMES */
     body.theme-whatsapp {
-      --bg-main: #efeae2; --bg-card: #ffffff;
-      --text-main: #111b21; --text-muted: #667781; --border-main: #e2e8f0;
-      --bubble-mine: #d9fdd3; --bubble-mine-text: #111b21;
-      --bubble-theirs: #ffffff; --bubble-theirs-text: #111b21;
-      --chat-bg: #efeae2;
+      --bg-main: #efeae2; --bg-card: #ffffff; --text-main: #111b21; --text-muted: #667781; --border-main: #e2e8f0;
+      --bubble-mine: #d9fdd3; --bubble-mine-text: #111b21; --bubble-theirs: #ffffff; --bubble-theirs-text: #111b21; --chat-bg: #efeae2;
     }
     body.theme-telegram {
-      --bg-main: #0e1621; --bg-card: #17212b;
-      --text-main: #f5f5f5; --text-muted: #7f91a4; --border-main: #1f2c3a;
-      --bubble-mine: #2b5278; --bubble-mine-text: #fff;
-      --bubble-theirs: #182533; --bubble-theirs-text: #fff;
-      --chat-bg: #0e1621;
+      --bg-main: #0e1621; --bg-card: #17212b; --text-main: #f5f5f5; --text-muted: #7f91a4; --border-main: #1f2c3a;
+      --bubble-mine: #2b5278; --bubble-mine-text: #fff; --bubble-theirs: #182533; --bubble-theirs-text: #fff; --chat-bg: #0e1621;
     }
     body.theme-light {
-      --bg-main: #f1f5f9; --bg-card: #ffffff;
-      --text-main: #0f172a; --text-muted: #64748b; --border-main: #e2e8f0;
-      --bubble-mine: linear-gradient(135deg, #0ea5e9, #10b981); --bubble-mine-text: #ffffff;
-      --bubble-theirs: #f8fafc; --bubble-theirs-text: #0f172a;
-      --chat-bg: #f8fafc;
+      --bg-main: #f1f5f9; --bg-card: #ffffff; --text-main: #0f172a; --text-muted: #64748b; --border-main: #e2e8f0;
+      --bubble-mine: linear-gradient(135deg, #0ea5e9, #10b981); --bubble-mine-text: #ffffff; --bubble-theirs: #f8fafc; --bubble-theirs-text: #0f172a; --chat-bg: #f8fafc;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
     html { -webkit-text-size-adjust: 100%; }
-    body {
-      margin: 0; font-family: 'Inter', system-ui, sans-serif; color: var(--text-main);
-      -webkit-font-smoothing: antialiased; min-height: 100vh; overflow-x: hidden;
-      background: var(--bg-main); transition: background 0.3s, color 0.3s;
-    }
+    body { margin: 0; font-family: 'Inter', system-ui, sans-serif; color: var(--text-main); -webkit-font-smoothing: antialiased; min-height: 100vh; overflow-x: hidden; background: var(--bg-main); transition: background 0.3s, color 0.3s; }
     button, input, select, textarea { font-family: inherit; }
     button { cursor: pointer; border: none; background: none; color: inherit; }
     a { color: inherit; text-decoration: none; }
 
     body::before {
       content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
-      background:
-        radial-gradient(ellipse at 18% 12%, rgba(0, 136, 255, 0.20), transparent 45%),
-        radial-gradient(ellipse at 85% 30%, rgba(168, 85, 247, 0.14), transparent 42%),
-        radial-gradient(ellipse at 70% 80%, rgba(0, 255, 204, 0.12), transparent 50%),
-        linear-gradient(180deg, #050e2a 0%, #0a1a3a 50%, #050e2a 100%);
+      background: radial-gradient(ellipse at 18% 12%, rgba(0, 136, 255, 0.20), transparent 45%), radial-gradient(ellipse at 85% 30%, rgba(168, 85, 247, 0.14), transparent 42%), radial-gradient(ellipse at 70% 80%, rgba(0, 255, 204, 0.12), transparent 50%), linear-gradient(180deg, #050e2a 0%, #0a1a3a 50%, #050e2a 100%);
     }
     body.theme-whatsapp::before, body.theme-light::before { display: none; }
-
     #app { position: relative; z-index: 1; min-height: 100vh; display: flex; flex-direction: column; }
 
-    /* HEADER */
-    .header {
-      position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center;
-      padding: 10px 14px; gap: 8px; background: var(--bg-card);
-      backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%);
-      border-bottom: 1px solid var(--border-main); padding-top: max(10px, env(safe-area-inset-top));
-    }
+    .header { position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; gap: 8px; background: var(--bg-card); backdrop-filter: blur(20px) saturate(160%); border-bottom: 1px solid var(--border-main); padding-top: max(10px, env(safe-area-inset-top)); }
     .header-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
-    .header-logo { width: 34px; height: 34px; object-fit: contain; flex-shrink: 0; filter: drop-shadow(0 2px 8px rgba(0,255,204,0.25)); }
+    .header-logo { width: 34px; height: 34px; object-fit: contain; flex-shrink: 0; }
     .header-title { font-size: 14px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-main); }
     .header-title span { display: block; font-size: 9px; color: #00ffcc; text-transform: uppercase; letter-spacing: 0.08em; margin-top: 2px; }
     .header-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-    .live-gps-pill {
-      display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 99px;
-      background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.4);
-      color: #34d399; font-size: 10.5px; font-weight: 800; white-space: nowrap;
-    }
+    .bell-btn { position: relative; width: 38px; height: 38px; border-radius: 12px; background: rgba(255,255,255,0.06); border: 1px solid var(--border-main); display: flex; align-items: center; justify-content: center; font-size: 17px; }
+    .bell-btn.ringing { animation: bellShake 0.6s ease-in-out 3; border-color: #00ffcc; }
+    @keyframes bellShake { 0%,100% { transform: rotate(0); } 25% { transform: rotate(15deg); } 50% { transform: rotate(-15deg); } 75% { transform: rotate(10deg); } }
+    .bell-badge { position: absolute; top: -4px; right: -4px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 99px; background: #ef4444; color: #fff; font-size: 9.5px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+    .live-gps-pill { display: inline-flex; align-items: center; gap: 5px; padding: 6px 9px; border-radius: 99px; background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.4); color: #34d399; font-size: 10px; font-weight: 800; white-space: nowrap; }
     .live-gps-pill .dot { width: 7px; height: 7px; border-radius: 50%; background: #10b981; animation: pulseDot 1.4s infinite; }
     @keyframes pulseDot { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.85); } }
     .avatar-btn { width: 38px; height: 38px; border-radius: 50%; overflow: hidden; border: 2px solid #00ffcc; padding: 0; background: #fff; flex-shrink: 0; }
     .avatar-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-    /* PROFILE & EDIT MODALS */
-    .profile-modal, .modal-overlay {
-      position: fixed; inset: 0; z-index: 999; background: rgba(0,0,0,0.75);
-      backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center;
-      padding: 18px; opacity: 0; pointer-events: none; transition: opacity 0.2s;
-    }
+    .profile-modal, .modal-overlay { position: fixed; inset: 0; z-index: 999; background: rgba(0,0,0,0.75); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 18px; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
     .profile-modal.open, .modal-overlay.open { opacity: 1; pointer-events: auto; }
-    .profile-card, .modal-box {
-      background: #151e34; color: #fff; border-radius: 24px; padding: 22px; width: 100%; max-width: 420px;
-      border: 1px solid rgba(255,255,255,0.1); transform: translateY(16px); transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1);
-      max-height: 92vh; overflow-y: auto;
-    }
+    .profile-card, .modal-box { background: #151e34; color: #fff; border-radius: 24px; padding: 22px; width: 100%; max-width: 420px; border: 1px solid rgba(255,255,255,0.1); transform: translateY(16px); transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1); max-height: 90vh; overflow-y: auto; }
     .profile-modal.open .profile-card, .modal-overlay.open .modal-box { transform: translateY(0); }
     .profile-card { max-width: 350px; text-align: center; }
     .profile-img { width: 78px; height: 78px; border-radius: 50%; margin: 0 auto 14px; border: 3px solid #00ffcc; object-fit: cover; }
     .profile-name { font-size: 19px; font-weight: 800; margin-bottom: 4px; }
     .profile-email { font-size: 12.5px; color: #94a3b8; margin-bottom: 12px; word-break: break-all; }
-    .profile-role { display: inline-block; padding: 6px 12px; border-radius: 99px; background: rgba(0,255,204,0.15); color: #00ffcc; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 18px; }
+    .profile-role { display: inline-block; padding: 6px 12px; border-radius: 99px; background: rgba(0,255,204,0.15); color: #00ffcc; font-size: 11px; font-weight: 800; text-transform: uppercase; margin-bottom: 18px; }
     .profile-actions { display: flex; flex-direction: column; gap: 9px; }
     .btn-home, .btn-logout { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 13px; border-radius: 14px; font-size: 14px; font-weight: 700; }
     .btn-home { background: rgba(255,255,255,0.06); color: #fff; }
     .btn-logout { background: rgba(239,68,68,0.15); color: #f87171; }
 
-    /* BUTTONS & INPUTS */
-    .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 14px 18px; border-radius: 14px; font-size: 14px; font-weight: 800; transition: transform 0.1s, opacity 0.2s; min-height: 46px; }
+    .notif-item { padding: 12px; border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); margin-bottom: 8px; cursor: pointer; }
+    .notif-item.unread { border-color: rgba(0,255,204,0.45); background: rgba(0,255,204,0.07); }
+    .notif-item h4 { margin: 0 0 3px; font-size: 13px; color: #fff; }
+    .notif-item p { margin: 0; font-size: 11.5px; color: #94a3b8; }
+
+    .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 13px 16px; border-radius: 14px; font-size: 13.5px; font-weight: 800; transition: transform 0.1s, opacity 0.2s; min-height: 44px; }
     .btn:active:not(:disabled) { transform: scale(0.98); }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-primary { background: linear-gradient(135deg,#00ffcc,#0088ff); color: #0a0f1e; box-shadow: 0 6px 20px rgba(0,255,204,0.28); }
-    .btn-danger { background: linear-gradient(135deg,#ef4444,#dc2626); color: #fff; box-shadow: 0 6px 20px rgba(239,68,68,0.3); }
-    .btn-amber { background: linear-gradient(135deg,#f59e0b,#f97316); color: #0a0f1e; box-shadow: 0 6px 20px rgba(245,158,11,0.3); }
+    .btn-amber { background: linear-gradient(135deg,#f59e0b,#f97316); color: #0a0f1e; }
     .btn-ghost { background: rgba(255,255,255,0.06); color: var(--text-main); border: 1px solid var(--border-main); }
     .input, select { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(148,163,184,0.25); background: rgba(15,23,42,0.7); color: #e2e8f0; font-size: 14px; margin-bottom: 12px; appearance: none; }
     .input:focus, select:focus { outline: none; border-color: #00ffcc; }
 
     .main { flex: 1; padding: 18px 14px calc(88px + env(safe-area-inset-bottom)); max-width: 900px; margin: 0 auto; width: 100%; }
 
-    /* TAB BAR */
     .tab-bar { position: fixed; bottom: 0; left: 0; right: 0; display: flex; z-index: 90; background: rgba(10,15,30,0.9); backdrop-filter: blur(20px) saturate(160%); border-top: 1px solid var(--border-main); padding-bottom: env(safe-area-inset-bottom); }
     body.theme-whatsapp .tab-bar, body.theme-light .tab-bar { background: var(--bg-card); }
-    .tab-btn { flex: 1; padding: 10px 2px; color: var(--text-muted); font-size: 9px; font-weight: 700; text-align: center; transition: color 0.2s; text-transform: uppercase; letter-spacing: 0.02em; display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; position: relative; }
+    .tab-btn { flex: 1; padding: 10px 2px; color: var(--text-muted); font-size: 9px; font-weight: 700; text-align: center; transition: color 0.2s; text-transform: uppercase; display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; position: relative; }
     .tab-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; flex-shrink: 0; }
     .tab-btn.active { color: #00ffcc; filter: drop-shadow(0 0 8px rgba(0,255,204,0.45)); }
     .tab-btn .tab-badge { position: absolute; top: 6px; right: calc(50% - 18px); background: #ef4444; color: #fff; font-size: 9px; font-weight: 900; padding: 1px 6px; border-radius: 99px; min-width: 16px; }
 
-    /* KPI STATS & DONUT PIE CHARTS */
-    .t-stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; }
-    @media (min-width: 720px) { .t-stat-grid { grid-template-columns: repeat(4, 1fr); } }
-    .t-stat {
-      position: relative; overflow: hidden; background: var(--bg-card); backdrop-filter: blur(18px);
-      border: 1px solid var(--border-main); border-radius: 16px; padding: 14px; text-align: left;
-    }
+    .t-stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+    .t-stat { position: relative; overflow: hidden; background: var(--bg-card); backdrop-filter: blur(18px); border: 1px solid var(--border-main); border-radius: 16px; padding: 13px 11px; text-align: left; }
     .t-stat::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--sc, #00ffcc); }
-    .t-stat .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-    .t-stat .lbl { font-size: 10px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
-    .t-stat .val { font-size: 24px; font-weight: 900; color: var(--text-main); line-height: 1; font-variant-numeric: tabular-nums; }
-    .t-stat .sub-lbl { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+    .t-stat .lbl { font-size: 9.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px; }
+    .t-stat .val { font-size: 22px; font-weight: 900; color: var(--text-main); line-height: 1; font-variant-numeric: tabular-nums; }
+    .t-stat .sub-lbl { font-size: 10px; color: var(--text-muted); margin-top: 4px; }
 
-    .analytics-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 18px; }
-    @media (min-width: 720px) { .analytics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .chart-card { background: var(--bg-card); backdrop-filter: blur(18px); border: 1px solid var(--border-main); border-radius: 18px; padding: 16px; }
-    .chart-title { font-size: 11.5px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
-    .chart-title .pill { font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 99px; background: rgba(0,255,204,0.12); color: #00ffcc; text-transform: none; }
-
-    .donut-wrap { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-    .donut-svg-box { position: relative; width: 118px; height: 118px; flex-shrink: 0; margin: 0 auto; }
-    .donut-svg { width: 100%; height: 100%; transform: rotate(-90deg); }
-    .donut-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
-    .donut-center strong { font-size: 20px; font-weight: 900; color: var(--text-main); line-height: 1; }
-    .donut-center span { font-size: 9px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-top: 2px; }
-    .donut-legend { flex: 1; min-width: 140px; display: flex; flex-direction: column; gap: 7px; }
-    .legend-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11.5px; }
-    .legend-left { display: flex; align-items: center; gap: 7px; min-width: 0; }
-    .legend-dot { width: 9px; height: 9px; border-radius: 3px; flex-shrink: 0; }
-    .legend-name { color: var(--text-main); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .legend-val { font-weight: 800; color: var(--text-main); white-space: nowrap; }
-    .legend-pct { font-size: 10.5px; color: var(--text-muted); margin-left: 3px; }
-
-    /* GREETING & EVENT CARDS */
     .greet-card { display: flex; align-items: center; gap: 14px; padding: 16px 18px; margin-bottom: 16px; border-radius: 20px; position: relative; overflow: hidden; background: var(--bg-card); backdrop-filter: blur(22px); border: 1px solid rgba(0,255,204,0.22); }
     .greet-card::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(135deg, rgba(0,255,204,0.08), rgba(168,85,247,0.08)); }
     .greet-emoji { font-size: 34px; line-height: 1; flex-shrink: 0; }
@@ -182,18 +114,14 @@
     .greet-text h2 { font-size: 18px; font-weight: 900; margin: 0 0 4px; color: var(--text-main); }
     .greet-text p { font-size: 12.5px; color: var(--text-muted); margin: 0; }
 
-    .live-tracking-banner {
-      background: linear-gradient(135deg, rgba(16,185,129,0.16), rgba(0,136,255,0.12));
-      border: 1px solid rgba(16,185,129,0.45); border-radius: 16px; padding: 13px 14px; margin-bottom: 14px;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-    }
+    .live-tracking-banner { background: linear-gradient(135deg, rgba(16,185,129,0.16), rgba(0,136,255,0.12)); border: 1px solid rgba(16,185,129,0.45); border-radius: 16px; padding: 13px 14px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 
     .a-session-card { background: var(--bg-card); backdrop-filter: blur(18px); border: 1px solid var(--border-main); border-left: 4px solid var(--ev-c, #00ffcc); border-radius: 16px; padding: 14px; margin-bottom: 11px; }
     .a-session-card .row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
     .a-session-card h3 { font-size: 15.5px; color: var(--text-main); margin: 6px 0 4px; word-break: break-word; }
     .a-session-card p { font-size: 12px; color: var(--text-muted); margin: 0; }
-    .a-session-card .actions { display: flex; gap: 8px; flex-shrink: 0; align-items: center; }
-    .a-session-card .actions .btn { padding: 9px 14px; font-size: 12.5px; min-height: auto; width: auto; }
+    .a-session-card .actions { display: flex; gap: 6px; flex-shrink: 0; align-items: center; flex-wrap: wrap; }
+    .a-session-card .actions .btn { padding: 8px 12px; font-size: 12px; min-height: auto; width: auto; }
     .ev-detail-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
     .ev-chip { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 99px; background: rgba(255,255,255,0.06); border: 1px solid var(--border-main); color: #cbd5e1; }
 
@@ -208,28 +136,23 @@
     .badge-ended { background: rgba(148,163,184,0.1); color: var(--text-muted); border: 1px solid rgba(148,163,184,0.15); }
     .badge-verified { background: rgba(14,165,233,0.18); color: #38bdf8; border: 1px solid rgba(14,165,233,0.35); }
     .badge-absent { background: rgba(239,68,68,0.18); color: #f87171; border: 1px solid rgba(239,68,68,0.35); }
+    .badge-excused { background: rgba(168,85,247,0.18); color: #d8b4fe; border: 1px solid rgba(168,85,247,0.38); }
 
-    /* GPS GEOFENCE MODAL MAP */
     #geo-verify-map { height: 230px; width: 100%; border-radius: 14px; border: 1px solid rgba(255,255,255,0.12); margin: 12px 0; background: #091326; z-index: 1; }
     .geo-status-box { padding: 12px 14px; border-radius: 12px; font-size: 13px; font-weight: 700; margin-bottom: 14px; display: flex; align-items: center; gap: 10px; }
     .geo-status-box.ok { background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.45); color: #34d399; }
     .geo-status-box.far { background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.45); color: #fca5a5; }
     .geo-status-box.wait { background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.35); color: #7dd3fc; }
 
-    /* WORKING DAYS CALENDAR (MON - FRI ONLY) */
+    /* MON-FRI WORKING DAYS CALENDAR */
     .cal-wrap { background: var(--bg-card); backdrop-filter: blur(18px); border: 1px solid var(--border-main); border-radius: 20px; padding: 16px; margin-bottom: 16px; }
     .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
     .cal-title { font-size: 16px; font-weight: 900; color: var(--text-main); }
     .cal-nav { display: flex; gap: 6px; align-items: center; }
     .cal-nav button { height: 34px; padding: 0 11px; border-radius: 9px; background: rgba(255,255,255,0.06); color: var(--text-main); font-size: 12px; font-weight: 700; }
     .cal-grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
-    .cal-dow { text-align: center; font-size: 10px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; padding: 6px 0; letter-spacing: 0.05em; }
-    .cal-day {
-      min-height: 58px; border-radius: 12px; padding: 6px 4px;
-      background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);
-      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-      cursor: pointer; transition: all 0.15s; position: relative;
-    }
+    .cal-dow { text-align: center; font-size: 10px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; padding: 6px 0; }
+    .cal-day { min-height: 58px; border-radius: 12px; padding: 6px 4px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); display: flex; flex-direction: column; align-items: center; justify-content: space-between; cursor: pointer; transition: all 0.15s; }
     .cal-day.empty { background: transparent; border-color: transparent; cursor: default; }
     .cal-day .num { font-size: 13px; font-weight: 800; color: var(--text-main); }
     .cal-day .tag { font-size: 8.5px; font-weight: 800; padding: 2px 6px; border-radius: 99px; text-transform: uppercase; white-space: nowrap; }
@@ -240,12 +163,11 @@
     .cal-day.upcoming { background: rgba(168,85,247,0.08); border-color: rgba(168,85,247,0.28); }
     .cal-day.upcoming .tag { background: rgba(168,85,247,0.2); color: #d8b4fe; }
     .cal-day.today { border: 2px solid #00ffcc; box-shadow: 0 0 12px rgba(0,255,204,0.22); }
-    .cal-day.selected { background: linear-gradient(135deg, rgba(0,255,204,0.22), rgba(0,136,255,0.24)); border: 2px solid #00ffcc; transform: translateY(-1px); }
+    .cal-day.selected { background: linear-gradient(135deg, rgba(0,255,204,0.22), rgba(0,136,255,0.24)); border: 2px solid #00ffcc; }
     .cal-legend { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border-main); font-size: 11px; color: var(--text-muted); font-weight: 600; }
     .cal-legend span { display: inline-flex; align-items: center; gap: 5px; }
     .cal-legend i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
 
-    /* LESSON PREVIEW MODAL */
     .lp-preview-modal { position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 18px; opacity: 0; pointer-events: none; transition: opacity 0.25s; }
     .lp-preview-modal.open { opacity: 1; pointer-events: auto; }
     .lp-preview-container { width: 100%; max-width: 880px; height: 84vh; background: #fff; border-radius: 16px; overflow: hidden; position: relative; }
@@ -264,7 +186,6 @@
     .empty { text-align: center; padding: 36px 20px; color: var(--text-muted); font-size: 14px; background: var(--bg-card); border-radius: 16px; border: 1px dashed var(--border-main); }
     .empty strong { display: block; color: var(--text-main); font-size: 15px; margin-bottom: 6px; }
 
-    /* LOADER & TOAST */
     .loader { position: fixed; inset: 0; background: #070d1f; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; color: #fff; }
     .loader-ring { width: 44px; height: 44px; border-radius: 50%; border: 3px solid rgba(0,217,255,0.2); border-top-color: #00ffcc; animation: spin 1s linear infinite; }
     #toast-root { position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%); z-index: 2000; display: flex; flex-direction: column; gap: 10px; width: 90%; max-width: 400px; pointer-events: none; }
@@ -340,7 +261,6 @@
       onSnapshot, query, where, orderBy, serverTimestamp, increment
     } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 
-    /* ==================== FIREBASE & CLOUDINARY ==================== */
     const FIREBASE_CONFIG = {
       apiKey: "AIzaSyD9hgZq3oQIJwq1qEVz9odc2T06Ym7tUvU",
       authDomain: "gs-st-etienne-attendance.firebaseapp.com",
@@ -381,16 +301,17 @@
 
     function dateKeyOf(d) { const p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; }
     function todayLocalDateKey() { return dateKeyOf(new Date()); }
-    function isWorkingDay(dateKey) { const d = new Date(dateKey + 'T00:00:00'); const dow = d.getDay(); return dow >= 1 && dow <= 5; }
+    function isWorkingDay(dateKey) { const dow = new Date(dateKey + 'T00:00:00').getDay(); return dow >= 1 && dow <= 5; }
     function nearestWorkingDayKey(dateKey) {
       const d = new Date(dateKey + 'T00:00:00');
       const dow = d.getDay();
-      if (dow === 6) d.setDate(d.getDate() - 1); // Sat -> Fri
-      else if (dow === 0) d.setDate(d.getDate() + 1); // Sun -> Mon
+      if (dow === 6) d.setDate(d.getDate() - 1);
+      else if (dow === 0) d.setDate(d.getDate() + 1);
       return dateKeyOf(d);
     }
 
     const todayKeyInit = nearestWorkingDayKey(todayLocalDateKey());
+    const deepLinkEventId = new URLSearchParams(window.location.search).get('event');
 
     const state = {
       user: null, profile: null, view: 'boot',
@@ -399,24 +320,76 @@
       settings: { schoolRadius: 150 },
       subCpds: null, subAtt: null, subLp: null, subFb: null, subFbMsg: null, subSettings: null,
       activeFbThreadId: null,
-      lpSelectedDate: todayKeyInit,
-      lpCalYear: new Date().getFullYear(),
-      lpCalMonth: new Date().getMonth(),
-      // Live GPS tracking service
-      liveWatchId: null,
-      liveActiveAttId: null,
-      liveLastSentAt: 0,
-      liveLat: null,
-      liveLng: null,
-      liveDist: null,
-      geoModalMap: null,
-      geoModalWatchId: null,
+      lpSelectedDate: todayKeyInit, lpCalYear: new Date().getFullYear(), lpCalMonth: new Date().getMonth(),
+      // Live GPS tracking (quota-friendly)
+      liveWatchId: null, liveActiveAttId: null, liveLastSentAt: 0, liveLastLat: null, liveLastLng: null, liveDist: null,
+      geoModalMap: null, geoModalWatchId: null,
+      deepLinkHandled: false,
+      // Notifications
+      notifications: [], unreadNotifs: 0, bellRinging: false,
+      knownEventIds: new Set(), knownLiveIds: new Set(), cpdsInitDone: false, fbInitDone: false, lastUnreadByTeacher: 0,
       // Chat
-      chatTheme: 'theme-dark',
-      chatContext: 'General',
+      chatTheme: 'theme-dark', chatContext: 'General',
       mediaRecorder: null, audioChunks: [], recordingInterval: null, recordingTime: 0,
       loading: true,
     };
+
+    /* ==================== AUDIO RING BELL & BROWSER ALERTS ==================== */
+    let audioCtx = null;
+    function unlockAudio() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+      } catch {}
+    }
+    document.addEventListener('pointerdown', () => {
+      unlockAudio();
+      if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {});
+    }, { once: true });
+
+    function playNotificationBell() {
+      try {
+        unlockAudio();
+        if (audioCtx) {
+          [880, 1108.73, 1318.51].forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+            osc.type = 'sine'; osc.frequency.value = freq;
+            const t0 = audioCtx.currentTime + idx * 0.11;
+            gain.gain.setValueAtTime(0.001, t0);
+            gain.gain.exponentialRampToValueAtTime(0.24, t0 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.36);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(t0); osc.stop(t0 + 0.37);
+          });
+        }
+        navigator.vibrate?.([180, 80, 180]);
+      } catch {}
+    }
+
+    function pushNotification({ title, body, action }) {
+      state.notifications.unshift({ id: Date.now() + Math.random(), title, body, time: new Date(), unread: true, action });
+      if (state.notifications.length > 40) state.notifications.pop();
+      state.unreadNotifs++;
+      state.bellRinging = true;
+      playNotificationBell();
+      toast(`🔔 ${title}: ${body}`, 'info');
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try { new Notification(title, { body, icon: LOGO_URL }); } catch {}
+      }
+      updateBellBadgeUI();
+      setTimeout(() => { state.bellRinging = false; document.getElementById('btn-notif-bell')?.classList.remove('ringing'); }, 2200);
+    }
+
+    function updateBellBadgeUI() {
+      const btn = document.getElementById('btn-notif-bell');
+      if (!btn) return;
+      if (state.bellRinging) btn.classList.add('ringing');
+      let badge = btn.querySelector('.bell-badge');
+      if (state.unreadNotifs > 0) {
+        if (!badge) { badge = document.createElement('span'); badge.className = 'bell-badge'; btn.appendChild(badge); }
+        badge.textContent = state.unreadNotifs > 9 ? '9+' : state.unreadNotifs;
+      } else if (badge) badge.remove();
+    }
 
     /* ==================== UTILS ==================== */
     function escapeHtml(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
@@ -441,14 +414,12 @@
       return 'ongoing';
     }
 
-    function getWorkingWeekDates(dateKey) {
-      const d = new Date(dateKey + 'T00:00:00');
-      const day = d.getDay() || 7;
-      const monday = new Date(d);
-      monday.setDate(d.getDate() - day + 1);
-      const out = [];
-      for (let i = 0; i < 5; i++) { const wd = new Date(monday); wd.setDate(monday.getDate() + i); out.push(wd); }
-      return out;
+    function isInvitedToEvent(cpd) {
+      const tg = cpd.targetGroup || 'All Staff';
+      if (['Nursery', 'Primary', 'Secondary'].includes(tg) && state.profile?.category) {
+        return state.profile.category === tg;
+      }
+      return true;
     }
 
     function haversine(lat1, lon1, lat2, lon2) {
@@ -458,51 +429,16 @@
       return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
-    /* ==================== SVG DONUT CHART COMPONENT ==================== */
-    function renderDonutChart({ title, pill, slices, centerValue, centerLabel }) {
-      const total = slices.reduce((s, x) => s + x.value, 0);
-      const r = 40, circ = 2 * Math.PI * r;
-      let offset = 0;
-      const paths = total === 0
-        ? `<circle cx="52" cy="52" r="${r}" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="13" />`
-        : slices.filter(s => s.value > 0).map(s => {
-            const len = (s.value / total) * circ;
-            const seg = `<circle cx="52" cy="52" r="${r}" fill="none" stroke="${s.color}" stroke-width="13"
-              stroke-dasharray="${len.toFixed(2)} ${(circ - len).toFixed(2)}"
-              stroke-dashoffset="${(-offset).toFixed(2)}" />`;
-            offset += len;
-            return seg;
-          }).join('');
-
-      const legend = slices.map(s => {
-        const pct = total > 0 ? Math.round((s.value / total) * 100) : 0;
-        return `<div class="legend-row">
-          <div class="legend-left"><span class="legend-dot" style="background:${s.color}"></span><span class="legend-name">${escapeHtml(s.label)}</span></div>
-          <div class="legend-val">${s.value}<span class="legend-pct">(${pct}%)</span></div>
-        </div>`;
-      }).join('');
-
-      return `<div class="chart-card">
-        <div class="chart-title"><span>${escapeHtml(title)}</span>${pill ? `<span class="pill">${escapeHtml(pill)}</span>` : ''}</div>
-        <div class="donut-wrap">
-          <div class="donut-svg-box">
-            <svg class="donut-svg" viewBox="0 0 104 104">${paths}</svg>
-            <div class="donut-center"><strong>${escapeHtml(centerValue)}</strong><span>${escapeHtml(centerLabel)}</span></div>
-          </div>
-          <div class="donut-legend">${legend}</div>
-        </div>
-      </div>`;
-    }
-
-    /* ==================== LIVE LOCATION TRACKING SERVICE ==================== */
+    /* ==================== LIVE LOCATION TRACKING SERVICE (QUOTA-FRIENDLY: 60s HEARTBEAT OR >15m MOVE) ==================== */
     function syncLiveLocationService() {
       const activeAtt = state.myAttendances.find(a => a.state === 'active');
-      if (!activeAtt) {
+      const cpd = activeAtt ? state.cpds.find(c => c.id === activeAtt.cpdId) : null;
+      const eventStillRunning = cpd && cpdStatus(cpd) !== 'ended';
+
+      if (!activeAtt || !eventStillRunning) {
         if (state.liveWatchId !== null) {
           navigator.geolocation?.clearWatch(state.liveWatchId);
-          state.liveWatchId = null;
-          state.liveActiveAttId = null;
-          state.liveDist = null;
+          state.liveWatchId = null; state.liveActiveAttId = null; state.liveDist = null;
         }
         return;
       }
@@ -513,39 +449,38 @@
       state.liveActiveAttId = activeAtt.id;
       if (!navigator.geolocation) return;
 
-      const cpd = state.cpds.find(c => c.id === activeAtt.cpdId);
-      const targetLat = cpd?.venueLat ?? cpd?.lat ?? DEFAULT_LAT;
-      const targetLng = cpd?.venueLng ?? cpd?.lng ?? DEFAULT_LNG;
-      const radius = cpd?.radiusMeters ?? state.settings.schoolRadius ?? 150;
+      const targetLat = cpd.venueLat ?? cpd.lat ?? DEFAULT_LAT;
+      const targetLng = cpd.venueLng ?? cpd.lng ?? DEFAULT_LNG;
+      const radius = cpd.radiusMeters ?? state.settings.schoolRadius ?? 150;
 
       state.liveWatchId = navigator.geolocation.watchPosition(
         pos => {
           const lat = pos.coords.latitude, lng = pos.coords.longitude;
           const dist = haversine(lat, lng, targetLat, targetLng);
-          state.liveLat = lat; state.liveLng = lng; state.liveDist = dist;
+          state.liveDist = dist;
 
           const pill = document.getElementById('live-gps-dist');
           if (pill) pill.textContent = `${Math.round(dist)}m`;
 
+          const movedMeters = (state.liveLastLat != null && state.liveLastLng != null)
+            ? haversine(lat, lng, state.liveLastLat, state.liveLastLng)
+            : 999;
           const now = Date.now();
-          if (now - state.liveLastSentAt >= 15000) {
-            state.liveLastSentAt = now;
+          if (movedMeters > 15 || now - state.liveLastSentAt >= 60000) {
+            state.liveLastSentAt = now; state.liveLastLat = lat; state.liveLastLng = lng;
             updateDoc(doc(db, 'attendance', activeAtt.id), {
-              lat, lng,
-              lastKnownLat: lat,
-              lastKnownLng: lng,
-              lastLocationAt: serverTimestamp(),
-              liveDistanceMeters: dist,
+              lat, lng, lastKnownLat: lat, lastKnownLng: lng,
+              lastLocationAt: serverTimestamp(), liveDistanceMeters: dist,
               isInsideGeofence: dist <= radius
             }).catch(() => {});
           }
         },
         () => {},
-        { enableHighAccuracy: true, maximumAge: 10000, timeout: 20000 }
+        { enableHighAccuracy: true, maximumAge: 15000, timeout: 20000 }
       );
     }
 
-    /* ==================== AUTH ==================== */
+    /* ==================== AUTH & SYNC OFFICIAL ROSTER PROFILE ==================== */
     onAuthStateChanged(auth, async user => {
       if (!user) { window.location.replace('index.html'); return; }
       state.user = user;
@@ -556,28 +491,45 @@
         const snap = await getDoc(ref);
         if (!snap.exists()) {
           await setDoc(ref, { role: 'teacher', fullName: user.displayName || '', email: user.email || '', photoURL: user.photoURL || '', createdAt: serverTimestamp() }, { merge: true });
-          state.profile = { role: 'teacher', fullName: user.displayName || '' };
+          state.profile = { role: 'teacher', fullName: user.displayName || '', email: user.email || '' };
         } else {
           state.profile = snap.data();
         }
       } catch {
-        state.profile = { role: 'teacher', fullName: user.displayName || '' };
+        state.profile = { role: 'teacher', fullName: user.displayName || '', email: user.email || '' };
       }
 
       if (state.profile.role === 'admin') { window.location.replace('admin.html'); return; }
+
+      // Auto-sync official school name & section from Admin's `teachers` roster by email
+      if (user.email) {
+        onSnapshot(query(collection(db, 'teachers'), where('email', '==', user.email)), snap => {
+          if (!snap.empty) {
+            const roster = snap.docs[0].data();
+            const updates = {};
+            if (roster.name && roster.name !== state.profile.fullName) updates.fullName = roster.name;
+            if (roster.category && roster.category !== state.profile.category) updates.category = roster.category;
+            if (Object.keys(updates).length) {
+              Object.assign(state.profile, updates);
+              setDoc(doc(db, 'users', user.uid), updates, { merge: true }).catch(() => {});
+              safeRenderTeacher();
+            }
+          }
+        });
+      }
 
       state.loading = false;
       goTeacher();
       ensureLessonPlanPreviewShell();
     });
 
-    /* ==================== HEADER & PROFILE ==================== */
+    /* ==================== HEADER, BELL & PROFILE ==================== */
     function headerHtml() {
       const name = state.profile?.fullName || state.user?.displayName || 'Teacher';
       const src = avatarUrlFor(state.user?.photoURL || state.profile?.photoURL, name, 128);
       const activeAtt = state.myAttendances.find(a => a.state === 'active');
       const livePill = activeAtt
-        ? `<div class="live-gps-pill" title="Live Location Tracking Active"><span class="dot"></span><span>GPS Live${state.liveDist != null ? ` · <b id="live-gps-dist">${Math.round(state.liveDist)}m</b>` : ''}</span></div>`
+        ? `<div class="live-gps-pill" title="Live Location Tracking Active"><span class="dot"></span><span>Live${state.liveDist != null ? ` · <b id="live-gps-dist">${Math.round(state.liveDist)}m</b>` : ''}</span></div>`
         : '';
 
       return `
@@ -588,6 +540,10 @@
           </div>
           <div class="header-right">
             ${livePill}
+            <button class="bell-btn ${state.bellRinging ? 'ringing' : ''}" id="btn-notif-bell" title="Notifications">
+              🔔
+              ${state.unreadNotifs > 0 ? `<span class="bell-badge">${state.unreadNotifs > 9 ? '9+' : state.unreadNotifs}</span>` : ''}
+            </button>
             <button class="avatar-btn" id="btn-profile" aria-label="Profile"><img src="${escapeHtml(src)}" alt="Profile" /></button>
           </div>
         </header>
@@ -611,10 +567,47 @@
       const btnP = document.getElementById('btn-profile');
       const btnOut = document.getElementById('btn-logout');
       const btnEdit = document.getElementById('btn-edit-profile');
+      const btnBell = document.getElementById('btn-notif-bell');
       if (btnP) btnP.onclick = () => modal.classList.add('open');
       if (modal) modal.onclick = (e) => { if (e.target === modal) modal.classList.remove('open'); };
       if (btnOut) btnOut.onclick = () => { if (confirm('Sign out?')) signOut(auth); };
       if (btnEdit) btnEdit.onclick = () => { modal.classList.remove('open'); openProfileEditModal(); };
+      if (btnBell) btnBell.onclick = openNotificationModal;
+    }
+
+    function openNotificationModal() {
+      unlockAudio();
+      state.unreadNotifs = 0;
+      state.notifications.forEach(n => n.unread = false);
+      updateBellBadgeUI();
+
+      let modal = document.getElementById('notif-modal');
+      if (!modal) { modal = document.createElement('div'); modal.id = 'notif-modal'; modal.className = 'modal-overlay'; document.body.appendChild(modal); }
+      modal.innerHTML = `<div class="modal-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <h2 style="margin:0;">🔔 Notifications</h2>
+          <button id="notif-close" style="color:#94a3b8;font-size:18px;">✕</button>
+        </div>
+        ${state.notifications.length === 0
+          ? `<div style="text-align:center;color:#94a3b8;padding:24px 10px;font-size:13px;">No notifications yet. You'll hear a bell ring when a new event is published, goes live, or Admin sends a message.</div>`
+          : state.notifications.map((n, idx) => `
+            <div class="notif-item" data-notif-idx="${idx}">
+              <h4>${escapeHtml(n.title)}</h4>
+              <p>${escapeHtml(n.body)} · <span style="color:#64748b;">${n.time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span></p>
+            </div>`).join('')}
+        <button class="btn btn-ghost" id="notif-test-ring" style="margin-top:10px;">🔊 Test Bell Sound</button>
+      </div>`;
+      setTimeout(() => modal.classList.add('open'), 10);
+      document.getElementById('notif-close').onclick = () => { modal.classList.remove('open'); setTimeout(() => modal.remove(), 250); };
+      modal.onclick = e => { if (e.target === modal) { modal.classList.remove('open'); setTimeout(() => modal.remove(), 250); } };
+      document.getElementById('notif-test-ring').onclick = playNotificationBell;
+      modal.querySelectorAll('[data-notif-idx]').forEach(el => {
+        el.onclick = () => {
+          const item = state.notifications[parseInt(el.dataset.notifIdx, 10)];
+          modal.classList.remove('open'); setTimeout(() => modal.remove(), 250);
+          if (item?.action) item.action();
+        };
+      });
     }
 
     function openProfileEditModal() {
@@ -640,8 +633,7 @@
         const category = document.getElementById('prof-cat').value;
         if (!fullName) { toast('Name cannot be empty.', 'warn'); return; }
         await setDoc(doc(db, 'users', state.user.uid), { fullName, category }, { merge: true });
-        state.profile.fullName = fullName;
-        state.profile.category = category;
+        state.profile.fullName = fullName; state.profile.category = category;
         toast('Profile updated!', 'success');
         m.classList.remove('open'); setTimeout(() => m.remove(), 250);
         renderTeacher();
@@ -673,14 +665,79 @@
       } else if (badge) badge.remove();
     }
 
+    function checkEventsGoingLive() {
+      state.cpds.forEach(c => {
+        if (!isInvitedToEvent(c)) return;
+        if (cpdStatus(c) === 'ongoing' && !state.knownLiveIds.has(c.id)) {
+          state.knownLiveIds.add(c.id);
+          const alreadyAtt = state.myAttendances.some(a => a.cpdId === c.id && (a.state === 'active' || a.state === 'ended'));
+          if (!alreadyAtt) {
+            const meta = getEventTypeMeta(c.type);
+            pushNotification({
+              title: `${meta.icon} Event Live Now!`,
+              body: `${c.title} at ${c.venueName || 'GS St Etienne'} — Tap to attend`,
+              action: () => openGpsVerifyModal(c.id, 'attend', null)
+            });
+          }
+        }
+      });
+    }
+
     function goTeacher() {
       state.view = 'teacher';
 
       if (!state.subCpds) state.subCpds = onSnapshot(collection(db, 'cpds'), snap => {
         state.cpds = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (toDate(a.startTime)?.getTime() || 0) - (toDate(b.startTime)?.getTime() || 0));
+
+        if (!state.cpdsInitDone) {
+          state.cpdsInitDone = true;
+          state.cpds.forEach(c => {
+            state.knownEventIds.add(c.id);
+            if (cpdStatus(c) === 'ongoing') state.knownLiveIds.add(c.id);
+          });
+        } else {
+          state.cpds.forEach(c => {
+            if (!state.knownEventIds.has(c.id)) {
+              state.knownEventIds.add(c.id);
+              if (isInvitedToEvent(c)) {
+                const meta = getEventTypeMeta(c.type);
+                const st = cpdStatus(c);
+                if (st === 'ongoing') state.knownLiveIds.add(c.id);
+                pushNotification({
+                  title: `${meta.icon} New ${meta.label}`,
+                  body: `${c.title} · ${fmtDateTime(c.startTime)}`,
+                  action: () => {
+                    if (cpdStatus(c) === 'ongoing') openGpsVerifyModal(c.id, 'attend', null);
+                    else { state.teacherTab = 'sessions'; renderTeacher(); }
+                  }
+                });
+              }
+            }
+          });
+          checkEventsGoingLive();
+        }
+
+        // Handle WhatsApp direct join link (?event=ID)
+        if (deepLinkEventId && !state.deepLinkHandled) {
+          const targetEv = state.cpds.find(c => c.id === deepLinkEventId);
+          if (targetEv) {
+            state.deepLinkHandled = true;
+            state.teacherTab = 'sessions';
+            renderTeacher();
+            if (cpdStatus(targetEv) === 'ongoing') {
+              const att = state.myAttendances.find(a => a.cpdId === targetEv.id);
+              if (!att || att.state === 'rsvp') openGpsVerifyModal(targetEv.id, 'attend', null);
+            }
+            return;
+          }
+        }
+
         syncLiveLocationService();
         safeRenderTeacher();
       });
+
+      // Check every 15s if an upcoming event just went live
+      if (!window._liveCheckTimer) window._liveCheckTimer = setInterval(checkEventsGoingLive, 15000);
 
       if (!state.subAtt) state.subAtt = onSnapshot(query(collection(db, 'attendance'), where('teacherId', '==', state.user.uid)), snap => {
         state.myAttendances = snap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -700,9 +757,24 @@
 
       if (!state.subFb) state.subFb = onSnapshot(query(collection(db, 'feedback_threads'), where('teacherId', '==', state.user.uid)), snap => {
         state.feedbackThreads = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        if (state.teacherTab === 'feedback' && state.feedbackThreads[0] && !state.subFbMsg) {
-          bindFeedbackEvents();
+        const curUnread = state.feedbackThreads.reduce((s, t) => s + (t.unreadByTeacher || 0), 0);
+
+        if (!state.fbInitDone) {
+          state.fbInitDone = true;
+          state.lastUnreadByTeacher = curUnread;
+        } else {
+          if (curUnread > state.lastUnreadByTeacher && state.teacherTab !== 'feedback') {
+            const latest = state.feedbackThreads[0];
+            pushNotification({
+              title: 'New Message from GS Saint Etienne',
+              body: latest?.lastMessage || 'Admin replied to your chat',
+              action: () => { state.teacherTab = 'feedback'; renderTeacher(); }
+            });
+          }
+          state.lastUnreadByTeacher = curUnread;
         }
+
+        if (state.teacherTab === 'feedback' && state.feedbackThreads[0] && !state.subFbMsg) bindFeedbackEvents();
         updateTeacherChatBadge();
         if (!isUserBusyInChat() && state.teacherTab !== 'feedback') renderTeacher();
       });
@@ -743,7 +815,6 @@
         renderTeacher();
       });
 
-      // Bind event Attend / End actions on BOTH Home and Events tabs!
       bindEventActionButtons();
 
       if (state.teacherTab === 'sessions') {
@@ -753,7 +824,7 @@
       if (state.teacherTab === 'feedback') bindFeedbackEvents();
     }
 
-    /* ==================== EVENT CARD & GPS VERIFICATION MODAL ==================== */
+    /* ==================== EVENT CARD, EXCUSE, RSVP & GPS VERIFICATION MODAL ==================== */
     function renderEventCard(c) {
       const status = cpdStatus(c);
       const meta = getEventTypeMeta(c.type);
@@ -765,7 +836,6 @@
         : `<span class="badge badge-ended">Ended</span>`;
 
       const typeBadge = `<span class="badge" style="background:${meta.bg};color:${meta.color};border:1px solid ${meta.border};">${meta.icon} ${meta.label}</span>`;
-
       const detailsList = [
         c.theme ? `📌 ${escapeHtml(c.theme)}` : '',
         c.agenda ? `📋 ${escapeHtml(c.agenda)}` : '',
@@ -786,8 +856,17 @@
           </div>`;
       } else if (att && att.state === 'ended') {
         actionHtml = `<span class="badge badge-verified" style="padding:8px 12px;">✓ Completed</span>`;
+      } else if (att && att.state === 'excused') {
+        actionHtml = `<span class="badge badge-excused" style="padding:8px 12px;">📝 Excused</span>`;
       } else if (status === 'ongoing') {
-        actionHtml = `<button class="btn" style="background:${meta.gradient};color:#071324;" data-attend-event="${c.id}">📍 Attend Event</button>`;
+        actionHtml = `
+          <button class="btn" style="background:${meta.gradient};color:#071324;" data-attend-event="${c.id}">📍 Attend Event</button>
+          <button class="btn btn-ghost" data-excuse-event="${c.id}">📝 Excuse</button>`;
+      } else if (status === 'upcoming') {
+        const isRsvp = att && att.state === 'rsvp';
+        actionHtml = `
+          ${isRsvp ? `<span class="badge badge-verified" style="padding:8px 10px;">✓ Will Attend</span>` : `<button class="btn btn-primary" data-rsvp-event="${c.id}">✓ Will Attend</button>`}
+          <button class="btn btn-ghost" data-excuse-event="${c.id}">📝 Excuse</button>`;
       } else if (status === 'ended') {
         actionHtml = `<span class="badge badge-absent" style="padding:8px 12px;">Missed</span>`;
       }
@@ -797,7 +876,8 @@
           <div style="flex:1;min-width:0">
             <div>${statusBadge}${typeBadge}</div>
             <h3>${escapeHtml(c.title)}</h3>
-            <p>${fmtDateTime(c.startTime)} – ${fmtTime(c.endTime)} · 📍 ${escapeHtml(c.venueName || 'GS St Etienne')} (${c.radiusMeters || state.settings.schoolRadius || 150}m radius)</p>
+            <p>${fmtDateTime(c.startTime)} – ${fmtTime(c.endTime)} · 📍 ${escapeHtml(c.venueName || 'GS St Etienne')} (${c.radiusMeters || state.settings.schoolRadius || 150}m)</p>
+            ${att?.state === 'excused' && att.excuseReason ? `<p style="color:#d8b4fe;margin-top:4px;">Excuse: ${escapeHtml(att.excuseReason)}</p>` : ''}
             ${detailsList.length ? `<div class="ev-detail-chips">${detailsList.map(d => `<span class="ev-chip">${d}</span>`).join('')}</div>` : ''}
           </div>
           <div class="actions">${actionHtml}</div>
@@ -811,6 +891,39 @@
       });
       document.querySelectorAll('[data-end-event]').forEach(btn => {
         btn.onclick = () => openGpsVerifyModal(btn.dataset.endEvent, 'end', btn.dataset.attId);
+      });
+      document.querySelectorAll('[data-rsvp-event]').forEach(btn => {
+        btn.onclick = async () => {
+          const cpd = state.cpds.find(c => c.id === btn.dataset.rsvpEvent);
+          if (!cpd) return;
+          btn.disabled = true;
+          await addDoc(collection(db, 'attendance'), {
+            cpdId: cpd.id, cpdTitle: cpd.title, eventType: cpd.type || 'CPD',
+            teacherId: state.user.uid, teacherName: state.profile.fullName || state.user.displayName || 'Teacher',
+            teacherEmail: state.user.email, attendedAt: serverTimestamp(), state: 'rsvp'
+          });
+          toast('Attendance confirmed!', 'success');
+        };
+      });
+      document.querySelectorAll('[data-excuse-event]').forEach(btn => {
+        btn.onclick = async () => {
+          const cpd = state.cpds.find(c => c.id === btn.dataset.excuseEvent);
+          if (!cpd) return;
+          const reason = prompt(`Why are you requesting an excuse for "${cpd.title}"?`, 'Official duty / Class duty / Sick');
+          if (reason === null) return;
+          const existing = state.myAttendances.find(a => a.cpdId === cpd.id);
+          if (existing) {
+            await updateDoc(doc(db, 'attendance', existing.id), { state: 'excused', excuseReason: reason.trim() || 'Excused' });
+          } else {
+            await addDoc(collection(db, 'attendance'), {
+              cpdId: cpd.id, cpdTitle: cpd.title, eventType: cpd.type || 'CPD',
+              teacherId: state.user.uid, teacherName: state.profile.fullName || state.user.displayName || 'Teacher',
+              teacherEmail: state.user.email, attendedAt: serverTimestamp(),
+              excuseReason: reason.trim() || 'Excused', state: 'excused'
+            });
+          }
+          toast('Excuse submitted to Admin.', 'info');
+        };
       });
     }
 
@@ -832,28 +945,22 @@
       let m = document.getElementById('gps-verify-modal');
       if (m) m.remove();
       m = document.createElement('div');
-      m.id = 'gps-verify-modal';
-      m.className = 'modal-overlay';
+      m.id = 'gps-verify-modal'; m.className = 'modal-overlay';
       m.innerHTML = `<div class="modal-box">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;">
           <span class="badge" style="background:${meta.bg};color:${meta.color};border:1px solid ${meta.border};">${meta.icon} ${meta.label}</span>
           <button id="geo-close-x" style="color:#94a3b8;font-size:18px;padding:4px 8px;">✕</button>
         </div>
         <h2 style="margin:0 0 4px;font-size:19px;">${mode === 'attend' ? 'Attend Event — GPS Check' : 'End Event — GPS Check'}</h2>
-        <p style="font-size:12.5px;color:#94a3b8;margin:0 0 12px;">${escapeHtml(cpd.title)} · Must be within <strong>${radius}m</strong> of GS St Etienne venue.</p>
-
+        <p style="font-size:12.5px;color:#94a3b8;margin:0 0 12px;">${escapeHtml(cpd.title)} · Must be within <strong>${radius}m</strong> of ${escapeHtml(cpd.venueName || 'the event venue')}.</p>
         <div id="geo-status-box" class="geo-status-box wait">
           <span class="spin" style="width:16px;height:16px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;display:inline-block;"></span>
           <span>Locating your live GPS position…</span>
         </div>
-
         <div id="geo-verify-map"></div>
-
         <div style="display:flex;gap:10px;margin-top:12px;">
           <button class="btn btn-ghost" id="geo-cancel-btn">Cancel</button>
-          <button class="btn ${mode === 'attend' ? 'btn-primary' : 'btn-amber'}" id="geo-confirm-btn" disabled>
-            ${mode === 'attend' ? 'Waiting for GPS…' : 'Waiting for GPS…'}
-          </button>
+          <button class="btn ${mode === 'attend' ? 'btn-primary' : 'btn-amber'}" id="geo-confirm-btn" disabled>Waiting for GPS…</button>
         </div>
       </div>`;
       document.body.appendChild(m);
@@ -862,17 +969,13 @@
       document.getElementById('geo-close-x').onclick = closeGpsVerifyModal;
       document.getElementById('geo-cancel-btn').onclick = closeGpsVerifyModal;
 
-      // Initialize Satellite Geofence Map
-      let userMarker = null;
-      let latestPos = null;
+      let userMarker = null, latestPos = null;
       const mapEl = document.getElementById('geo-verify-map');
       if (mapEl && window.L) {
         const map = L.map(mapEl).setView([targetLat, targetLng], 17);
         addSatelliteBase(map);
         L.marker([targetLat, targetLng]).addTo(map).bindPopup(`<strong>${escapeHtml(cpd.venueName || 'Event Venue')}</strong>`).openPopup();
-        const circle = L.circle([targetLat, targetLng], {
-          radius, color: meta.color, fillColor: meta.color, fillOpacity: 0.22, weight: 2.5
-        }).addTo(map);
+        const circle = L.circle([targetLat, targetLng], { radius, color: meta.color, fillColor: meta.color, fillOpacity: 0.22, weight: 2.5 }).addTo(map);
         map.fitBounds(circle.getBounds(), { padding: [20, 20] });
         state.geoModalMap = map;
         setTimeout(() => map.invalidateSize(), 250);
@@ -880,8 +983,7 @@
 
       if (!navigator.geolocation) {
         const box = document.getElementById('geo-status-box');
-        box.className = 'geo-status-box far';
-        box.innerHTML = '❌ GPS geolocation is not supported on this browser.';
+        box.className = 'geo-status-box far'; box.innerHTML = '❌ GPS geolocation is not supported on this browser.';
         return;
       }
 
@@ -897,9 +999,7 @@
 
           if (state.geoModalMap) {
             if (!userMarker) {
-              userMarker = L.circleMarker([lat, lng], {
-                radius: 8, color: '#fff', weight: 2.5, fillColor: inside ? '#10b981' : '#f43f5e', fillOpacity: 1
-              }).addTo(state.geoModalMap).bindPopup('You are here');
+              userMarker = L.circleMarker([lat, lng], { radius: 8, color: '#fff', weight: 2.5, fillColor: inside ? '#10b981' : '#f43f5e', fillOpacity: 1 }).addTo(state.geoModalMap).bindPopup('You are here');
             } else {
               userMarker.setLatLng([lat, lng]);
               userMarker.setStyle({ fillColor: inside ? '#10b981' : '#f43f5e' });
@@ -908,12 +1008,12 @@
 
           if (inside) {
             statusBox.className = 'geo-status-box ok';
-            statusBox.innerHTML = `✅ Confirmed inside geofence (${Math.round(dist)}m from venue · ±${Math.round(pos.coords.accuracy)}m accuracy)`;
+            statusBox.innerHTML = `✅ Confirmed inside geofence (${Math.round(dist)}m from venue · ±${Math.round(pos.coords.accuracy)}m)`;
             confirmBtn.disabled = false;
             confirmBtn.textContent = mode === 'attend' ? '✓ Confirm & Attend Event' : '🏁 Confirm & End Event';
           } else {
             statusBox.className = 'geo-status-box far';
-            statusBox.innerHTML = `⚠️ You are ${Math.round(dist)}m away. Move within ${radius}m of GS St Etienne to ${mode === 'attend' ? 'attend' : 'end'}.`;
+            statusBox.innerHTML = `⚠️ You are ${Math.round(dist)}m away. Move within ${radius}m to ${mode === 'attend' ? 'attend' : 'end'}.`;
             confirmBtn.disabled = true;
             confirmBtn.textContent = `Move Closer (${Math.round(dist)}m / ${radius}m)`;
           }
@@ -932,41 +1032,28 @@
 
         try {
           if (mode === 'attend') {
-            const docRef = await addDoc(collection(db, 'attendance'), {
-              cpdId: cpd.id,
-              cpdTitle: cpd.title,
-              eventType: cpd.type || 'CPD',
-              teacherId: state.user.uid,
-              teacherName: state.profile.fullName || state.user.displayName || 'Teacher',
-              teacherEmail: state.user.email,
-              attendedAt: serverTimestamp(),
-              attendedDistanceMeters: latestPos.dist,
-              lat: latestPos.lat,
-              lng: latestPos.lng,
-              attendedLat: latestPos.lat,
-              attendedLng: latestPos.lng,
-              lastKnownLat: latestPos.lat,
-              lastKnownLng: latestPos.lng,
-              lastLocationAt: serverTimestamp(),
-              verified: true,
-              state: 'active'
-            });
-            state.liveLat = latestPos.lat;
-            state.liveLng = latestPos.lng;
-            state.liveDist = latestPos.dist;
-            state.liveLastSentAt = Date.now();
+            const existingRsvp = state.myAttendances.find(a => a.cpdId === cpd.id && a.state === 'rsvp');
+            const payload = {
+              cpdId: cpd.id, cpdTitle: cpd.title, eventType: cpd.type || 'CPD',
+              teacherId: state.user.uid, teacherName: state.profile.fullName || state.user.displayName || 'Teacher',
+              teacherEmail: state.user.email, attendedAt: serverTimestamp(), attendedDistanceMeters: latestPos.dist,
+              lat: latestPos.lat, lng: latestPos.lng, attendedLat: latestPos.lat, attendedLng: latestPos.lng,
+              lastKnownLat: latestPos.lat, lastKnownLng: latestPos.lng, lastLocationAt: serverTimestamp(),
+              liveDistanceMeters: latestPos.dist, isInsideGeofence: true, verified: true, state: 'active'
+            };
+            if (existingRsvp) await updateDoc(doc(db, 'attendance', existingRsvp.id), payload);
+            else await addDoc(collection(db, 'attendance'), payload);
+
+            state.liveLastLat = latestPos.lat; state.liveLastLng = latestPos.lng;
+            state.liveDist = latestPos.dist; state.liveLastSentAt = Date.now();
             toast(`✅ Checked into ${cpd.title}! Live GPS tracking started.`, 'success');
           } else {
             await updateDoc(doc(db, 'attendance', attId), {
-              endedAt: serverTimestamp(),
-              endedDistanceMeters: latestPos.dist,
-              endedLat: latestPos.lat,
-              endedLng: latestPos.lng,
-              lastKnownLat: latestPos.lat,
-              lastKnownLng: latestPos.lng,
-              lastLocationAt: serverTimestamp(),
-              endVerified: true,
-              state: 'ended'
+              endedAt: serverTimestamp(), endedDistanceMeters: latestPos.dist,
+              endedLat: latestPos.lat, endedLng: latestPos.lng,
+              lastKnownLat: latestPos.lat, lastKnownLng: latestPos.lng,
+              lastLocationAt: serverTimestamp(), liveDistanceMeters: latestPos.dist,
+              endVerified: true, state: 'ended'
             });
             toast(`🏁 Event ended & verified at ${Math.round(latestPos.dist)}m!`, 'success');
           }
@@ -981,50 +1068,21 @@
       };
     }
 
-    /* ==================== HOME TAB (TEACHER ANALYTICS + DONUT CHARTS) ==================== */
+    /* ==================== HOME TAB (CLEAN REAL INFO — NO FAKE ANALYTICS OR PIE CHARTS) ==================== */
     function renderTeacherHome() {
       const firstName = (state.profile?.fullName || state.user?.displayName || 'Teacher').split(' ')[0];
-      const ongoing = state.cpds.filter(c => cpdStatus(c) === 'ongoing');
-      const upcoming = state.cpds.filter(c => cpdStatus(c) === 'upcoming').slice(0, 3);
-      const ended = state.cpds.filter(c => cpdStatus(c) === 'ended');
+      const invited = state.cpds.filter(isInvitedToEvent);
+      const ongoing = invited.filter(c => cpdStatus(c) === 'ongoing');
+      const upcoming = invited.filter(c => cpdStatus(c) === 'upcoming').slice(0, 4);
 
       const activeAtt = state.myAttendances.find(a => a.state === 'active');
-      const verifiedCount = state.myAttendances.filter(a => a.verified).length;
-      const outsideCount = state.myAttendances.length - verifiedCount;
-      const missedCount = ended.filter(c => !state.myAttendances.some(a => a.cpdId === c.id)).length;
-      const verifyRate = state.myAttendances.length > 0 ? Math.round((verifiedCount / state.myAttendances.length) * 100) : 100;
-
-      // Current working week Mon-Fri lesson plan stats
-      const weekDays = getWorkingWeekDates(todayLocalDateKey());
-      const weekKeys = weekDays.map(d => dateKeyOf(d));
-      const lpSubmittedWeek = weekKeys.filter(dk => state.myLessonPlans.some(p => p.date === dk)).length;
-      const lpPendingWeek = 5 - lpSubmittedWeek;
-      const lpPct = Math.round((lpSubmittedWeek / 5) * 100);
-
-      const donutAtt = renderDonutChart({
-        title: 'My Event Attendance', pill: `${state.myAttendances.length} attended`,
-        slices: [
-          { label: 'Verified On-Site', value: verifiedCount, color: '#10b981' },
-          { label: 'Outside Radius', value: outsideCount, color: '#f59e0b' },
-          { label: 'Missed Events', value: missedCount, color: '#f43f5e' }
-        ],
-        centerValue: `${verifyRate}%`, centerLabel: 'On-Site'
-      });
-
-      const donutLessons = renderDonutChart({
-        title: 'This Week Plans (Mon–Fri)', pill: `${lpSubmittedWeek}/5 days`,
-        slices: [
-          { label: 'Submitted', value: lpSubmittedWeek, color: '#00ffcc' },
-          { label: 'Remaining / Pending', value: lpPendingWeek, color: '#a855f7' }
-        ],
-        centerValue: `${lpPct}%`, centerLabel: 'Week'
-      });
+      const attendedCount = state.myAttendances.filter(a => a.state === 'active' || a.state === 'ended').length;
 
       const activeBanner = activeAtt ? `
         <div class="live-tracking-banner">
           <div>
             <div style="font-size:12px;font-weight:900;color:#34d399;">📡 Live Tracking Active · ${escapeHtml(activeAtt.cpdTitle)}</div>
-            <div style="font-size:11px;color:#cbd5e1;margin-top:2px;">Your live location is visible to GS St Etienne Admin until you End Event.</div>
+            <div style="font-size:11px;color:#cbd5e1;margin-top:2px;">Your live location is shared with GS St Etienne Admin until you End Event.</div>
           </div>
           <button class="btn btn-amber" style="width:auto;padding:9px 14px;min-height:auto;font-size:12px;" data-end-event="${activeAtt.cpdId}" data-att-id="${activeAtt.id}">🏁 End Event</button>
         </div>` : '';
@@ -1037,7 +1095,7 @@
           <div class="greet-emoji">👋</div>
           <div class="greet-text">
             <h2>Hello, ${escapeHtml(firstName)}</h2>
-            <p>Track your events, live GPS attendance, and Mon–Fri lesson plans.</p>
+            <p>${state.profile?.category ? escapeHtml(state.profile.category) + ' Section · ' : ''}GS St Etienne Teacher Portal</p>
           </div>
         </div>
 
@@ -1045,42 +1103,32 @@
 
         <div class="t-stat-grid">
           <div class="t-stat" style="--sc:#10b981">
-            <div class="top"><div class="lbl">Live Events</div><span>🟢</span></div>
+            <div class="lbl">Live Events</div>
             <div class="val" style="color:#34d399">${ongoing.length}</div>
             <div class="sub-lbl">${upcoming.length} upcoming</div>
           </div>
           <div class="t-stat" style="--sc:#38bdf8">
-            <div class="top"><div class="lbl">Attended</div><span>🎓</span></div>
-            <div class="val" style="color:#38bdf8">${state.myAttendances.length}</div>
-            <div class="sub-lbl">${verifyRate}% GPS verified</div>
+            <div class="lbl">Attended</div>
+            <div class="val" style="color:#38bdf8">${attendedCount}</div>
+            <div class="sub-lbl">School events</div>
           </div>
           <div class="t-stat" style="--sc:#a855f7">
-            <div class="top"><div class="lbl">Week Plans</div><span>📘</span></div>
-            <div class="val" style="color:#c4b5fd">${lpSubmittedWeek}/5</div>
-            <div class="sub-lbl">Mon–Fri working days</div>
+            <div class="lbl">Lesson Plans</div>
+            <div class="val" style="color:#c4b5fd">${state.myLessonPlans.length}</div>
+            <div class="sub-lbl">Total uploaded</div>
           </div>
-          <div class="t-stat" style="--sc:#f59e0b">
-            <div class="top"><div class="lbl">Total Plans</div><span>🗂️</span></div>
-            <div class="val" style="color:#fbbf24">${state.myLessonPlans.length}</div>
-            <div class="sub-lbl">All submissions</div>
-          </div>
-        </div>
-
-        <div class="analytics-grid">
-          ${donutAtt}
-          ${donutLessons}
         </div>
 
         ${ongoingCards ? `<div class="section-title" style="color:#34d399;">● Live Events Right Now</div>${ongoingCards}` : ''}
         <div class="section-title">Upcoming Events</div>
-        ${upcomingCards || `<div class="empty"><strong>No upcoming events scheduled</strong><span>When the admin publishes an event, it will appear here.</span></div>`}
+        ${upcomingCards || `<div class="empty"><strong>No upcoming events scheduled</strong><span>You'll get a bell notification when a new event is published.</span></div>`}
       `;
     }
 
     /* ==================== EVENTS TAB ==================== */
     function renderTeacherSessions() {
       const f = state.eventFilter;
-      let list = state.cpds.slice().sort((a, b) => (toDate(b.startTime)?.getTime() || 0) - (toDate(a.startTime)?.getTime() || 0));
+      let list = state.cpds.filter(isInvitedToEvent).sort((a, b) => (toDate(b.startTime)?.getTime() || 0) - (toDate(a.startTime)?.getTime() || 0));
       if (f !== 'all') list = list.filter(c => cpdStatus(c) === f);
 
       const cards = list.map(c => renderEventCard(c)).join('');
@@ -1100,13 +1148,10 @@
       const daysInMonth = new Date(y, m + 1, 0).getDate();
       const todayKey = todayLocalDateKey();
 
-      // Build Mon-Fri rows only
       const planMap = new Map();
       state.myLessonPlans.forEach(p => { if (p.date) planMap.set(p.date, p); });
 
-      let cells = '';
-      // Find first working day's column offset (Mon=0..Fri=4)
-      let firstWorkingCol = null;
+      let cells = '', firstWorkingCol = null;
       for (let d = 1; d <= daysInMonth; d++) {
         const dt = new Date(y, m, d);
         const dow = dt.getDay();
@@ -1120,8 +1165,8 @@
           const isToday = dk === todayKey;
           const isSelected = dk === state.lpSelectedDate;
           const isPast = dk < todayKey;
-          let statusCls = hasPlan ? 'submitted' : (isPast ? 'missed' : 'upcoming');
-          let tagText = hasPlan ? '✓ Done' : (isToday ? 'Today' : isPast ? 'Missing' : 'Open');
+          const statusCls = hasPlan ? 'submitted' : (isPast ? 'missed' : 'upcoming');
+          const tagText = hasPlan ? '✓ Done' : (isToday ? 'Today' : isPast ? 'Missing' : 'Open');
           cells += `<div class="cal-day ${statusCls} ${isToday ? 'today' : ''} ${isSelected ? 'selected' : ''}" data-lp-date="${dk}">
             <span class="num">${d}</span>
             <span class="tag">${tagText}</span>
@@ -1154,15 +1199,14 @@
     function renderTeacherLessonPlans() {
       const selDate = state.lpSelectedDate;
       const activePlan = state.myLessonPlans.find(p => p.date === selDate);
-      const selObj = new Date(selDate + 'T00:00:00');
-      const selLabel = selObj.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+      const selLabel = new Date(selDate + 'T00:00:00').toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
       const workingOk = isWorkingDay(selDate);
 
       let detailHtml = '';
       if (!workingOk) {
         detailHtml = `<div class="form-card" style="text-align:center;">
           <h2>Weekend Day</h2>
-          <p class="sub">Lesson plans are submitted for Monday–Friday working days only. Please pick a weekday on the calendar above.</p>
+          <p class="sub">Lesson plans are submitted for Monday–Friday working days only. Please pick a weekday above.</p>
         </div>`;
       } else if (activePlan) {
         detailHtml = `
@@ -1193,7 +1237,7 @@
           </div>`;
       }
 
-      const recentPlans = state.myLessonPlans.slice().sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 6);
+      const recentPlans = state.myLessonPlans.slice().sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 8);
       const recentListHtml = recentPlans.length ? `
         <div class="section-title">My Submitted Lesson Plans (${state.myLessonPlans.length})</div>
         ${recentPlans.map(p => `<div class="a-session-card" style="--ev-c:#10b981;">
@@ -1229,11 +1273,8 @@
         renderTeacher();
       };
       document.getElementById('lp-cal-today').onclick = () => {
-        const now = new Date();
-        state.lpCalYear = now.getFullYear();
-        state.lpCalMonth = now.getMonth();
-        state.lpSelectedDate = nearestWorkingDayKey(todayLocalDateKey());
-        renderTeacher();
+        const now = new Date(); state.lpCalYear = now.getFullYear(); state.lpCalMonth = now.getMonth();
+        state.lpSelectedDate = nearestWorkingDayKey(todayLocalDateKey()); renderTeacher();
       };
 
       document.querySelectorAll('[data-lp-date]').forEach(el => {
@@ -1264,8 +1305,7 @@
           uploadBtn.innerHTML = `<span class="spin" style="width:16px;height:16px;border:2px solid #0a0f1e;border-top-color:transparent;border-radius:50%;display:inline-block"></span> Uploading…`;
           try {
             const fd = new FormData();
-            fd.append('file', selectedFile);
-            fd.append('upload_preset', CLOUDINARY_PRESET);
+            fd.append('file', selectedFile); fd.append('upload_preset', CLOUDINARY_PRESET);
             fd.append('public_id', `lesson_plans/${state.user.uid}/${state.lpSelectedDate}_${Date.now()}`);
             const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD}/auto/upload`, { method: 'POST', body: fd });
             if (!res.ok) { const err = await res.json(); throw new Error(err.error?.message || 'Upload failed'); }
@@ -1274,6 +1314,7 @@
             await addDoc(collection(db, 'lesson_plans'), {
               teacherId: state.user.uid,
               teacherName: state.profile.fullName || state.user.displayName || 'Teacher',
+              teacherEmail: state.user.email || '',
               date: state.lpSelectedDate,
               fileName: selectedFile.name,
               fileUrl: data.secure_url,
@@ -1283,43 +1324,31 @@
             renderTeacher();
           } catch (err) {
             toast('Upload failed: ' + err.message, 'error');
-            uploadBtn.disabled = false;
-            uploadBtn.textContent = '🚀 Upload Plan';
+            uploadBtn.disabled = false; uploadBtn.textContent = '🚀 Upload Plan';
           }
         };
       }
 
       const btnReupload = document.getElementById('btn-reupload');
-      if (btnReupload) {
-        btnReupload.onclick = async () => {
-          const old = state.myLessonPlans.find(p => p.date === state.lpSelectedDate);
-          if (old && confirm('Replace this submitted lesson plan?')) {
-            await deleteDoc(doc(db, 'lesson_plans', old.id));
-            renderTeacher();
-          }
-        };
-      }
+      if (btnReupload) btnReupload.onclick = async () => {
+        const old = state.myLessonPlans.find(p => p.date === state.lpSelectedDate);
+        if (old && confirm('Replace this submitted lesson plan?')) { await deleteDoc(doc(db, 'lesson_plans', old.id)); renderTeacher(); }
+      };
 
       const btnPreview = document.getElementById('btn-preview-plan');
-      if (btnPreview) {
-        btnPreview.onclick = () => {
-          const p = state.myLessonPlans.find(x => x.date === state.lpSelectedDate);
-          if (p) openLessonPlanPreview(p);
-        };
-      }
+      if (btnPreview) btnPreview.onclick = () => {
+        const p = state.myLessonPlans.find(x => x.date === state.lpSelectedDate);
+        if (p) openLessonPlanPreview(p);
+      };
       document.querySelectorAll('[data-preview-id]').forEach(el => {
-        el.onclick = () => {
-          const p = state.myLessonPlans.find(x => x.id === el.dataset.previewId);
-          if (p) openLessonPlanPreview(p);
-        };
+        el.onclick = () => { const p = state.myLessonPlans.find(x => x.id === el.dataset.previewId); if (p) openLessonPlanPreview(p); };
       });
     }
 
     function ensureLessonPlanPreviewShell() {
       if (document.getElementById('lp-preview-modal')) return;
       const div = document.createElement('div');
-      div.id = 'lp-preview-modal';
-      div.className = 'lp-preview-modal';
+      div.id = 'lp-preview-modal'; div.className = 'lp-preview-modal';
       div.innerHTML = `<div class="lp-preview-container">
         <div class="lp-preview-header">
           <h3 id="lp-preview-title">Lesson Plan</h3>
@@ -1344,12 +1373,10 @@
 
     function openLessonPlanPreview(plan) {
       ensureLessonPlanPreviewShell();
-      const url = plan.fileUrl || '';
-      const name = plan.fileName || 'Lesson Plan';
+      const url = plan.fileUrl || '', name = plan.fileName || 'Lesson Plan';
       document.getElementById('lp-preview-title').textContent = `${plan.date || ''} — ${name}`;
       const dl = document.getElementById('lp-preview-download');
-      dl.href = url;
-      dl.setAttribute('download', name);
+      dl.href = url; dl.setAttribute('download', name);
       const body = document.getElementById('lp-preview-body');
       if (!url) body.innerHTML = `<div class="fallback">No file attached.</div>`;
       else if (/\.(png|jpe?g|gif|webp|bmp)$/i.test(name + url)) body.innerHTML = `<img src="${escapeHtml(url)}" alt="Lesson Plan" />`;
@@ -1366,10 +1393,7 @@
         <div class="chat-layout">
           <div class="chat-header">
             <div class="chat-avatar">GS</div>
-            <div class="chat-info">
-              <h3>GS Saint Etienne Admin</h3>
-              <p>Private Feedback Channel</p>
-            </div>
+            <div class="chat-info"><h3>GS Saint Etienne Admin</h3><p>Private Feedback Channel</p></div>
             <button class="chat-icon-btn" id="theme-toggle" style="margin-left:auto;" title="Change Chat Theme">🎨</button>
           </div>
           <div class="chat-messages" id="chat-messages-container">
@@ -1416,23 +1440,19 @@
       document.querySelectorAll('.ctx-chip').forEach(chip => {
         chip.onclick = () => {
           document.querySelectorAll('.ctx-chip').forEach(c => c.classList.remove('active'));
-          chip.classList.add('active');
-          state.chatContext = chip.dataset.ctx;
+          chip.classList.add('active'); state.chatContext = chip.dataset.ctx;
         };
       });
 
       const input = document.getElementById('chat-text-input');
       const sendBtn = document.getElementById('chat-send-btn');
       const micBtn = document.getElementById('chat-mic-btn');
-      if (input) {
-        input.oninput = () => {
-          input.style.height = 'auto';
-          input.style.height = input.scrollHeight + 'px';
-          const hasText = input.value.trim().length > 0;
-          sendBtn.style.display = hasText ? 'flex' : 'none';
-          micBtn.style.display = hasText ? 'none' : 'flex';
-        };
-      }
+      if (input) input.oninput = () => {
+        input.style.height = 'auto'; input.style.height = input.scrollHeight + 'px';
+        const hasText = input.value.trim().length > 0;
+        sendBtn.style.display = hasText ? 'flex' : 'none';
+        micBtn.style.display = hasText ? 'none' : 'flex';
+      };
 
       if (th) {
         state.activeFbThreadId = th.id;
@@ -1448,77 +1468,63 @@
             if (th.unreadByTeacher > 0) updateDoc(doc(db, 'feedback_threads', th.id), { unreadByTeacher: 0 }).catch(() => {});
             updateTeacherChatUI();
           });
-        } else {
-          updateTeacherChatUI();
-        }
+        } else updateTeacherChatUI();
       }
 
-      if (sendBtn) {
-        sendBtn.onclick = async () => {
-          const text = input.value.trim();
-          if (!text) return;
-          input.value = ''; input.style.height = 'auto';
-          sendBtn.style.display = 'none'; micBtn.style.display = 'flex';
-          await sendTeacherMessage({ text });
-        };
-      }
+      if (sendBtn) sendBtn.onclick = async () => {
+        const text = input.value.trim();
+        if (!text) return;
+        input.value = ''; input.style.height = 'auto'; sendBtn.style.display = 'none'; micBtn.style.display = 'flex';
+        await sendTeacherMessage({ text });
+      };
 
       const fileInput = document.getElementById('chat-file-input');
-      if (fileInput) {
-        fileInput.onchange = async (e) => {
-          const file = e.target.files[0];
-          if (!file) return;
-          if (file.size > 15 * 1024 * 1024) { toast('File too large (max 15MB).', 'warn'); fileInput.value = ''; return; }
-          toast('Uploading attachment…', 'info');
-          try {
+      if (fileInput) fileInput.onchange = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        if (file.size > 15 * 1024 * 1024) { toast('File too large (max 15MB).', 'warn'); fileInput.value = ''; return; }
+        toast('Uploading attachment…', 'info');
+        try {
+          const fd = new FormData();
+          fd.append('file', file); fd.append('upload_preset', CLOUDINARY_PRESET); fd.append('public_id', `chat/${state.user.uid}/${Date.now()}`);
+          const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD}/auto/upload`, { method: 'POST', body: fd });
+          if (!res.ok) throw new Error('Upload failed');
+          const data = await res.json();
+          await sendTeacherMessage({ text: 'Sent an attachment', attachmentUrl: data.secure_url, attachmentName: file.name, attachmentType: file.type });
+        } catch { toast('Failed to send file.', 'error'); }
+        finally { fileInput.value = ''; }
+      };
+
+      if (micBtn) micBtn.onclick = async () => {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          state.mediaRecorder = new MediaRecorder(stream);
+          state.audioChunks = []; state.recordingTime = 0;
+          state.mediaRecorder.ondataavailable = e => { if (e.data.size > 0) state.audioChunks.push(e.data); };
+          state.mediaRecorder.onstop = async () => {
+            stream.getTracks().forEach(t => t.stop());
+            const blob = new Blob(state.audioChunks, { type: 'audio/webm' });
+            if (!blob.size) return;
+            toast('Uploading voice message…', 'info');
             const fd = new FormData();
-            fd.append('file', file);
-            fd.append('upload_preset', CLOUDINARY_PRESET);
-            fd.append('public_id', `chat/${state.user.uid}/${Date.now()}`);
-            const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD}/auto/upload`, { method: 'POST', body: fd });
-            if (!res.ok) throw new Error('Upload failed');
-            const data = await res.json();
-            await sendTeacherMessage({ text: 'Sent an attachment', attachmentUrl: data.secure_url, attachmentName: file.name, attachmentType: file.type });
-          } catch { toast('Failed to send file.', 'error'); }
-          finally { fileInput.value = ''; }
-        };
-      }
+            fd.append('file', blob, 'voice_message.webm'); fd.append('upload_preset', CLOUDINARY_PRESET); fd.append('public_id', `chat_audio/${state.user.uid}/${Date.now()}`);
+            try {
+              const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD}/auto/upload`, { method: 'POST', body: fd });
+              const data = await res.json();
+              await sendTeacherMessage({ text: 'Sent a voice message', attachmentUrl: data.secure_url, attachmentName: 'Voice Message', attachmentType: 'audio/webm' });
+            } catch { toast('Voice upload failed.', 'error'); }
+          };
+          state.mediaRecorder.start();
+          document.getElementById('recording-overlay').classList.add('active');
+          clearInterval(state.recordingInterval);
+          state.recordingInterval = setInterval(() => {
+            state.recordingTime++;
+            document.getElementById('recording-timer').textContent = `${String(Math.floor(state.recordingTime / 60)).padStart(2, '0')}:${String(state.recordingTime % 60).padStart(2, '0')}`;
+          }, 1000);
+        } catch { toast('Microphone access denied.', 'error'); }
+      };
 
-      if (micBtn) {
-        micBtn.onclick = async () => {
-          try {
-            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-            state.mediaRecorder = new MediaRecorder(stream);
-            state.audioChunks = []; state.recordingTime = 0;
-            state.mediaRecorder.ondataavailable = e => { if (e.data.size > 0) state.audioChunks.push(e.data); };
-            state.mediaRecorder.onstop = async () => {
-              stream.getTracks().forEach(t => t.stop());
-              const blob = new Blob(state.audioChunks, { type: 'audio/webm' });
-              if (!blob.size) return;
-              toast('Uploading voice message…', 'info');
-              const fd = new FormData();
-              fd.append('file', blob, 'voice_message.webm');
-              fd.append('upload_preset', CLOUDINARY_PRESET);
-              fd.append('public_id', `chat_audio/${state.user.uid}/${Date.now()}`);
-              try {
-                const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD}/auto/upload`, { method: 'POST', body: fd });
-                const data = await res.json();
-                await sendTeacherMessage({ text: 'Sent a voice message', attachmentUrl: data.secure_url, attachmentName: 'Voice Message', attachmentType: 'audio/webm' });
-              } catch { toast('Voice upload failed.', 'error'); }
-            };
-            state.mediaRecorder.start();
-            document.getElementById('recording-overlay').classList.add('active');
-            clearInterval(state.recordingInterval);
-            state.recordingInterval = setInterval(() => {
-              state.recordingTime++;
-              document.getElementById('recording-timer').textContent = `${String(Math.floor(state.recordingTime / 60)).padStart(2, '0')}:${String(state.recordingTime % 60).padStart(2, '0')}`;
-            }, 1000);
-          } catch { toast('Microphone access denied.', 'error'); }
-        };
-      }
-
-      const recCancel = document.getElementById('rec-cancel');
-      const recSend = document.getElementById('rec-send');
+      const recCancel = document.getElementById('rec-cancel'), recSend = document.getElementById('rec-send');
       if (recCancel) recCancel.onclick = () => {
         if (state.mediaRecorder && state.mediaRecorder.state !== 'inactive') { state.mediaRecorder.onstop = null; state.mediaRecorder.stop(); }
         clearInterval(state.recordingInterval);
@@ -1535,21 +1541,14 @@
 
     async function sendTeacherMessage(payload) {
       let thId = state.activeFbThreadId;
-      const lastMsgText = payload.attachmentUrl
-        ? (payload.attachmentType?.startsWith('audio/') ? '🎤 Voice message' : '📎 Attachment')
-        : payload.text;
+      const lastMsgText = payload.attachmentUrl ? (payload.attachmentType?.startsWith('audio/') ? '🎤 Voice message' : '📎 Attachment') : payload.text;
 
       if (!thId) {
         const docRef = await addDoc(collection(db, 'feedback_threads'), {
-          teacherId: state.user.uid,
-          teacherName: state.profile.fullName || state.user.displayName || 'Teacher',
-          lastMessage: lastMsgText,
-          lastMessageAt: serverTimestamp(),
-          unreadByAdmin: 0,
-          unreadByTeacher: 0
+          teacherId: state.user.uid, teacherName: state.profile.fullName || state.user.displayName || 'Teacher',
+          lastMessage: lastMsgText, lastMessageAt: serverTimestamp(), unreadByAdmin: 0, unreadByTeacher: 0
         });
-        thId = docRef.id;
-        state.activeFbThreadId = thId;
+        thId = docRef.id; state.activeFbThreadId = thId;
         if (!state.subFbMsg) {
           state.subFbMsg = onSnapshot(query(collection(db, 'feedback_threads', thId, 'messages'), orderBy('createdAt', 'asc')), snap => {
             state.feedbackMessages = snap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -1559,28 +1558,16 @@
       }
 
       await addDoc(collection(db, 'feedback_threads', thId, 'messages'), {
-        ...payload,
-        lessonContext: state.chatContext,
-        senderId: state.user.uid,
-        senderRole: 'teacher',
-        createdAt: serverTimestamp(),
-        status: 'sent'
+        ...payload, lessonContext: state.chatContext, senderId: state.user.uid, senderRole: 'teacher', createdAt: serverTimestamp(), status: 'sent'
       });
 
-      await updateDoc(doc(db, 'feedback_threads', thId), {
-        lastMessage: lastMsgText,
-        lastMessageAt: serverTimestamp(),
-        unreadByAdmin: increment(1)
-      });
+      await updateDoc(doc(db, 'feedback_threads', thId), { lastMessage: lastMsgText, lastMessageAt: serverTimestamp(), unreadByAdmin: increment(1) });
     }
 
     function updateTeacherChatUI() {
       const container = document.getElementById('chat-messages-container');
       if (!container) return;
-      if (!state.feedbackMessages.length) {
-        container.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:13px;margin-top:20px;">Send a message to start the conversation.</div>`;
-        return;
-      }
+      if (!state.feedbackMessages.length) { container.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:13px;margin-top:20px;">Send a message to start the conversation.</div>`; return; }
       container.innerHTML = state.feedbackMessages.map(m => {
         const isMine = m.senderRole === 'teacher';
         const time = m.createdAt ? toDate(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
