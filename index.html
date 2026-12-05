@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#071B33" />
+  <title>GS St Etienne — Smart Attendance</title>
+
+  <link rel="icon" type="image/png" href="https://i.postimg.cc/XJfmJRy2/GS-St-Etienne-logo-transparent.png" />
+  <link rel="apple-touch-icon" href="https://i.postimg.cc/XJfmJRy2/GS-St-Etienne-logo-transparent.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <script type="importmap">
+    { "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
+  </script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; overflow-x: hidden; }
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      overflow-x: hidden;
+      width: 100%;
+    }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; }
+    a { color: inherit; text-decoration: none; }
+
+    /* ============ OCEAN BACKGROUND ============ */
+    .landing-canvas-fixed {
+      position: fixed; top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 1; pointer-events: none;
+    }
+    #ocean-canvas { display: block; width: 100%; height: 100%; }
+    #droplet-canvas { display: block; width: 100%; height: 100%; z-index: 2; }
+
+    /* ============ NAV ============ */
+    .nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 16px;
+      background: linear-gradient(to bottom, rgba(7,27,51,0.9) 0%, rgba(7,27,51,0) 100%);
+      transition: all 0.3s ease;
+    }
+    .nav.scrolled {
+      background: rgba(7, 27, 51, 0.98);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      padding: 10px 16px;
+    }
+    .nav-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .nav-logo { width: 34px; height: 34px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+    .nav-logo img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 2px 8px rgba(0, 217, 255, 0.4)); }
+    .nav-brand { font-size: 13px; font-weight: 700; letter-spacing: -0.02em; color: #F8FAFC; white-space: nowrap; }
+    .nav-brand span {
+      background: linear-gradient(135deg, #00D9FF, #10B981);
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .nav-links { display: none; align-items: center; gap: 4px; margin-left: 24px; }
+    .nav-links a { padding: 8px 14px; border-radius: 8px; color: rgba(248, 250, 252, 0.75); font-size: 13px; font-weight: 500; transition: all 0.2s ease; }
+    .nav-links a:hover { color: #F8FAFC; background: rgba(255, 255, 255, 0.08); }
+    .nav-right { display: flex; align-items: center; gap: 10px; }
+    .nav-cta {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 14px; border-radius: 10px;
+      background: #F8FAFC; color: #071B33;
+      font-size: 12px; font-weight: 700;
+      box-shadow: 0 4px 16px rgba(0, 217, 255, 0.25);
+      transition: all 0.2s ease; white-space: nowrap;
+    }
+    .nav-cta.dashboard-mode { background: linear-gradient(135deg, #00D9FF, #10B981); color: #071B33; }
+    .nav-cta svg { flex-shrink: 0; }
+    .mobile-menu-btn { display: block; color: #F8FAFC; font-size: 24px; padding: 4px; line-height: 1; }
+
+    .mobile-menu {
+      position: fixed; inset: 0;
+      background: rgba(7, 27, 51, 0.98);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      z-index: 999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px;
+      opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+    }
+    .mobile-menu.open { opacity: 1; pointer-events: auto; }
+    .mobile-menu a { color: #F8FAFC; font-size: 20px; font-weight: 600; transition: color 0.2s; }
+    .mobile-menu a:hover { color: #00D9FF; }
+    .mobile-close-btn { position: absolute; top: 24px; right: 24px; color: #F8FAFC; font-size: 28px; }
+
+    /* ============ CONTENT ============ */
+    .landing-scroll { position: relative; z-index: 3; pointer-events: none; }
+    .section {
+      position: relative; min-height: 100vh; width: 100%;
+      display: flex; align-items: center; justify-content: center;
+      padding: 80px 16px; pointer-events: auto;
+    }
+    .section-inner { max-width: 1100px; width: 100%; text-align: center; color: #F8FAFC; }
+
+    .hero-logo { width: 80px; height: 80px; margin: 0 auto 24px; filter: drop-shadow(0 12px 40px rgba(0, 217, 255, 0.5)); }
+    .hero-logo img { width: 100%; height: 100%; object-fit: contain; }
+    .hero-h1 {
+      font-size: clamp(28px, 8vw, 64px); font-weight: 800; line-height: 1.15;
+      letter-spacing: -0.02em; margin: 0 0 16px;
+      text-shadow: 0 4px 40px rgba(0, 0, 0, 0.5);
+      color: #F8FAFC; word-break: break-word;
+    }
+    .hero-h1 span.accent {
+      background: linear-gradient(135deg, #00D9FF 0%, #10B981 100%);
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero-sub {
+      font-size: 15px; color: rgba(248, 250, 252, 0.85);
+      line-height: 1.6; margin: 0 auto;
+      font-weight: 400; max-width: 620px;
+      text-shadow: 0 2px 20px rgba(0, 0, 0, 0.6);
+    }
+
+    .section-h2 {
+      font-size: clamp(24px, 6vw, 48px); font-weight: 800; line-height: 1.15;
+      letter-spacing: -0.02em; margin: 0 0 16px;
+      text-shadow: 0 4px 40px rgba(0, 0, 0, 0.6);
+      color: #F8FAFC; word-break: break-word;
+    }
+    .section-h2 .accent {
+      background: linear-gradient(135deg, #00D9FF 0%, #10B981 100%);
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .section-sub {
+      font-size: 14px; color: rgba(248, 250, 252, 0.75);
+      line-height: 1.6; margin: 0 auto 32px;
+      max-width: 640px; text-shadow: 0 2px 16px rgba(0, 0, 0, 0.5);
+    }
+    .section-label {
+      font-size: 11px; text-transform: uppercase; letter-spacing: 0.15em;
+      color: #00D9FF; font-weight: 700; margin-bottom: 12px;
+    }
+
+    /* Benefits */
+    .benefits-grid { display: grid; grid-template-columns: 1fr; gap: 16px; margin: 0 auto; }
+    .benefit-card {
+      padding: 20px; border-radius: 20px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(24px);
+      text-align: left; color: #F8FAFC;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+    }
+    .benefit-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: rgba(0, 217, 255, 0.15);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 14px; color: #00D9FF;
+    }
+    .benefit-title { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+    .benefit-text { font-size: 13px; color: rgba(248, 250, 252, 0.7); line-height: 1.6; }
+
+    /* Founder */
+    .founder-card {
+      max-width: 820px; margin: 0 auto;
+      padding: 24px 20px; border-radius: 24px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(24px);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+    }
+    .founder-avatar { width: 90px; height: 115px; margin-bottom: 16px; display: flex; align-items: center; justify-content: center; }
+    .founder-avatar img { max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 8px 20px rgba(0, 217, 255, 0.25)); }
+    .founder-name { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+    .founder-role { font-size: 12px; color: #00D9FF; font-weight: 600; margin-bottom: 20px; }
+    .founder-quote {
+      font-size: 14px; color: rgba(248, 250, 252, 0.85); line-height: 1.7;
+      margin: 0 0 16px; font-style: italic;
+      border-left: 3px solid rgba(0, 217, 255, 0.5);
+      padding-left: 16px; text-align: left;
+    }
+    .founder-body { font-size: 13px; color: rgba(248, 250, 252, 0.75); line-height: 1.7; text-align: left; }
+
+    /* Developers */
+    .dev-grid { display: grid; grid-template-columns: 1fr; gap: 20px; max-width: 800px; margin: 0 auto; }
+    .dev-card {
+      padding: 24px 20px; border-radius: 24px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(24px); text-align: center; color: #F8FAFC;
+    }
+    .dev-photo { width: 90px; height: 90px; border-radius: 50%; margin: 0 auto 16px; overflow: hidden; border: 3px solid rgba(0, 217, 255, 0.4); }
+    .dev-photo img { width: 100%; height: 100%; object-fit: cover; }
+    .dev-name { font-size: 17px; font-weight: 800; margin-bottom: 4px; }
+    .dev-role { font-size: 11px; color: #00D9FF; font-weight: 600; margin-bottom: 12px; }
+    .dev-bio { font-size: 13px; color: rgba(248, 250, 252, 0.7); line-height: 1.6; margin-bottom: 16px; }
+    .dev-link {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 16px; border-radius: 10px;
+      background: rgba(0, 217, 255, 0.15);
+      border: 1px solid rgba(0, 217, 255, 0.3);
+      color: #00D9FF; font-size: 12px; font-weight: 600;
+    }
+
+    /* Contact */
+    .contact-grid { display: grid; grid-template-columns: 1fr; gap: 16px; max-width: 800px; margin: 0 auto; }
+    .contact-card {
+      padding: 20px; border-radius: 16px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(24px);
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+    }
+    .contact-icon {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: rgba(0, 217, 255, 0.15);
+      display: flex; align-items: center; justify-content: center; color: #00D9FF;
+    }
+    .contact-text { font-size: 13px; font-weight: 500; color: #F8FAFC; text-align: center; word-break: break-word; }
+
+    /* Footer */
+    .footer {
+      position: relative; z-index: 4;
+      padding: 40px 16px 24px;
+      background: rgba(7, 27, 51, 0.98);
+      backdrop-filter: blur(20px);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      color: #F8FAFC;
+    }
+    .footer-top {
+      max-width: 1200px; margin: 0 auto;
+      display: grid; grid-template-columns: 1fr; gap: 32px; text-align: center;
+    }
+    .footer-brand-col { display: flex; flex-direction: column; align-items: center; }
+    .footer-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .footer-logo img { width: 36px; height: 36px; object-fit: contain; }
+    .footer-logo-text { font-size: 18px; font-weight: 800; }
+    .footer-logo-text span {
+      background: linear-gradient(135deg, #00D9FF, #10B981);
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .footer-desc { font-size: 13px; color: rgba(248, 250, 252, 0.6); line-height: 1.6; max-width: 340px; }
+    .footer-heading {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase; color: rgba(248, 250, 252, 0.4); margin-bottom: 16px;
+    }
+    .footer-links-list { display: flex; flex-direction: column; gap: 10px; }
+    .footer-links-list a { font-size: 13px; color: rgba(248, 250, 252, 0.75); }
+    .footer-contact-item { display: flex; flex-direction: column; margin-bottom: 12px; }
+    .footer-contact-label { font-size: 10px; text-transform: uppercase; color: rgba(248, 250, 252, 0.4); margin-bottom: 2px; }
+    .footer-contact-value { font-size: 13px; color: #F8FAFC; word-break: break-word; }
+    .footer-bottom {
+      max-width: 1200px; margin: 32px auto 0; padding-top: 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center;
+    }
+    .footer-copy { font-size: 12px; color: rgba(248, 250, 252, 0.5); }
+    .footer-lab {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 12px; font-weight: 600; color: #F8FAFC;
+      padding: 8px 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px;
+    }
+    .footer-lab img { width: 16px; height: 16px; }
+
+    /* Scroll hint */
+    .scroll-hint {
+      position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%);
+      color: rgba(248, 250, 252, 0.6);
+      font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      animation: floatDown 2s ease-in-out infinite;
+    }
+    @keyframes floatDown {
+      0%, 100% { transform: translate(-50%, 0); opacity: 0.6; }
+      50% { transform: translate(-50%, 6px); opacity: 1; }
+    }
+
+    /* ============ AUTH MODAL ============ */
+    .auth-modal {
+      position: fixed; inset: 0; z-index: 2000;
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .auth-modal.open { opacity: 1; pointer-events: auto; }
+    .auth-modal-backdrop {
+      position: absolute; inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    }
+    .auth-modal-card {
+      position: relative; z-index: 1;
+      width: 100%; max-width: 400px;
+      background: rgba(15, 23, 42, 0.98);
+      border: 1px solid rgba(0, 255, 204, 0.22);
+      border-radius: 22px;
+      padding: 28px 24px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+      color: #e2e8f0;
+      transform: translateY(16px) scale(0.98);
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      max-height: calc(100vh - 40px); overflow-y: auto;
+    }
+    .auth-modal.open .auth-modal-card { transform: translateY(0) scale(1); }
+    .auth-modal-close {
+      position: absolute; top: 12px; right: 12px;
+      width: 36px; height: 36px; border-radius: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      color: #94a3b8; font-size: 18px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .auth-modal-close:hover { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+    .auth-modal-logo { width: 64px; height: 64px; object-fit: contain; display: block; margin: 0 auto 14px; filter: drop-shadow(0 0 16px rgba(0, 255, 204, 0.5)); }
+    .auth-modal-card h2 { font-size: 20px; font-weight: 900; color: #fff; margin: 0 0 6px; text-align: center; letter-spacing: -0.02em; }
+    .auth-modal-sub { font-size: 13px; color: #94a3b8; margin: 0 0 20px; text-align: center; }
+    .auth-field { margin-bottom: 12px; }
+    .auth-field label { display: block; font-size: 11px; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+    .auth-field input {
+      width: 100%; padding: 13px 14px; border-radius: 11px;
+      border: 1px solid rgba(148,163,184,0.25);
+      background: rgba(2, 6, 23, 0.6);
+      color: #e2e8f0; font-size: 14px;
+    }
+    .auth-field input:focus { outline: none; border-color: #00ffcc; box-shadow: 0 0 0 3px rgba(0,255,204,0.15); }
+    .auth-field input::placeholder { color: #475569; }
+    .auth-forgot { display: block; text-align: right; font-size: 12px; font-weight: 700; color: #00ffcc; margin: 4px 0 16px; }
+    .auth-btn {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      width: 100%; padding: 13px 18px; border-radius: 12px;
+      font-size: 14px; font-weight: 800; min-height: 46px;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+    .auth-btn:active:not(:disabled) { transform: scale(0.98); }
+    .auth-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .auth-btn-primary { background: linear-gradient(135deg, #00ffcc, #0088ff); color: #0a0f1e; box-shadow: 0 6px 20px rgba(0,255,204,0.3); }
+    .auth-btn-google { background: #fff; color: #1f2937; }
+    .auth-divider { display: flex; align-items: center; gap: 10px; margin: 16px 0; color: #64748b; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; }
+    .auth-divider::before, .auth-divider::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(148,163,184,0.3), transparent); }
+
+    /* Toasts */
+    #toast-root {
+      position: fixed; bottom: 20px; right: 16px; z-index: 9999;
+      display: flex; flex-direction: column; gap: 10px; align-items: flex-end;
+      pointer-events: none;
+    }
+    .toast {
+      padding: 12px 16px; border-radius: 12px;
+      font-size: 13px; font-weight: 600; max-width: 320px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      color: #fff;
+    }
+    .toast.success { background: linear-gradient(135deg, #10b981, #059669); }
+    .toast.error   { background: linear-gradient(135deg, #ef4444, #dc2626); }
+    .toast.warn    { background: linear-gradient(135deg, #f59e0b, #d97706); }
+    .spin { animation: spin 0.9s linear infinite; display: inline-block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Desktop */
+    @media (min-width: 768px) {
+      .nav { padding: 16px 28px; }
+      .nav-links { display: flex; }
+      .mobile-menu-btn { display: none; }
+      .nav-cta { padding: 10px 20px; font-size: 13px; }
+      .section { padding: 100px 24px; }
+      .hero-logo { width: 110px; height: 110px; }
+      .hero-h1 { font-size: clamp(32px, 6vw, 72px); }
+      .hero-sub { font-size: 20px; max-width: 680px; }
+      .section-sub { font-size: 17px; max-width: 680px; }
+      .benefits-grid { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+      .benefit-card { padding: 24px; }
+      .founder-card { padding: 36px 32px; text-align: left; align-items: flex-start; flex-direction: row; }
+      .founder-avatar { width: 110px; height: 140px; margin-bottom: 0; margin-right: 20px; flex-shrink: 0; }
+      .founder-content { flex: 1; }
+      .dev-grid { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+      .dev-card { padding: 32px 24px; }
+      .dev-photo { width: 110px; height: 110px; }
+      .contact-grid { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+      .footer { padding: 60px 24px 30px; }
+      .footer-top { grid-template-columns: 2fr 1fr 1fr; text-align: left; gap: 40px; }
+      .footer-brand-col { align-items: flex-start; }
+      .footer-logo img { width: 40px; height: 40px; }
+      .footer-logo-text { font-size: 20px; }
+      .footer-bottom { flex-direction: row; justify-content: space-between; text-align: left; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="ocean-canvas" class="landing-canvas-fixed"></canvas>
+  <canvas id="droplet-canvas" class="landing-canvas-fixed" style="pointer-events:none"></canvas>
+
+  <div id="app"></div>
+  <div id="toast-root"></div>
+
+  <!-- Auth Modal -->
+  <div class="auth-modal" id="auth-modal">
+    <div class="auth-modal-backdrop" id="auth-backdrop"></div>
+    <div class="auth-modal-card">
+      <button class="auth-modal-close" id="auth-close">✕</button>
+      <img src="https://i.postimg.cc/XJfmJRy2/GS-St-Etienne-logo-transparent.png" alt="GS St Etienne" class="auth-modal-logo" />
+      <h2>Welcome Back</h2>
+      <p class="auth-modal-sub">Sign in to GS St Etienne Smart Attendance</p>
+
+      <form id="auth-form">
+        <div class="auth-field">
+          <label for="signin-email">Email</label>
+          <input type="email" id="signin-email" placeholder="you@gsstetienne.rw" required autocomplete="email" />
+        </div>
+        <div class="auth-field">
+          <label for="signin-password">Password</label>
+          <input type="password" id="signin-password" placeholder="Enter your password" required autocomplete="current-password" minlength="6" />
+        </div>
+        <a href="#" class="auth-forgot" id="auth-forgot">Forgot password?</a>
+        <button type="submit" class="auth-btn auth-btn-primary" id="auth-submit">Sign In</button>
+      </form>
+
+      <div class="auth-divider">or</div>
+
+      <button type="button" class="auth-btn auth-btn-google" id="auth-google">
+        <svg width="18" height="18" viewBox="0 0 48 48">
+          <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3c-1.6 4.6-6 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.2-.1-2.4-.4-3.5z"/>
+          <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
+          <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2c-2 1.5-4.5 2.4-7.2 2.4-5.2 0-9.6-3.4-11.2-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
+          <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.2 5.7l6.2 5.2c-.4.4 6.7-4.9 6.7-14.9 0-1.2-.1-2.4-.4-3.5z"/>
+        </svg>
+        Continue with Google
+      </button>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+    import { getAnalytics } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-analytics.js';
+    import {
+      getAuth, onAuthStateChanged, signInWithPopup, signInWithRedirect,
+      getRedirectResult, GoogleAuthProvider, signInWithEmailAndPassword,
+      sendPasswordResetEmail, signOut,
+      setPersistence, browserLocalPersistence
+    } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+    import { getFirestore, doc, getDoc } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+
+    /* ============ FIREBASE — GS ST ETIENNE ============ */
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyD9hgZq3oQIJwq1qEVz9odc2T06Ym7tUvU",
+      authDomain: "gs-st-etienne-attendance.firebaseapp.com",
+      projectId: "gs-st-etienne-attendance",
+      storageBucket: "gs-st-etienne-attendance.firebasestorage.app",
+      messagingSenderId: "657419421433",
+      appId: "1:657419421433:web:da9442b95caa552e334428",
+      measurementId: "G-MPJ8HYRYZK"
+    };
+
+    const firebaseApp = initializeApp(FIREBASE_CONFIG);
+    const auth = getAuth(firebaseApp);
+    const db = getFirestore(firebaseApp);
+    try { getAnalytics(firebaseApp); } catch {}
+    setPersistence(auth, browserLocalPersistence).catch(() => {});
+
+    const googleProvider = new GoogleAuthProvider();
+    googleProvider.setCustomParameters({ prompt: 'select_account' });
+    getRedirectResult(auth).catch(err => {
+      if (err?.code !== 'auth/no-auth-event') console.warn('[redirect]', err);
+    });
+
+    /* ============ STATE ============ */
+    const state = { user: null, view: 'boot', userRole: null };
+
+    const LOGO_URL = 'https://i.postimg.cc/XJfmJRy2/GS-St-Etienne-logo-transparent.png';
+
+    /* ============ HELPERS ============ */
+    function dashboardUrlFor(role) {
+      return role === 'admin' ? 'admin.html' : 'teacher.html';
+    }
+
+    function toast(msg, type = 'info', ms = 4500) {
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      el.textContent = msg;
+      el.style.pointerEvents = 'auto';
+      document.getElementById('toast-root').appendChild(el);
+      setTimeout(() => {
+        el.style.transition = 'opacity .3s, transform .3s';
+        el.style.opacity = '0';
+        el.style.transform = 'translateX(40px)';
+        setTimeout(() => el.remove(), 320);
+      }, ms);
+    }
+
+    function friendlyError(err) {
+      const code = err?.code || '';
+      const map = {
+        'auth/invalid-email': 'That email doesn’t look right.',
+        'auth/user-disabled': 'This account has been disabled.',
+        'auth/user-not-found': 'No account found with that email.',
+        'auth/wrong-password': 'Incorrect password.',
+        'auth/invalid-credential': 'Email or password is incorrect.',
+        'auth/invalid-login-credentials': 'Email or password is incorrect.',
+        'auth/too-many-requests': 'Too many attempts. Wait a moment and try again.',
+        'auth/network-request-failed': 'Network error. Check your connection.',
+        'auth/popup-closed-by-user': 'Sign-in cancelled.',
+        'auth/popup-blocked': 'Popup blocked — allow popups and try again.',
+        'auth/unauthorized-domain': 'This domain is not authorized in Firebase.',
+        'auth/missing-password': 'Please enter your password.',
+        'auth/weak-password': 'Password must be at least 6 characters.',
+      };
+      return map[code] || err?.message || 'Something went wrong.';
+    }
+
+    /* ============ ROLE RESOLUTION ============ */
+    async function resolveUserRole(user) {
+      if (!user) return null;
+      try {
+        const snap = await getDoc(doc(db, 'users', user.uid));
+        if (!snap.exists()) return null;
+        return snap.data().role || null;
+      } catch (err) {
+        console.error('[role]', err);
+        return null;
+      }
+    }
+
+    async function redirectByRole(user) {
+      const role = await resolveUserRole(user);
+      if (role === 'admin' || role === 'teacher') {
+        window.location.replace(dashboardUrlFor(role));
+        return true;
+      }
+      toast('Your account is not set up. Contact your administrator.', 'error', 7000);
+      try { await signOut(auth); } catch {}
+      return false;
+    }
+
+    /* ============ AUTH MODAL ============ */
+    const authModal   = document.getElementById('auth-modal');
+    const authClose   = document.getElementById('auth-close');
+    const authBackdrop= document.getElementById('auth-backdrop');
+    const authForm    = document.getElementById('auth-form');
+    const authSubmit  = document.getElementById('auth-submit');
+    const authGoogle  = document.getElementById('auth-google');
+    const authForgot  = document.getElementById('auth-forgot');
+
+    function openAuthModal() { authModal.classList.add('open'); setTimeout(() => document.getElementById('signin-email')?.focus(), 250); }
+    function closeAuthModal() { authModal.classList.remove('open'); }
+    authClose?.addEventListener('click', closeAuthModal);
+    authBackdrop?.addEventListener('click', closeAuthModal);
+
+    function setAuthBusy(busy, label) {
+      if (authSubmit) { authSubmit.disabled = busy; authSubmit.textContent = busy ? (label || 'Please wait…') : 'Sign In'; }
+      if (authGoogle) authGoogle.disabled = busy;
+    }
+
+    authForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('signin-email').value.trim();
+      const password = document.getElementById('signin-password').value;
+      if (!email || !password) return;
+      setAuthBusy(true, 'Signing in…');
+      try {
+        const cred = await signInWithEmailAndPassword(auth, email, password);
+        const ok = await redirectByRole(cred.user);
+        if (!ok) setAuthBusy(false);
+      } catch (err) {
+        setAuthBusy(false);
+        toast(friendlyError(err), 'error');
+      }
+    });
+
+    authGoogle?.addEventListener('click', async () => {
+      setAuthBusy(true, 'Opening Google…');
+      try {
+        const cred = await signInWithPopup(auth, googleProvider);
+        const ok = await redirectByRole(cred.user);
+        if (!ok) setAuthBusy(false);
+      } catch (err) {
+        if (['auth/popup-blocked', 'auth/cancelled-popup-request'].includes(err.code)) {
+          try { await signInWithRedirect(auth, googleProvider); return; } catch (e2) { toast(friendlyError(e2), 'error'); }
+        } else if (err.code !== 'auth/popup-closed-by-user') {
+          toast(friendlyError(err), 'error');
+        }
+        setAuthBusy(false);
+      }
+    });
+
+    authForgot?.addEventListener('click', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('signin-email').value.trim();
+      if (!email) { toast('Enter your email first.', 'warn'); return; }
+      try {
+        await sendPasswordResetEmail(auth, email);
+        toast('Reset link sent — check your inbox.', 'success', 5000);
+      } catch (err) { toast(friendlyError(err), 'error'); }
+    });
+
+    /* ============ OCEAN ENGINE (unchanged shader) ============ */
+    const oceanScene = {
+      renderer: null, scene: null, camera: null,
+      ocean: null, sky: null, sunDir: null, sunColor: null,
+      clock: null, animationId: null, isActive: false,
+      container: null, dropletCanvas: null, dropletCtx: null, droplets: [],
+      lastScrollY: 0, scrollVelocity: 0,
+      targetProgress: 0, currentProgress: 0,
+      cameraTarget: new THREE.Vector3(0, 8, -100),
+      reducedMotion: false, isMobile: false,
+      oceanTime: 0,
+
+      waveTable: [
+        { dir: [ 0.78,  0.63], len: 110, amp: 0.95, spd: 0.55, steep: 0.42 },
+        { dir: [ 0.92,  0.39], len:  78, amp: 0.62, spd: 0.62, steep: 0.48 },
+        { dir: [ 0.55,  0.83], len:  56, amp: 0.42, spd: 0.72, steep: 0.55 },
+        { dir: [ 0.28,  0.96], len:  40, amp: 0.28, spd: 0.82, steep: 0.60 },
+        { dir: [-0.42,  0.91], len:  30, amp: 0.20, spd: 0.92, steep: 0.66 },
+        { dir: [ 0.87, -0.49], len:  22, amp: 0.13, spd: 1.02, steep: 0.72 },
+        { dir: [-0.72,  0.69], len:  16, amp: 0.09, spd: 1.12, steep: 0.78 },
+        { dir: [ 0.91, -0.30], len:  12, amp: 0.06, spd: 1.22, steep: 0.82 },
+        { dir: [ 0.40, -0.91], len:   9, amp: 0.04, spd: 1.32, steep: 0.86 },
+        { dir: [-0.55, -0.83], len: 6.5, amp: 0.025, spd: 1.42, steep: 0.90 },
+        { dir: [ 0.62,  0.78], len: 4.5, amp: 0.016, spd: 1.52, steep: 0.92 },
+        { dir: [-0.83,  0.42], len: 3.0, amp: 0.010, spd: 1.62, steep: 0.94 },
+      ],
+
+      _buildWaveGLSL() {
+        return this.waveTable.map(w => {
+          const k  = (2 * Math.PI / w.len).toFixed(6);
+          const c  = Math.sqrt(9.81 / (2 * Math.PI / w.len)).toFixed(4);
+          const dx = w.dir[0].toFixed(3);
+          const dz = w.dir[1].toFixed(3);
+          const a  = w.amp.toFixed(3);
+          const st = w.steep.toFixed(3);
+          const spd = w.spd.toFixed(3);
+          return `
+          {
+            float k = ${k};
+            float cw = ${c};
+            vec2 d = normalize(vec2(${dx}, ${dz}));
+            float f = k * (dot(d, p.xz) - cw * ${spd} * uTime);
+            float cf = cos(f);
+            float sf = sin(f);
+            float A = ${a};
+            float st = ${st};
+            float Q = st / (k * max(A, 1e-3) * float(${this.waveTable.length}));
+            p.x += d.x * Q * A * cf;
+            p.z += d.y * Q * A * cf;
+            p.y += A * sf;
+            grad.x += A * k * d.x * cf;
+            grad.z += A * k * d.y * cf;
+            steepAcc += abs(A * k * cf);
+          }`;
+        }).join('\n');
+      },
+
+      _skyGLSL() {
+        return `
+          float hash21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+          float vnoise(vec2 p){
+            vec2 i = floor(p), f = fract(p);
+            f = f*f*(3.0-2.0*f);
+            float a = hash21(i), b = hash21(i + vec2(1.0, 0.0));
+            float c = hash21(i + vec2(0.0, 1.0)), d = hash21(i + vec2(1.0, 1.0));
+            return mix(mix(a,b,f.x), mix(c,d,f.x), f.y);
+          }
+          float fbm3(vec2 p){
+            float s = 0.0, a = 0.5;
+            for (int i = 0; i < 4; i++) { s += a * vnoise(p); p *= 2.03; a *= 0.5; }
+            return s;
+          }
+          vec3 skyColor(vec3 dir){
+            float y = max(dir.y, 0.0);
+            vec3 zenith  = vec3(0.030, 0.115, 0.335);
+            vec3 mid     = vec3(0.180, 0.380, 0.640);
+            vec3 horizon = vec3(0.680, 0.780, 0.870);
+            vec3 sky = mix(horizon, mid, smoothstep(0.0, 0.35, y));
+            sky = mix(sky, zenith, smoothstep(0.30, 0.85, y));
+            float sunDot = dot(dir, uSunDirection);
+            float disc = smoothstep(0.99965, 0.99990, sunDot);
+            float glow = pow(max(sunDot, 0.0), 60.0) * 0.35;
+            float aureole = pow(max(sunDot, 0.0), 6.0) * 0.06;
+            sky += uSunColor * (disc * 12.0 + glow + aureole);
+            if (dir.y > 0.015) {
+              float t = 1.0 / (dir.y + 0.05);
+              vec2 cp = dir.xz * t * 0.16 + vec2(uTime * 0.0022, uTime * 0.0014);
+              float base = fbm3(cp * 1.4);
+              float detail = fbm3(cp * 4.2 + 7.0);
+              float density = smoothstep(0.50, 0.80, base * 0.72 + detail * 0.28);
+              float shSample = fbm3(cp + uSunDirection.xz * 0.10);
+              float shadow = smoothstep(0.55, 0.85, shSample);
+              float lit = clamp(1.0 - shadow * 0.7, 0.0, 1.0);
+              lit = mix(lit, 1.0, smoothstep(0.0, 0.4, sunDot) * 0.35);
+              vec3 cloudCol = mix(vec3(0.42, 0.47, 0.55), vec3(1.02, 0.99, 0.94), lit);
+              cloudCol += uSunColor * pow(max(sunDot, 0.0), 12.0) * 0.12;
+              float haze = smoothstep(0.015, 0.14, dir.y);
+              sky = mix(sky, cloudCol, density * haze * 0.9);
+            }
+            float hz = exp(-y * 22.0) * 0.55;
+            sky = mix(sky, vec3(0.72, 0.80, 0.88), hz);
+            return sky;
+          }`;
+      },
+
+      init(container) {
+        if (!this.webglSupported()) { this.buildFallback(container); return; }
+        this.container = container;
+        this.isMobile = window.innerWidth < 768 || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+        this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        this.renderer = new THREE.WebGLRenderer({
+          canvas: document.getElementById('ocean-canvas'),
+          antialias: !this.isMobile,
+          alpha: false,
+          powerPreference: 'high-performance'
+        });
+        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, this.isMobile ? 1.5 : 2));
+        this.renderer.setSize(window.innerWidth, window.innerHeight);
+        this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        this.renderer.toneMappingExposure = 1.02;
+        this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+        this.scene = new THREE.Scene();
+        this.scene.background = new THREE.Color(0x071B33);
+        this.camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 3000);
+        this.camera.position.set(0, 15, 20);
+
+        this.clock = new THREE.Clock();
+        this.sunDir = new THREE.Vector3(0.42, 0.32, -0.85).normalize();
+        this.sunColor = new THREE.Color(1.00, 0.94, 0.84);
+
+        this.sky = this.createSky(this.sunDir);
+        this.scene.add(this.sky);
+        this.ocean = this.createOcean(this.sunDir);
+        this.scene.add(this.ocean);
+
+        const sunLight = new THREE.DirectionalLight(0xfff2dd, 1.1);
+        sunLight.position.copy(this.sunDir).multiplyScalar(100);
+        this.scene.add(sunLight);
+        this.scene.add(new THREE.AmbientLight(0x4a7fa5, 0.35));
+
+        this.dropletCanvas = document.getElementById('droplet-canvas');
+        this.dropletCtx = this.dropletCanvas.getContext('2d');
+        this.resize();
+        window.addEventListener('resize', this.handleResize);
+        this.boundScrollHandler = () => this.onScroll();
+        window.addEventListener('scroll', this.boundScrollHandler, { passive: true });
+
+        const initial = this.getCameraAtProgress(0);
+        this.camera.position.set(initial.pos.x, initial.pos.y, initial.pos.z);
+        this.cameraTarget.set(initial.target.x, initial.target.y, initial.target.z);
+        this.camera.lookAt(this.cameraTarget);
+
+        this.isActive = true;
+        this.animate();
+      },
+
+      webglSupported() {
+        try { const c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))); } catch { return false; }
+      },
+      buildFallback(container) {
+        const fb = document.createElement('div');
+        fb.style.cssText = 'position:fixed;inset:0;background:linear-gradient(180deg,#0a2540 0%,#075985 40%,#0c4a6e 70%,#082f49 100%);z-index:1';
+        container.insertBefore(fb, container.firstChild);
+        this.isActive = false;
+      },
+
+      createSky(sunDir) {
+        const geo = new THREE.SphereGeometry(1500, this.isMobile ? 32 : 64, this.isMobile ? 16 : 32);
+        const skyUniforms = {
+          uSunDirection: { value: sunDir.clone() },
+          uSunColor:     { value: this.sunColor.clone() },
+          uTime:         { value: 0 },
+        };
+        const mat = new THREE.ShaderMaterial({
+          side: THREE.BackSide, depthWrite: false,
+          uniforms: skyUniforms,
+          vertexShader: `
+            varying vec3 vWorldPosition;
+            void main() {
+              vec4 wp = modelMatrix * vec4(position, 1.0);
+              vWorldPosition = wp.xyz;
+              gl_Position = projectionMatrix * viewMatrix * wp;
+            }`,
+          fragmentShader: `
+            precision highp float;
+            uniform vec3  uSunDirection;
+            uniform vec3  uSunColor;
+            uniform float uTime;
+            varying vec3 vWorldPosition;
+            ${this._skyGLSL()}
+            void main() {
+              vec3 dir = normalize(vWorldPosition);
+              gl_FragColor = vec4(skyColor(dir), 1.0);
+            }`,
+        });
+        const sky = new THREE.Mesh(geo, mat);
+        sky.userData.uniforms = skyUniforms;
+        return sky;
+      },
+
+      createOcean(sunDir) {
+        const segs = this.isMobile ? 128 : 448;
+        const size = 1200;
+        const geo = new THREE.PlaneGeometry(size, size, segs, segs);
+        geo.rotateX(-Math.PI / 2);
+        const waveBody = this._buildWaveGLSL();
+        const oceanUniforms = {
+          uTime:         { value: 0 },
+          uSunDirection: { value: sunDir.clone() },
+          uSunColor:     { value: this.sunColor.clone() },
+          uCameraPos:    { value: new THREE.Vector3() },
+        };
+        const mat = new THREE.ShaderMaterial({
+          uniforms: oceanUniforms,
+          side: THREE.DoubleSide,
+          vertexShader: `
+            precision highp float;
+            uniform float uTime;
+            varying vec3 vWorldPosition;
+            varying vec3 vNormal;
+            varying float vHeight;
+            varying float vSteep;
+            const float PI = 3.141592653589793;
+            void main() {
+              vec3 p = position; p.y = 0.0;
+              vec3 grad = vec3(0.0);
+              float steepAcc = 0.0;
+              ${waveBody}
+              vec3 n = normalize(vec3(-grad.x, 1.0, -grad.z));
+              vHeight = p.y;
+              vNormal = n;
+              vSteep  = steepAcc;
+              vec4 wp = modelMatrix * vec4(p, 1.0);
+              vWorldPosition = wp.xyz;
+              gl_Position = projectionMatrix * viewMatrix * wp;
+            }`,
+          fragmentShader: `
+            precision highp float;
+            uniform float uTime;
+            uniform vec3  uSunDirection;
+            uniform vec3  uSunColor;
+            uniform vec3  uCameraPos;
+            varying vec3 vWorldPosition;
+            varying vec3 vNormal;
+            varying float vHeight;
+            varying float vSteep;
+            ${this._skyGLSL()}
+            void main() {
+              vec3 N = normalize(vNormal);
+              vec3 V = normalize(uCameraPos - vWorldPosition);
+              vec3 L = normalize(uSunDirection);
+              vec2 q = vWorldPosition.xz;
+              float t = uTime;
+              N.x += cos(q.x * 2.6 + q.y * 1.9 + t * 2.1) * 0.045 + cos(q.x * 6.3 - q.y * 5.1 + t * 3.4) * 0.018;
+              N.z += cos(q.x * 1.8 - q.y * 2.7 + t * 1.7) * 0.045 + cos(q.x * 5.2 + q.y * 6.2 + t * 3.0) * 0.018;
+              N = normalize(N);
+              float NdotV = max(dot(N, V), 0.0);
+              float F = 0.02 + 0.98 * pow(1.0 - NdotV, 5.0);
+              vec3 deepC   = vec3(0.008, 0.035, 0.095);
+              vec3 midC    = vec3(0.020, 0.095, 0.200);
+              vec3 crestC  = vec3(0.050, 0.250, 0.320);
+              float depthF = smoothstep(-1.2, 1.2, vHeight);
+              vec3 water = mix(deepC, midC, depthF);
+              float crestF = smoothstep(0.30, 1.10, vHeight) * smoothstep(0.40, 0.90, vSteep);
+              water = mix(water, crestC, crestF * 0.55);
+              vec3 R = reflect(-V, N);
+              R.y = max(R.y, 0.0);
+              vec3 refl = skyColor(normalize(R));
+              vec3 H = normalize(L + V);
+              float NdotL = max(dot(N, L), 0.0);
+              float NdotH = max(dot(N, H), 0.0);
+              float m = mix(0.05, 0.28, clamp(vSteep * 0.35, 0.0, 1.0));
+              float c2 = max(NdotH * NdotH, 1e-4);
+              float D  = exp(-(1.0 - c2) / (c2 * m * m)) / (3.14159 * m * m * c2 * c2 + 1e-5);
+              float spec = D * NdotL * F * 8.0;
+              float sss = pow(max(dot(-V, L) * 0.5 + 0.5, 0.0), 3.0);
+              sss *= smoothstep(0.20, 1.10, vHeight) * (1.0 - F);
+              vec3 sssCol = vec3(0.08, 0.28, 0.24) * sss * 0.7;
+              vec3 color = mix(water, refl, F);
+              color += uSunColor * spec;
+              color += sssCol;
+              float foamMask = smoothstep(0.95, 1.45, vHeight) * smoothstep(0.55, 0.95, vSteep);
+              float foamNoise = fbm3(q * 1.4 + vec2(t * 0.20, t * 0.10));
+              foamMask *= smoothstep(0.55, 0.85, foamNoise);
+              color = mix(color, vec3(0.93, 0.96, 0.98), clamp(foamMask * 0.85, 0.0, 1.0));
+              float dist = length(uCameraPos - vWorldPosition);
+              float fog = 1.0 - exp(-dist * 0.00085);
+              color = mix(color, vec3(0.68, 0.78, 0.86), clamp(fog * 0.7, 0.0, 1.0));
+              gl_FragColor = vec4(color, 1.0);
+            }`,
+        });
+        const ocean = new THREE.Mesh(geo, mat);
+        ocean.frustumCulled = false;
+        ocean.userData.uniforms = oceanUniforms;
+        return ocean;
+      },
+
+      getCameraAtProgress(p) {
+        const keyframes = [
+          { p: 0.00, pos: { x:  0, y: 14, z:  20 }, target: { x:  0, y:  7, z: -100 } },
+          { p: 0.25, pos: { x:  2, y:  9, z:  -5 }, target: { x:  1, y:  4, z: -130 } },
+          { p: 0.50, pos: { x: -3, y:  4, z: -40 }, target: { x: -1, y:  2, z: -170 } },
+          { p: 0.75, pos: { x:  4, y:  7, z: -75 }, target: { x:  2, y:  3, z: -210 } },
+          { p: 1.00, pos: { x:  0, y: 24, z:-110 }, target: { x:  0, y:  6, z: -260 } },
+        ];
+        let i = 0;
+        while (i < keyframes.length - 1 && keyframes[i + 1].p < p) i++;
+        const a = keyframes[i], b = keyframes[Math.min(i + 1, keyframes.length - 1)];
+        const t = b.p === a.p ? 0 : (p - a.p) / (b.p - a.p);
+        const e = t * t * (3 - 2 * t);
+        const L = (av, bv) => av + (bv - av) * e;
+        return {
+          pos:    { x: L(a.pos.x, b.pos.x),    y: L(a.pos.y, b.pos.y),    z: L(a.pos.z, b.pos.z) },
+          target: { x: L(a.target.x, b.target.x), y: L(a.target.y, b.target.y), z: L(a.target.z, b.target.z) },
+        };
+      },
+
+      onScroll() {
+        const sy = window.scrollY;
+        const d = Math.abs(sy - this.lastScrollY);
+        this.scrollVelocity = d;
+        this.lastScrollY = sy;
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        this.targetProgress = max > 0 ? Math.min(1, Math.max(0, sy / max)) : 0;
+      },
+
+      updateCamera(dt) {
+        this.currentProgress += (this.targetProgress - this.currentProgress) * Math.min(1, dt * 3.5);
+        const cam = this.getCameraAtProgress(this.currentProgress);
+        const k = Math.min(1, dt * 5.5);
+        this.camera.position.x += (cam.pos.x - this.camera.position.x) * k;
+        this.camera.position.y += (cam.pos.y - this.camera.position.y) * k;
+        this.camera.position.z += (cam.pos.z - this.camera.position.z) * k;
+        this.cameraTarget.x += (cam.target.x - this.cameraTarget.x) * k;
+        this.cameraTarget.y += (cam.target.y - this.cameraTarget.y) * k;
+        this.cameraTarget.z += (cam.target.z - this.cameraTarget.z) * k;
+        this.camera.lookAt(this.cameraTarget);
+      },
+
+      spawnDroplet() {
+        const w = window.innerWidth;
+        const s = 3 + Math.random() * 12;
+        this.droplets.push({
+          x: Math.random() * w, y: -s,
+          vx: (Math.random() - 0.5) * 0.3, vy: 0.5 + Math.random() * 2.5,
+          size: s, life: 1,
+          wobble: Math.random() * Math.PI * 2,
+          wobbleSpeed: 0.02 + Math.random() * 0.05,
+        });
+      },
+
+      updateDroplets(dt) {
+        const ctx = this.dropletCtx; if (!ctx) return;
+        const dpr = window.devicePixelRatio || 1;
+        const w = this.dropletCanvas.width / dpr;
+        const h = this.dropletCanvas.height / dpr;
+        ctx.clearRect(0, 0, w, h);
+        const inWater = this.currentProgress > 0.30 && this.currentProgress < 0.72;
+        const fast = this.scrollVelocity > 25;
+        if (!this.reducedMotion && (inWater || fast)) {
+          const chance = this.isMobile ? 0.025 : 0.05;
+          const boost = fast ? 0.14 : 0;
+          if (Math.random() < chance + boost) this.spawnDroplet();
+        }
+        for (let i = this.droplets.length - 1; i >= 0; i--) {
+          const d = this.droplets[i];
+          d.wobble += d.wobbleSpeed;
+          d.x += d.vx + Math.sin(d.wobble) * 0.4;
+          d.y += d.vy; d.vy += 0.08;
+          if (d.y > h + d.size) d.life -= 0.15; else d.life = Math.min(1, d.life + 0.05);
+          if (d.life <= 0) { this.droplets.splice(i, 1); continue; }
+          const g = ctx.createRadialGradient(d.x, d.y, 0, d.x, d.y, d.size);
+          g.addColorStop(0,    `rgba(180,220,255,${0.08 * d.life})`);
+          g.addColorStop(0.55, `rgba(120,180,230,${0.15 * d.life})`);
+          g.addColorStop(0.90, `rgba(60,120,180,${0.25 * d.life})`);
+          g.addColorStop(1,    `rgba(60,120,180,0)`);
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(d.x, d.y, d.size, 0, Math.PI * 2); ctx.fill();
+          const hl = ctx.createRadialGradient(d.x - d.size * .3, d.y - d.size * .35, 0, d.x - d.size * .3, d.y - d.size * .35, d.size * .35);
+          hl.addColorStop(0, `rgba(255,255,255,${0.7 * d.life})`);
+          hl.addColorStop(1, 'rgba(255,255,255,0)');
+          ctx.fillStyle = hl; ctx.beginPath(); ctx.arc(d.x - d.size * .3, d.y - d.size * .35, d.size * .35, 0, Math.PI * 2); ctx.fill();
+        }
+      },
+
+      animate() {
+        if (!this.isActive) return;
+        this.animationId = requestAnimationFrame(() => this.animate());
+        if (document.hidden) return;
+        const dt = Math.min(this.clock.getDelta(), 0.1);
+        this.oceanTime += dt;
+        if (this.sky?.userData.uniforms)  this.sky.userData.uniforms.uTime.value = this.oceanTime;
+        if (this.ocean?.userData.uniforms) {
+          this.ocean.userData.uniforms.uTime.value = this.oceanTime;
+          this.ocean.userData.uniforms.uCameraPos.value.copy(this.camera.position);
+        }
+        this.updateCamera(dt);
+        this.updateDroplets(dt);
+        this.renderer.render(this.scene, this.camera);
+        this.scrollVelocity *= 0.92;
+      },
+
+      handleResize() {
+        if (!this.renderer) return;
+        this.camera.aspect = window.innerWidth / window.innerHeight;
+        this.camera.updateProjectionMatrix();
+        this.renderer.setSize(window.innerWidth, window.innerHeight);
+        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, this.isMobile ? 1.5 : 2));
+        this.resize();
+      },
+
+      resize() {
+        if (!this.dropletCanvas) return;
+        const dpr = window.devicePixelRatio || 1;
+        this.dropletCanvas.width = window.innerWidth * dpr;
+        this.dropletCanvas.height = window.innerHeight * dpr;
+        this.dropletCanvas.style.width = window.innerWidth + 'px';
+        this.dropletCanvas.style.height = window.innerHeight + 'px';
+        this.dropletCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      },
+
+      dispose() {
+        this.isActive = false;
+        if (this.animationId) cancelAnimationFrame(this.animationId);
+        if (this.boundScrollHandler) window.removeEventListener('scroll', this.boundScrollHandler);
+        window.removeEventListener('resize', this.handleResize);
+        if (this.ocean) { this.ocean.geometry.dispose(); this.ocean.material.dispose(); }
+        if (this.sky)   { this.sky.geometry.dispose();   this.sky.material.dispose();   }
+        if (this.renderer) {
+          this.renderer.dispose();
+          const c = this.renderer.domElement;
+          if (c && c.parentNode) c.parentNode.removeChild(c);
+        }
+        this.droplets = [];
+        this.renderer = null; this.scene = null; this.camera = null;
+        this.ocean = null; this.sky = null;
+        this.dropletCanvas = null; this.dropletCtx = null;
+      },
+    };
+
+    /* ============ RENDER LANDING ============ */
+    function renderLanding() {
+      state.view = 'landing';
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
+
+      const signedIn = !!state.user;
+      const app = document.getElementById('app');
+
+      app.innerHTML = `
+        <nav class="nav" id="nav">
+          <div class="nav-left">
+            <div class="nav-logo"><img src="${LOGO_URL}" alt="GS St Etienne" /></div>
+            <div class="nav-brand">GS <span>ST ETIENNE</span></div>
+          </div>
+          <div class="nav-links">
+            <a href="#home">Home</a>
+            <a href="#platform">Platform</a>
+            <a href="#founder">Founder</a>
+            <a href="#developers">Developers</a>
+            <a href="#contact">Contact</a>
+          </div>
+          <div class="nav-right">
+            <button class="nav-cta ${signedIn ? 'dashboard-mode' : ''}" data-cta>
+              ${signedIn ? dashboardButtonContent() : signinButtonContent()}
+            </button>
+            <button class="mobile-menu-btn" id="mobile-menu-btn">☰</button>
+          </div>
+        </nav>
+
+        <div class="mobile-menu" id="mobile-menu">
+          <div class="mobile-close-btn" id="mobile-close">✕</div>
+          <a href="#home">Home</a>
+          <a href="#platform">Platform</a>
+          <a href="#founder">Founder</a>
+          <a href="#developers">Developers</a>
+          <a href="#contact">Contact</a>
+        </div>
+
+        <div class="landing-scroll" id="landing-scroll">
+
+          <section class="section" id="home">
+            <div class="section-inner">
+              <div class="hero-logo"><img src="${LOGO_URL}" alt="GS St Etienne" /></div>
+              <h1 class="hero-h1">
+                <span class="accent">Smarter Sessions.</span><br />Stronger School.
+              </h1>
+              <p class="hero-sub">
+                A focused digital platform for GS St Etienne that simplifies session attendance, lesson plan tracking, and admin–teacher communication through secure sign-ins, GPS verification, and a live dashboard.
+              </p>
+              <div class="scroll-hint">
+                <span>Scroll to explore</span>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+              </div>
+            </div>
+          </section>
+
+          <section class="section" id="platform">
+            <div class="section-inner">
+              <div class="section-label">The Platform</div>
+              <h2 class="section-h2">
+                Everything a school needs.<br/>
+                <span class="accent">Nothing it doesn't.</span>
+              </h2>
+              <p class="section-sub">
+                GS St Etienne Smart Attendance is built around the tools teachers and administrators actually use — sessions, lesson plans, and direct communication — without the clutter of paper registers or unused features.
+              </p>
+
+              <div class="benefits-grid">
+                <div class="benefit-card">
+                  <div class="benefit-icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+                  <div class="benefit-title">Session Attendance</div>
+                  <div class="benefit-text">Create training sessions, meetings, and workshops. Teachers check in with GPS verification, and every attendance is timestamped and stored.</div>
+                </div>
+                <div class="benefit-card">
+                  <div class="benefit-icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+                  <div class="benefit-title">Location-Verified Check-ins</div>
+                  <div class="benefit-text">Every session check-in is validated against the school radius, ensuring teachers were truly present at the venue when they signed in.</div>
+                </div>
+                <div class="benefit-card">
+                  <div class="benefit-icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+                  <div class="benefit-title">Lesson Plan Tracking</div>
+                  <div class="benefit-text">Teachers submit daily lesson plans directly through the app. Admins see instantly who has submitted and who is still pending — no chasing required.</div>
+                </div>
+                <div class="benefit-card">
+                  <div class="benefit-icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+                  <div class="benefit-title">Live Admin Dashboard</div>
+                  <div class="benefit-text">The head teacher and admins see live session attendance, lesson plan status, and teacher activity in a clean, real-time dashboard.</div>
+                </div>
+                <div class="benefit-card">
+                  <div class="benefit-icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+                  <div class="benefit-title">Direct Feedback Channel</div>
+                  <div class="benefit-text">Teachers can send messages and feedback directly to administrators through an integrated inbox — no lost paper notes, no missed concerns.</div>
+                </div>
+                <div class="benefit-card">
+                  <div class="benefit-icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+                  <div class="benefit-title">Audit-Ready Reports</div>
+                  <div class="benefit-text">Download organized attendance records, lesson plan histories, and session reports with a single click — ready for reviews or inspections.</div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="section" id="founder">
+            <div class="section-inner">
+              <div class="section-label">The Visionary</div>
+              <h2 class="section-h2">
+                Driven by a deep understanding<br/>
+                <span class="accent">of classroom realities.</span>
+              </h2>
+
+              <div class="founder-card">
+                <div class="founder-avatar">
+                  <img src="https://i.postimg.cc/d14X5444/Founder-MUGISHA-Elyse-photo.png" alt="MUGISHA Elyse" />
+                </div>
+                <div class="founder-content">
+                  <div class="founder-name">MUGISHA Elyse</div>
+                  <div class="founder-role">Founder & Teacher · GS St Etienne</div>
+                  <p class="founder-quote">
+                    "I experienced firsthand how much time paper registers waste. I knew teachers deserved a smarter, faster way to manage session attendance and lesson planning so they could focus on what truly matters: educating our students."
+                  </p>
+                  <p class="founder-body">
+                    MUGISHA Elyse didn't just read about the challenges schools face — he lived them every day as a teacher at GS St Etienne. Witnessing the frustration and inefficiency of manual attendance and lesson plan tracking, he envisioned a digital solution that would bring transparency, fairness, and speed to school administration. His relentless dedication to solving this real-world problem is the foundation of GS St Etienne Smart Attendance.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="section" id="developers">
+            <div class="section-inner">
+              <div class="section-label">The Builders</div>
+              <h2 class="section-h2">
+                Turning a powerful vision<br/>
+                <span class="accent">into a robust reality.</span>
+              </h2>
+              <p class="section-sub">
+                Two passionate student teachers from TTC Muhanga took the founder's idea and engineered it into a reliable, modern platform.
+              </p>
+
+              <div class="dev-grid">
+                <div class="dev-card">
+                  <div class="dev-photo">
+                    <img src="https://i.postimg.cc/0NDn0HhJ/chrisostom.png" alt="TUYISENGE Jean Chrisostom" />
+                  </div>
+                  <div class="dev-name">TUYISENGE Jean Chrisostom</div>
+                  <div class="dev-role">Lead Developer · Language Education</div>
+                  <p class="dev-bio">
+                    A final-year student teacher at TTC Muhanga, Chrisostom is a self-taught developer who builds tools for African classrooms. He leads iMENA Lab and has trained over 44 student teachers in digital skills.
+                  </p>
+                  <a href="https://chrisostom.vercel.app/" target="_blank" rel="noopener" class="dev-link">
+                    <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3"/></svg>
+                    View Portfolio
+                  </a>
+                </div>
+                <div class="dev-card">
+                  <div class="dev-photo">
+                    <img src="https://i.postimg.cc/rpxjNY7R/gad-founder-2.png" alt="NKURIKIYINEZA Ghad" />
+                  </div>
+                  <div class="dev-name">NKURIKIYINEZA Ghad</div>
+                  <div class="dev-role">Co-Developer · Social Studies Education</div>
+                  <p class="dev-bio">
+                    Ghad is a student teacher at TTC Muhanga who believes technology should serve every classroom. He brings a social sciences perspective to the team and helps shape the platform for real school needs.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="section" id="contact">
+            <div class="section-inner">
+              <div class="section-label">Contact</div>
+              <h2 class="section-h2 accent">Get in Touch</h2>
+              <p class="section-sub">
+                Questions about GS St Etienne Smart Attendance? Reach out for inquiries, demos, or support.
+              </p>
+
+              <div class="contact-grid">
+                <div class="contact-card">
+                  <div class="contact-icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+                  <div class="contact-text">GS St Etienne<br/>Muhanga, Rwanda</div>
+                </div>
+                <div class="contact-card">
+                  <div class="contact-icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><path d="M22 6l-10 7L2 6"/></svg></div>
+                  <div class="contact-text">elysemugisha58@gmail.com</div>
+                </div>
+                <div class="contact-card">
+                  <div class="contact-icon"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg></div>
+                  <div class="contact-text">0787993928</div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+        </div>
+
+        <footer class="footer">
+          <div class="footer-top">
+            <div class="footer-brand-col">
+              <div class="footer-logo">
+                <img src="${LOGO_URL}" alt="GS St Etienne" />
+                <div class="footer-logo-text">GS <span>ST ETIENNE</span></div>
+              </div>
+              <p class="footer-desc">
+                A focused digital platform that simplifies session attendance, lesson plan tracking, and communication for GS St Etienne.
+              </p>
+            </div>
+
+            <div class="footer-links-col">
+              <div class="footer-heading">Explore</div>
+              <div class="footer-links-list">
+                <a href="#home">Home</a>
+                <a href="#platform">Platform</a>
+                <a href="#founder">Founder</a>
+                <a href="#developers">Developers</a>
+              </div>
+            </div>
+
+            <div class="footer-contact-col">
+              <div class="footer-heading">Contact</div>
+              <div class="footer-contact-item">
+                <div class="footer-contact-label">Address</div>
+                <div class="footer-contact-value">GS St Etienne · Muhanga, Rwanda</div>
+              </div>
+              <div class="footer-contact-item">
+                <div class="footer-contact-label">Email</div>
+                <div class="footer-contact-value">elysemugisha58@gmail.com</div>
+              </div>
+              <div class="footer-contact-item">
+                <div class="footer-contact-label">Phone</div>
+                <div class="footer-contact-value">0787993928</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="footer-bottom">
+            <div class="footer-copy">© 2026 GS St Etienne Smart Attendance. All rights reserved.</div>
+            <a href="https://imena-lab.vercel.app" target="_blank" rel="noopener" class="footer-lab">
+              <img src="https://i.postimg.cc/zBDCZhCb/i-MENA-Smart-CPD-Badge.png" alt="iMENA Lab" />
+              <span>Developed by iMENA Lab</span>
+            </a>
+          </div>
+        </footer>
+      `;
+
+      /* CTA handlers */
+      document.querySelectorAll('[data-cta]').forEach(btn => {
+        btn.onclick = signedIn
+          ? () => goToDashboard()
+          : () => openAuthModal();
+      });
+
+      /* Mobile menu */
+      const mobileMenu = document.getElementById('mobile-menu');
+      document.getElementById('mobile-menu-btn').onclick = () => mobileMenu.classList.add('open');
+      document.getElementById('mobile-close').onclick = () => mobileMenu.classList.remove('open');
+      mobileMenu.querySelectorAll('a').forEach(a => {
+        a.onclick = () => mobileMenu.classList.remove('open');
+      });
+
+      /* Nav scroll effect */
+      window.addEventListener('scroll', () => {
+        const nav = document.getElementById('nav');
+        if (nav) nav.classList.toggle('scrolled', window.scrollY > 40);
+      }, { passive: true });
+
+      /* Initialize ocean */
+      if (!oceanScene.isActive) initOcean();
+    }
+
+    function initOcean() {
+      requestAnimationFrame(() => {
+        try {
+          const root = document.querySelector('.landing-scroll');
+          if (root) oceanScene.init(root.parentElement || document.body);
+        } catch (e) {
+          console.warn('[ocean init]', e);
+        }
+      });
+    }
+
+    function signinButtonContent() {
+      return `
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3"/>
+        </svg>
+        <span>Sign In</span>`;
+    }
+
+    function dashboardButtonContent() {
+      return `
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path d="M3 12l9-9 9 9M5 10v10a1 1 0 001 1h3a1 1 0 001-1v-5a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 001 1h3a1 1 0 001-1V10"/>
+        </svg>
+        <span>Go to Dashboard</span>`;
+    }
+
+    async function goToDashboard() {
+      let role = state.userRole;
+      if (!role && state.user) {
+        role = await resolveUserRole(state.user);
+        state.userRole = role;
+      }
+      if (role === 'admin' || role === 'teacher') {
+        window.location.href = dashboardUrlFor(role);
+      } else {
+        toast('Your account is not set up. Contact your administrator.', 'warn');
+      }
+    }
+
+    /* ============ AUTH LISTENER ============ */
+    onAuthStateChanged(auth, user => {
+      const wasSignedIn = !!state.user;
+      state.user = user || null;
+
+      if (state.user) {
+        resolveUserRole(state.user).then(role => { state.userRole = role; });
+      } else {
+        state.userRole = null;
+      }
+
+      /* Update CTA if landing page already rendered */
+      if (state.view === 'landing' && wasSignedIn !== !!state.user) {
+        document.querySelectorAll('[data-cta]').forEach(btn => {
+          btn.innerHTML = state.user ? dashboardButtonContent() : signinButtonContent();
+          btn.classList.toggle('dashboard-mode', !!state.user);
+          btn.onclick = state.user ? goToDashboard : openAuthModal;
+        });
+      }
+    });
+
+    /* ============ BOOT ============ */
+    function boot() {
+      document.getElementById('app').innerHTML = `
+        <div style="position:fixed;inset:0;background:linear-gradient(135deg,#071B33 0%,#0a2540 50%,#075985 100%);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:24px;color:#F8FAFC;font-family:Inter,sans-serif;z-index:9999">
+          <img src="${LOGO_URL}" alt="GS St Etienne" style="width:120px;height:120px;object-fit:contain;filter:drop-shadow(0 12px 40px rgba(0,217,255,.5))" />
+          <div style="font-size:12px;opacity:.6;letter-spacing:.15em;text-transform:uppercase;">OPENING GS ST ETIENNE SMART ATTENDANCE...</div>
+          <div style="width:40px;height:40px;border-radius:50%;border:3px solid rgba(0,217,255,0.15);border-top-color:#00D9FF;animation:spin .9s linear infinite"></div>
+        </div>
+        <style>@keyframes spin { to { transform: rotate(360deg); } }</style>`;
+    }
+
+    boot();
+    setTimeout(() => {
+      if (state.view === 'boot') {
+        renderLanding();
+      }
+    }, 700);
+  </script>
+</body>
+</html>
