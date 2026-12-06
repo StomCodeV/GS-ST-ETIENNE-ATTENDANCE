@@ -6,8 +6,16 @@
   <meta name="theme-color" content="#071B33" />
   <title>GS St Etienne — Smart Attendance</title>
 
+  <!-- PWA & Mobile App Support -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="GS St Etienne" />
   <link rel="icon" type="image/png" href="https://i.postimg.cc/ZqTS4DQQ/Gs-st-etienne-logo.png" />
-  <link rel="apple-touch-icon" href="https://i.postimg.cc/ZqTS4DQQ/Gs-st-etienne-logo.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <script src="./pwa.js"></script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -44,6 +52,23 @@
     .nav-cta.dashboard-mode { background: linear-gradient(135deg, #00D9FF, #10B981); color: #071B33; }
     .nav-cta svg { flex-shrink: 0; }
     .mobile-menu-btn { display: block; color: #F8FAFC; font-size: 24px; padding: 4px; line-height: 1; }
+
+    .hero-install-btn {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: 24px auto 0;
+      padding: 13px 24px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #00D9FF, #10B981);
+      color: #071B33;
+      font-size: 15px;
+      font-weight: 800;
+      box-shadow: 0 8px 28px rgba(0, 217, 255, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .hero-install-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 34px rgba(0, 217, 255, 0.5); }
 
     .mobile-menu { position: fixed; inset: 0; background: rgba(7, 27, 51, 0.98); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); z-index: 999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
     .mobile-menu.open { opacity: 1; pointer-events: auto; }
@@ -794,6 +819,7 @@
         <div class="mobile-menu" id="mobile-menu">
           <div class="mobile-close-btn" id="mobile-close">✕</div>
           <a href="#home">Home</a><a href="#platform">Platform</a><a href="#founder">Founder</a><a href="#developers">Developers</a><a href="#contact">Contact</a>
+          <button class="nav-cta" data-install-app data-install-display="inline-flex" style="display:none; background:linear-gradient(135deg,#00D9FF,#10B981); color:#071B33;">📲 Install Mobile App</button>
         </div>
 
         <div class="landing-scroll" id="landing-scroll">
@@ -802,6 +828,7 @@
               <div class="hero-logo"><img src="${LOGO_URL}" alt="GS St Etienne" /></div>
               <h1 class="hero-h1"><span class="accent">Smarter Sessions.</span><br />Stronger School.</h1>
               <p class="hero-sub">A focused digital platform for GS St Etienne that simplifies session attendance, lesson plan tracking, and admin–teacher communication through secure sign-ins, GPS verification, and a live dashboard.</p>
+              <button class="hero-install-btn" data-install-app data-install-display="inline-flex">📲 Install Mobile App</button>
               <div class="scroll-hint"><span>Scroll to explore</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div>
             </div>
           </section>
@@ -905,6 +932,7 @@
         const nav = document.getElementById('nav');
         if (nav) nav.classList.toggle('scrolled', window.scrollY > 40);
       }, { passive: true });
+      window.refreshInstallButtons?.();
     }
 
     function updateLandingCTA() {
