@@ -5,7 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#071B33" />
   <title>GS St Etienne — Admin Portal</title>
+
+  <!-- PWA & Mobile App Support -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="GS St Etienne" />
   <link rel="icon" type="image/png" href="https://i.postimg.cc/ZqTS4DQQ/Gs-st-etienne-logo.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <script src="./pwa.js"></script>
+
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -953,6 +963,7 @@
             <div class="profile-email">${escapeHtml(state.user?.email || '')}</div>
             <div class="profile-role">Admin</div>
             <div class="profile-actions">
+              <button class="btn-home" data-install-app data-install-display="flex" style="display:none; background:rgba(0,255,204,0.15); color:#00ffcc;">📲 Install Mobile App</button>
               <a href="index.html" class="btn-home">Home Page</a>
               <button class="btn-logout" id="btn-logout">Sign Out</button>
             </div>
@@ -971,6 +982,7 @@
       if (btnLogout) btnLogout.onclick = () => { if (confirm('Sign out of Admin Portal?')) signOut(auth); };
       if (btnSettings) btnSettings.onclick = openSettingsModal;
       if (btnBell) btnBell.onclick = openNotificationModal;
+      window.refreshInstallButtons?.();
     }
 
     function openNotificationModal() {
